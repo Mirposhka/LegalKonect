@@ -33,53 +33,25 @@ const AdminDashboard: React.FC = () => {
 
   const loadAdmin = async () => {
     try {
-      console.log('AdminDashboard: Calling adminAuthService.me()...');
       const adminData = await adminAuthService.me();
-      console.log('AdminDashboard: Received admin data:', adminData);
-      
       if (!adminData) {
-        console.error('AdminDashboard: No admin data received, but NOT redirecting to login');
-        // Try to get from sessionStorage instead
-        const storedAdmin = sessionStorage.getItem('admin');
-        if (storedAdmin) {
-          console.log('AdminDashboard: Using stored admin data from sessionStorage');
-          setAdmin(JSON.parse(storedAdmin));
-          setLoading(false);
-          return;
-        }
-        navigate('/login');
+        await adminAuthService.logout();
+        navigate('/login', { replace: true });
         return;
       }
-      
+      sessionStorage.setItem('admin', JSON.stringify(adminData));
       setAdmin(adminData);
     } catch (error: any) {
-      console.error('AdminDashboard: Error loading admin:', error);
-      console.error('AdminDashboard: Error response:', error.response?.data);
-      console.error('AdminDashboard: Error status:', error.response?.status);
-      
-      // Try to use stored admin data as fallback
-      const storedAdmin = sessionStorage.getItem('admin');
-      if (storedAdmin) {
-        console.log('AdminDashboard: Using stored admin data as fallback');
-        setAdmin(JSON.parse(storedAdmin));
-        setLoading(false);
-        return;
-      }
-      
-      navigate('/login');
+      await adminAuthService.logout();
+      navigate('/login', { replace: true });
     } finally {
       setLoading(false);
     }
   };
 
   const handleLogout = async () => {
-    try {
-      await adminAuthService.logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Logout error:', error);
-      navigate('/login');
-    }
+    await adminAuthService.logout();
+    window.location.href = '/login';
   };
 
   const isActive = (path: string) => {
@@ -88,13 +60,13 @@ const AdminDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-canvas">
         {/* Top Navigation Bar Skeleton */}
         <nav className="bg-white shadow-sm border-b border-gray-200 fixed top-0 left-0 right-0 z-50">
           <div className="px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center h-16">
               <div className="flex items-center space-x-3">
-                <div className="w-9 h-9 bg-blue-600 rounded-md animate-pulse"></div>
+                <div className="w-9 h-9 bg-chambers-800 rounded-md animate-pulse"></div>
                 <div>
                   <div className="h-5 bg-gray-200 rounded w-36 mb-1 animate-pulse"></div>
                   <div className="h-3 bg-gray-200 rounded w-24 animate-pulse"></div>
@@ -113,19 +85,19 @@ const AdminDashboard: React.FC = () => {
 
         <div className="flex pt-16">
           {/* Sidebar Skeleton */}
-          <aside className="w-72 bg-white h-[calc(100vh-4rem)] border-r border-gray-200 fixed top-16 left-0 overflow-y-auto z-40">
+          <aside className="hidden lg:block w-72 bg-white h-[calc(100vh-4rem)] border-r border-line fixed top-16 left-0 overflow-y-auto z-40">
             <nav className="p-3 space-y-1">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                 <div key={i} className="flex items-center space-x-3 px-3 py-2.5 rounded-md animate-pulse">
-                  <div className="w-5 h-5 bg-gray-200 rounded"></div>
-                  <div className="h-4 bg-gray-200 rounded w-28"></div>
+                  <div className="w-5 h-5 bg-slate-200 rounded"></div>
+                  <div className="h-4 bg-slate-200 rounded w-28"></div>
                 </div>
               ))}
             </nav>
           </aside>
 
           {/* Main Content Skeleton */}
-          <main className="ml-72 flex-1 p-6 min-h-[calc(100vh-4rem)]">
+          <main className="lg:ml-72 flex-1 p-6 min-h-[calc(100vh-4rem)]">
             <div className="max-w-7xl mx-auto">
               <div className="h-8 bg-gray-200 rounded w-48 mb-4 animate-pulse"></div>
               <div className="h-4 bg-gray-200 rounded w-64 animate-pulse"></div>
@@ -138,17 +110,19 @@ const AdminDashboard: React.FC = () => {
 
   return (
      <PageTransition>
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-canvas">
       {/* Top Navigation Bar */}
-      <nav id="admin-header" className="bg-white shadow-sm border-b border-gray-200 fixed top-0 left-0 right-0 z-50">
-        <div className="px-3 sm:px-4 lg:px-8">
-          <div className="flex justify-between items-center h-14 sm:h-16">
+      <nav id="admin-header" className="bg-white border-t-2 border-t-brass-500 border-b border-line fixed top-0 left-0 right-0 z-50">
+        <div className="px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
             {/* Hamburger Menu - Mobile */}
             <button
+              type="button"
+              aria-label="Toggle sidebar"
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden p-2 rounded-md text-gray-600 hover:bg-gray-100 transition-colors"
+              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {sidebarOpen ? (
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 ) : (
@@ -158,32 +132,33 @@ const AdminDashboard: React.FC = () => {
             </button>
 
             {/* Logo */}
-            <div className="flex items-center space-x-2 sm:space-x-3">
+            <div className="flex items-center space-x-2.5">
               <img 
                 src="/legalkonect.png" 
                 alt="LegalKonect" 
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover"
+                className="w-8 h-8 rounded-md object-cover border border-line"
               />
               <div>
-                <h1 className="text-sm sm:text-base md:text-lg font-bold text-blue-600">LegalKonect Admin</h1>
-                <p className="text-xs text-gray-500 hidden md:block">Management Portal</p>
+                <h1 className="text-base font-semibold text-chambers-900 tracking-tight leading-tight">LegalKonect Admin</h1>
+                <p className="text-[11px] text-brass-600 font-medium hidden md:block">Management Console</p>
               </div>
             </div>
 
             {/* Admin Info & Logout */}
-            <div className="flex items-center space-x-2 sm:space-x-4">
+            <div className="flex items-center space-x-3">
               <div className="text-right hidden md:block">
-                <p className="text-sm font-medium text-gray-900">{admin?.role === 'super_admin' ? 'Super Admin' : 'Admin'}</p>
-                <p className="text-xs text-gray-500">{admin?.email}</p>
+                <p className="text-sm font-medium text-slate-900">{admin?.role === 'super_admin' ? 'Super Admin' : 'Admin'}</p>
+                <p className="text-xs text-slate-500">{admin?.email}</p>
               </div>
               <button
+                type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 bg-red-600 hover:bg-red-700 text-white rounded-md text-xs sm:text-sm font-medium transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 rounded-lg text-xs sm:text-sm font-medium transition-colors"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
-                <span className="hidden sm:inline">Logout</span>
+                <span className="hidden sm:inline">Sign out</span>
               </button>
             </div>
           </div>
@@ -193,26 +168,26 @@ const AdminDashboard: React.FC = () => {
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 bg-slate-950/40 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      <div className="flex pt-14 sm:pt-16">
+      <div className="flex pt-16">
         {/* Sidebar Navigation */}
         <aside className={`
-          fixed top-14 sm:top-16 left-0 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] bg-white border-r border-gray-200 overflow-y-auto z-40 transition-transform duration-300 ease-in-out
+          fixed top-16 left-0 h-[calc(100vh-4rem)] bg-white border-r border-line overflow-y-auto z-40 transition-transform duration-200 ease-out
           w-64 lg:w-72
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}>
-          <nav className="p-3 sm:p-4 space-y-1 sm:space-y-1.5">
+          <nav className="p-3 sm:p-4 space-y-1">
             <Link
               to="/admin/dashboard"
               onClick={() => setSidebarOpen(false)}
-              className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
-                isActive('/admin/dashboard') && location.pathname === '/admin/dashboard'
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-50'
+              className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-lg transition-colors ${
+                location.pathname === '/admin' || location.pathname === '/admin/dashboard'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -226,8 +201,8 @@ const AdminDashboard: React.FC = () => {
               onClick={() => setSidebarOpen(false)}
               className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
                 isActive('/admin/lawyers')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-50'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -241,8 +216,8 @@ const AdminDashboard: React.FC = () => {
               onClick={() => setSidebarOpen(false)}
               className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
                 isActive('/admin/verifications')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-50'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -256,8 +231,8 @@ const AdminDashboard: React.FC = () => {
               onClick={() => setSidebarOpen(false)}
               className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
                 isActive('/admin/appointments')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-50'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -271,8 +246,8 @@ const AdminDashboard: React.FC = () => {
               onClick={() => setSidebarOpen(false)}
               className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
                 isActive('/admin/users')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-50'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -286,8 +261,8 @@ const AdminDashboard: React.FC = () => {
               onClick={() => setSidebarOpen(false)}
               className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
                 isActive('/admin/payments')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-50'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -304,8 +279,8 @@ const AdminDashboard: React.FC = () => {
                   onClick={() => setSidebarOpen(false)}
                   className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
                     isActive('/admin/faqs')
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-gray-700 hover:bg-gray-50'
+                      ? 'bg-chambers-800 text-white'
+                      : 'text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -319,8 +294,8 @@ const AdminDashboard: React.FC = () => {
                   onClick={() => setSidebarOpen(false)}
                   className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
                     isActive('/admin/analytics')
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-gray-700 hover:bg-gray-50'
+                      ? 'bg-chambers-800 text-white'
+                      : 'text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -338,8 +313,8 @@ const AdminDashboard: React.FC = () => {
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
                   isActive('/admin/admins')
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-gray-700 hover:bg-gray-50'
+                    ? 'bg-chambers-800 text-white'
+                    : 'text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

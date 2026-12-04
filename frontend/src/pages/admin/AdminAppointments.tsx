@@ -123,7 +123,7 @@ const AdminAppointments: React.FC = () => {
     switch (status) {
       case 'confirmed': return 'bg-green-100 text-green-700';
       case 'pending': return 'bg-yellow-100 text-yellow-700';
-      case 'completed': return 'bg-blue-100 text-blue-700';
+      case 'completed': return 'bg-chambers-100 text-chambers-800';
       case 'cancelled': return 'bg-red-100 text-red-700';
       default: return 'bg-gray-100 text-gray-700';
     }
@@ -160,7 +160,7 @@ const AdminAppointments: React.FC = () => {
           </div>
           <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
             <div className="h-4 bg-gray-200 rounded w-24 mb-2"></div>
-            <div className="h-8 bg-blue-100 rounded w-16"></div>
+            <div className="h-8 bg-chambers-100 rounded w-16"></div>
           </div>
         </div>
 
@@ -254,8 +254,8 @@ const AdminAppointments: React.FC = () => {
               <p className="text-gray-500 text-sm font-medium">Completed</p>
               <p className="text-3xl font-bold text-gray-900 mt-1">{stats.completed}</p>
             </div>
-            <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
-              <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 bg-chambers-50 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 text-chambers-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
@@ -276,7 +276,7 @@ const AdminAppointments: React.FC = () => {
               placeholder="Search by client, lawyer, or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-all"
+              className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent focus:bg-white transition-all"
             />
           </div>
 
@@ -289,7 +289,7 @@ const AdminAppointments: React.FC = () => {
                 setStatusDropdownOpen(!statusDropdownOpen);
                 setPaymentDropdownOpen(false);
               }}
-              className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-all flex items-center justify-between"
+              className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent focus:bg-white transition-all flex items-center justify-between"
             >
               <span>{filterStatus === 'all' ? 'All Status' : filterStatus.charAt(0).toUpperCase() + filterStatus.slice(1)}</span>
               <svg
@@ -312,8 +312,8 @@ const AdminAppointments: React.FC = () => {
                       setFilterStatus(status);
                       setStatusDropdownOpen(false);
                     }}
-                    className={`w-full px-4 py-2.5 text-left hover:bg-blue-50 transition-colors ${
-                      filterStatus === status ? 'bg-blue-500 text-white hover:bg-blue-600' : 'text-gray-900'
+                    className={`w-full px-4 py-2.5 text-left hover:bg-chambers-50 transition-colors ${
+                      filterStatus === status ? 'bg-chambers-700 text-white hover:bg-chambers-800' : 'text-gray-900'
                     }`}
                   >
                     {status === 'all' ? 'All Status' : status.charAt(0).toUpperCase() + status.slice(1)}
@@ -332,7 +332,7 @@ const AdminAppointments: React.FC = () => {
                 setPaymentDropdownOpen(!paymentDropdownOpen);
                 setStatusDropdownOpen(false);
               }}
-              className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-all flex items-center justify-between"
+              className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent focus:bg-white transition-all flex items-center justify-between"
             >
               <span>{filterPayment === 'all' ? 'All Payments' : filterPayment.charAt(0).toUpperCase() + filterPayment.slice(1)}</span>
               <svg
@@ -355,8 +355,8 @@ const AdminAppointments: React.FC = () => {
                       setFilterPayment(payment);
                       setPaymentDropdownOpen(false);
                     }}
-                    className={`w-full px-4 py-2.5 text-left hover:bg-blue-50 transition-colors ${
-                      filterPayment === payment ? 'bg-blue-500 text-white hover:bg-blue-600' : 'text-gray-900'
+                    className={`w-full px-4 py-2.5 text-left hover:bg-chambers-50 transition-colors ${
+                      filterPayment === payment ? 'bg-chambers-700 text-white hover:bg-chambers-800' : 'text-gray-900'
                     }`}
                   >
                     {payment === 'all' ? 'All Payments' : payment.charAt(0).toUpperCase() + payment.slice(1)}
@@ -550,7 +550,7 @@ const AdminAppointments: React.FC = () => {
             <button
               onClick={() => setPagination(prev => ({ ...prev, currentPage: prev.currentPage + 1 }))}
               disabled={pagination.currentPage === pagination.lastPage}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+              className="px-4 py-2 bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 disabled:opacity-50 disabled:cursor-not-allowed transition"
             >
               Next
             </button>

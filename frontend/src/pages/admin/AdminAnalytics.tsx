@@ -98,7 +98,7 @@ const AdminAnalytics: React.FC = () => {
             onChange={(e) => {
               setPeriod(Number(e.target.value));
             }}
-            className="px-3 sm:px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm sm:text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 sm:px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm sm:text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-chambers-800/20"
           >
             <option value={7}>Last 7 Days</option>
             <option value={30}>Last 30 Days</option>
@@ -110,7 +110,7 @@ const AdminAnalytics: React.FC = () => {
         {/* Reports Content */}
         {loading && !descriptive ? (
           <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-chambers-800 mx-auto"></div>
             <p className="text-gray-600 mt-4">Loading analytics...</p>
           </div>
         ) : descriptive ? (
@@ -119,7 +119,7 @@ const AdminAnalytics: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 relative">
               {loading && (
                 <div className="absolute inset-0 bg-white bg-opacity-50 rounded-xl flex items-center justify-center z-10">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-chambers-800"></div>
                 </div>
               )}
               <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm transition-all duration-300">
@@ -129,7 +129,7 @@ const AdminAnalytics: React.FC = () => {
                     <p className="text-2xl sm:text-3xl font-bold text-gray-900 truncate">{descriptive.total_lawyers?.toLocaleString() || 0}</p>
                     <p className="text-gray-400 text-xs mt-1">verified lawyers</p>
                   </div>
-                  <Users className="w-10 h-10 sm:w-12 sm:h-12 text-purple-500 bg-purple-50 rounded-xl p-2 flex-shrink-0" />
+                  <Users className="w-10 h-10 sm:w-12 sm:h-12 text-brass-600 bg-brass-50 rounded-xl p-2 flex-shrink-0" />
                 </div>
               </div>
 
@@ -161,7 +161,7 @@ const AdminAnalytics: React.FC = () => {
             {/* Most Requested Legal Expertise */}
             <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm">
               <div className="flex items-center space-x-2 sm:space-x-3 mb-4 sm:mb-6">
-                <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600 flex-shrink-0" />
+                <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-brass-700 flex-shrink-0" />
                 <h3 className="text-base sm:text-xl font-bold text-gray-900">Most Requested Legal Expertise</h3>
               </div>
               <div className="space-y-3 sm:space-y-4">
@@ -173,11 +173,11 @@ const AdminAnalytics: React.FC = () => {
                     <div key={index}>
                       <div className="flex items-start sm:items-center justify-between mb-2 gap-2">
                         <span className="text-sm sm:text-base text-gray-900 font-medium flex-1 min-w-0">#{index + 1} {spec.name}</span>
-                        <span className="text-xs sm:text-base text-purple-600 font-bold whitespace-nowrap flex-shrink-0">{spec.appointment_count} appointment{spec.appointment_count !== 1 ? 's' : ''}</span>
+                        <span className="text-xs sm:text-base text-brass-700 font-bold whitespace-nowrap flex-shrink-0">{spec.appointment_count} appointment{spec.appointment_count !== 1 ? 's' : ''}</span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2.5 sm:h-3">
                         <div
-                          className="bg-gradient-to-r from-purple-500 to-pink-500 h-2.5 sm:h-3 rounded-full transition-all duration-500"
+                          className="bg-chambers-800 h-2 rounded-full transition-all duration-300"
                           style={{ width: `${percentage}%` }}
                         ></div>
                       </div>
@@ -191,11 +191,11 @@ const AdminAnalytics: React.FC = () => {
             <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm relative">
               {loading && (
                 <div className="absolute inset-0 bg-white bg-opacity-75 rounded-xl flex items-center justify-center z-10">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-chambers-800"></div>
                 </div>
               )}
               <div className="flex items-center space-x-3 mb-6">
-                <TrendingUp className="w-6 h-6 text-blue-600" />
+                <TrendingUp className="w-6 h-6 text-chambers-700" />
                 <h3 className="text-xl font-bold text-gray-900">Appointment Trends Over Time</h3>
               </div>
               {descriptive.appointment_trends && descriptive.appointment_trends.length > 0 ? (
@@ -223,7 +223,7 @@ const AdminAnalytics: React.FC = () => {
                     />
                     <YAxis stroke="#6b7280" />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '8px' }}
+                      contentStyle={{ backgroundColor: '#FAF8F3', border: '1px solid #E2DBD0', borderRadius: '8px' }}
                       labelStyle={{ color: '#111827' }}
                     />
                     <Legend />
@@ -325,7 +325,7 @@ const AdminAnalytics: React.FC = () => {
                         <tr key={index} className="border-b border-gray-100 hover:bg-gray-50 transition">
                           <td className="py-3 px-4">
                             <div className="flex items-center space-x-2">
-                              <span className="text-purple-600 font-bold">#{index + 1}</span>
+                              <span className="text-brass-700 font-bold">#{index + 1}</span>
                               <span className="text-gray-900">
                                 {lawyer.first_name} {lawyer.last_name}
                               </span>

@@ -92,13 +92,13 @@ const VerificationRejected = () => {
           <div className="space-y-2">
             <div className="flex items-center text-xs text-gray-700">
               <Mail className="w-4 h-4 text-gray-400 mr-2" />
-              <a href="mailto:support@legalkonect.com" className="text-blue-600 hover:text-blue-700">
+              <a href="mailto:support@legalkonect.com" className="text-chambers-700 hover:text-chambers-900">
                 support@legalkonect.com
               </a>
             </div>
             <div className="flex items-center text-xs text-gray-700">
               <Phone className="w-4 h-4 text-gray-400 mr-2" />
-              <a href="tel:+639123456789" className="text-blue-600 hover:text-blue-700">
+              <a href="tel:+639123456789" className="text-chambers-700 hover:text-chambers-900">
                 +63 912 345 6789
               </a>
             </div>
@@ -114,7 +114,7 @@ const VerificationRejected = () => {
           </button>
           <button
             onClick={handleGoHome}
-            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+            className="flex-1 px-4 py-2 bg-chambers-800 text-white rounded-lg font-medium hover:bg-chambers-900 transition-colors"
           >
             Go to Home
           </button>
