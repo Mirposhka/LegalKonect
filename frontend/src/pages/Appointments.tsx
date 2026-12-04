@@ -95,6 +95,15 @@ const Appointments: React.FC = () => {
   const paymentStatus = searchParams.get('payment');
   const [showNotification, setShowNotification] = useState(!!paymentStatus);
 
+  // Surface flash messages passed via navigate('/appointments', { state: { message } })
+  useEffect(() => {
+    const navState = location.state as { message?: string } | null;
+    if (navState?.message) {
+      setToast({ show: true, message: navState.message, type: 'success' });
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
+
   const fetchAppointments = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
@@ -376,7 +385,7 @@ const Appointments: React.FC = () => {
       return { label: 'Fully Paid', color: 'bg-green-100 text-green-800 border border-green-300' };
     }
     if (appointment.status === 'completed') {
-      return { label: 'Completed', color: 'bg-blue-100 text-blue-800 border border-blue-300' };
+      return { label: 'Completed', color: 'bg-chambers-100 text-chambers-900 border border-chambers-300' };
     }
     if (appointment.status === 'no_show') {
       return { label: 'No Show', color: 'bg-gray-100 text-gray-800 border border-gray-300' };
@@ -404,7 +413,7 @@ const Appointments: React.FC = () => {
       pending: 'bg-yellow-100 text-yellow-800',
       confirmed: 'bg-green-100 text-green-800',
       cancelled: 'bg-red-100 text-red-800',
-      completed: 'bg-blue-100 text-blue-800',
+      completed: 'bg-chambers-100 text-chambers-900',
       no_show: 'bg-gray-100 text-gray-800',
     };
     return colors[status] || 'bg-gray-100 text-gray-800';
@@ -447,53 +456,36 @@ const Appointments: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50/30 animate-fadeIn pt-16">
-      <div className="max-w-screen-2xl mx-auto px-6 lg:px-12 py-6">
-        {/* Enhanced Header */}
+    <div className="min-h-screen bg-canvas animate-fade-in">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
         <div className="mb-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">My Appointments</h1>
-              <p className="text-sm text-gray-500">Manage your legal consultations</p>
-            </div>
-          </div>
+          <h1 className="font-display text-3xl font-medium text-slate-900">My Appointments</h1>
+          <p className="text-sm text-slate-600 mt-1">Manage your scheduled legal consultations and payment receipts.</p>
         </div>
 
         {toast.show && (
-          <div className={`mb-6 px-5 py-4 rounded-xl flex items-center justify-between shadow-lg animate-slideDown ${
-            toast.type === 'success' 
-              ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 text-green-800' 
-              : 'bg-gradient-to-r from-red-50 to-rose-50 border-2 border-red-200 text-red-800'
+          <div className={`mb-6 px-4 py-3.5 rounded-xl flex items-center justify-between border text-sm font-medium ${
+            toast.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+              : 'bg-rose-50 border-rose-200 text-rose-900'
           }`}>
-            <div className="flex items-center gap-3">
-              <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${toast.type === 'success' ? 'bg-green-100' : 'bg-red-100'}`}>
-                <svg className={`w-5 h-5 ${toast.type === 'success' ? 'text-green-600' : 'text-red-600'}`} fill="currentColor" viewBox="0 0 20 20">
-                  {toast.type === 'success' ? (
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  ) : (
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                  )}
-                </svg>
-              </div>
-              <span className="font-semibold">{toast.message}</span>
-            </div>
-            <button onClick={() => setToast({ show: false, message: '', type: '' })} className="p-1 hover:bg-white/50 rounded-lg transition">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-              </svg>
+            <span>{toast.message}</span>
+            <button
+              type="button"
+              aria-label="Dismiss notification"
+              onClick={() => setToast({ show: false, message: '', type: '' })}
+              className="p-1 hover:bg-black/5 rounded transition-colors"
+            >
+              ×
             </button>
           </div>
         )}
 
         {showNotification && paymentStatus === 'success' && (
-          <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 text-green-800 px-5 py-4 rounded-xl mb-6 flex items-center justify-between shadow-lg animate-slideDown">
+          <div className="bg-emerald-50 border-2 border-green-200 text-green-800 px-5 py-4 rounded-xl mb-6 flex items-center justify-between shadow-lg animate-slideDown">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-md">
+              <div className="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center shadow-md">
                 <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
@@ -512,9 +504,9 @@ const Appointments: React.FC = () => {
         )}
 
         {showNotification && paymentStatus === 'failed' && (
-          <div className="bg-gradient-to-r from-red-50 to-rose-50 border-2 border-red-200 text-red-800 px-5 py-4 rounded-xl mb-6 flex items-center justify-between shadow-lg animate-slideDown">
+          <div className="bg-rose-50 border-2 border-red-200 text-red-800 px-5 py-4 rounded-xl mb-6 flex items-center justify-between shadow-lg animate-slideDown">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-rose-500 flex items-center justify-center shadow-md">
+              <div className="w-10 h-10 rounded-xl bg-rose-700 flex items-center justify-center shadow-md">
                 <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                 </svg>
@@ -533,13 +525,13 @@ const Appointments: React.FC = () => {
         )}
 
         <div className="bg-white rounded-2xl shadow-soft border border-gray-100 mb-6 overflow-hidden">
-          <div className="border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white overflow-x-auto scrollbar-hide">
+          <div className="border-b border-gray-100 bg-canvas overflow-x-auto scrollbar-hide">
             <div className="flex min-w-max">
               <button
                 onClick={() => setActiveTab('upcoming')}
                 className={`flex-shrink-0 px-3 sm:px-4 py-4 text-center font-medium transition-all text-xs sm:text-sm flex items-center justify-center gap-2 whitespace-nowrap ${
                   activeTab === 'upcoming'
-                    ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50/50'
+                    ? 'text-chambers-700 border-b-2 border-chambers-800 bg-chambers-50/50'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
@@ -619,7 +611,7 @@ const Appointments: React.FC = () => {
               </div>
             ) : appointments.length === 0 ? (
               <div className="text-center py-16">
-                <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-soft">
+                <div className="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-soft">
                   <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
@@ -637,7 +629,7 @@ const Appointments: React.FC = () => {
                 {activeTab === 'upcoming' && (
                   <button
                     onClick={() => navigate('/lawyers')}
-                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all inline-flex items-center gap-2"
+                    className="px-6 py-3 bg-chambers-800 text-white rounded-xl font-semibold hover:shadow-lg transition-all inline-flex items-center gap-2"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -649,11 +641,11 @@ const Appointments: React.FC = () => {
             ) : (
               <div className="space-y-4">
                 {appointments.map((appointment) => (
-                  <div key={appointment.id} className="bg-white border-2 border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-card hover:border-blue-200 transition-all duration-300 group">
+                  <div key={appointment.id} className="bg-white border-2 border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-card hover:border-chambers-200 transition-all duration-300 group">
                     {/* Header with Lawyer Name and Status */}
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-4 pb-4 border-b border-gray-100">
                       <div className="flex-1">
-                        <h3 className="text-lg sm:text-xl font-bold text-blue-600 group-hover:text-blue-700 transition-colors mb-2">
+                        <h3 className="text-lg sm:text-xl font-bold text-chambers-700 group-hover:text-chambers-900 transition-colors mb-2">
                           {appointment.lawyer.first_name} {appointment.lawyer.last_name}
                         </h3>
                         
@@ -673,7 +665,7 @@ const Appointments: React.FC = () => {
                         
                         {/* Show selected case type */}
                         {(appointment.specialization || appointment.confirmed_specialization) && (
-                          <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200">
+                          <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-brass-700 bg-brass-50 px-2.5 py-1 rounded-lg border border-brass-200">
                             <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
@@ -691,7 +683,7 @@ const Appointments: React.FC = () => {
                       <div className="flex flex-col sm:flex-row gap-2 sm:items-start">
                         {/* Show reschedule status badge if pending */}
                         {appointment.reschedule_status === 'pending' && (
-                          <span className="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-purple-100 text-purple-800 border-2 border-purple-200 text-center">
+                          <span className="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-brass-100 text-brass-700 border-2 border-brass-200 text-center">
                             Reschedule Pending
                           </span>
                         )}
@@ -703,7 +695,7 @@ const Appointments: React.FC = () => {
                           <span className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border-2 text-center whitespace-nowrap ${
                             appointment.client_reschedule_used 
                               ? 'bg-gray-50 text-gray-500 border-gray-200' 
-                              : 'bg-blue-50 text-blue-600 border-blue-200'
+                              : 'bg-chambers-50 text-chambers-700 border-chambers-200'
                           }`} title={appointment.client_reschedule_used ? 'You have used your one-time reschedule' : 'You have 1 reschedule attempt available'}>
                             {appointment.client_reschedule_used ? '0 Reschedule Left' : '1 Reschedule Left'}
                           </span>
@@ -791,9 +783,9 @@ const Appointments: React.FC = () => {
                     )}
 
                     {appointment.lawyer_notes && (
-                      <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-500 rounded">
+                      <div className="mb-4 p-3 bg-chambers-50 border-l-4 border-chambers-700 rounded">
                         <p className="text-sm text-blue-900">
-                          <strong className="text-blue-700">Lawyer's Notes:</strong> {appointment.lawyer_notes}
+                          <strong className="text-chambers-800">Lawyer's Notes:</strong> {appointment.lawyer_notes}
                         </p>
                       </div>
                     )}
@@ -877,20 +869,20 @@ const Appointments: React.FC = () => {
 
                     {/* Client's pending reschedule request notification */}
                     {appointment.reschedule_status === 'pending' && appointment.reschedule_requested_by === 'client' && (
-                      <div className="mb-4 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg">
+                      <div className="mb-4 p-4 bg-chambers-50 border-l-4 border-chambers-700 rounded-lg">
                         <div className="flex items-start gap-3">
-                          <svg className="w-6 h-6 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-6 h-6 text-chambers-700 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                           <div className="flex-1">
                             <p className="text-sm font-semibold text-blue-900 mb-1">Your Reschedule Request is Pending</p>
-                            <p className="text-sm text-blue-800 mb-1">
+                            <p className="text-sm text-chambers-900 mb-1">
                               <strong>Proposed Date:</strong> {formatDate(appointment.proposed_date || '')} at {formatTime(getTimeFromDateTime(appointment.proposed_date || '') || appointment.appointment_time)}
                             </p>
-                            <p className="text-sm text-blue-800">
+                            <p className="text-sm text-chambers-900">
                               <strong>Reason:</strong> {appointment.reschedule_reason}
                             </p>
-                            <p className="text-xs text-blue-600 mt-2">Waiting for lawyer's response...</p>
+                            <p className="text-xs text-chambers-700 mt-2">Waiting for lawyer's response...</p>
                           </div>
                         </div>
                       </div>
@@ -898,12 +890,12 @@ const Appointments: React.FC = () => {
 
                     {/* Client used reschedule indicator */}
                     {appointment.client_reschedule_used && appointment.reschedule_status !== 'pending' && (appointment.status === 'pending' || appointment.status === 'confirmed') && (
-                      <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-400 rounded">
+                      <div className="mb-4 p-3 bg-chambers-50 border-l-4 border-chambers-300 rounded">
                         <p className="text-sm text-blue-900">
-                          <svg className="w-4 h-4 inline mr-1 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-4 h-4 inline mr-1 text-chambers-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
-                          <strong className="text-blue-700">Reschedule Used:</strong> You've already used your one-time reschedule for this appointment.
+                          <strong className="text-chambers-800">Reschedule Used:</strong> You've already used your one-time reschedule for this appointment.
                         </p>
                       </div>
                     )}
@@ -945,7 +937,7 @@ const Appointments: React.FC = () => {
                        !appointment.payment_proof && (
                         <button
                           onClick={() => navigate(`/appointments/${appointment.id}/payment`)}
-                          className="px-4 py-2.5 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl font-medium hover:from-green-600 hover:to-emerald-600 hover:shadow-lg transition-all flex items-center gap-2"
+                          className="px-4 py-2.5 bg-emerald-700 text-white rounded-xl font-medium hover:bg-emerald-800 hover:shadow-lg transition-all flex items-center gap-2"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -967,7 +959,7 @@ const Appointments: React.FC = () => {
                             setClientRescheduleTime(appointment.appointment_time);
                             setShowClientRescheduleModal(true);
                           }}
-                          className="px-4 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-500 text-white rounded-xl font-medium hover:from-blue-600 hover:to-indigo-600 hover:shadow-lg transition-all flex items-center gap-2"
+                          className="px-4 py-2.5 bg-chambers-800 text-white rounded-xl font-medium hover:bg-chambers-900 hover:shadow-lg transition-all flex items-center gap-2"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -981,7 +973,7 @@ const Appointments: React.FC = () => {
                         <button
                           onClick={() => handleCancelClick(appointment)}
                           disabled={cancellingId === appointment.id}
-                          className="px-4 py-2.5 bg-gradient-to-r from-red-500 to-rose-500 text-white rounded-xl font-medium hover:from-red-600 hover:to-rose-600 hover:shadow-lg disabled:from-gray-300 disabled:to-gray-300 transition-all flex items-center gap-2"
+                          className="px-4 py-2.5 bg-rose-700 text-white rounded-xl font-medium hover:bg-rose-800 hover:shadow-lg disabled:from-gray-300 disabled:to-gray-300 transition-all flex items-center gap-2"
                         >
                           {cancellingId === appointment.id ? (
                             <>
@@ -1002,7 +994,7 @@ const Appointments: React.FC = () => {
                       {appointment.status === 'completed' && !appointment.review && (
                         <button
                           onClick={() => handleOpenReviewModal(appointment)}
-                          className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-medium hover:shadow-lg transition-all flex items-center gap-2"
+                          className="px-4 py-2 bg-chambers-800 text-white rounded-lg font-medium hover:shadow-lg transition-all flex items-center gap-2"
                         >
                           <Star className="w-4 h-4" />
                           Write Review
@@ -1012,7 +1004,7 @@ const Appointments: React.FC = () => {
                       {appointment.status === 'completed' && appointment.review && (
                         <button
                           onClick={() => handleViewReview(appointment)}
-                          className="px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg font-medium hover:shadow-lg transition-all flex items-center gap-2"
+                          className="px-4 py-2 bg-emerald-700 text-white rounded-lg font-medium hover:shadow-lg transition-all flex items-center gap-2"
                         >
                           <Eye className="w-4 h-4" />
                           View Review
@@ -1089,7 +1081,7 @@ const Appointments: React.FC = () => {
 
             <div className="mb-6 p-3 bg-green-50 border border-green-200 rounded-lg">
               <p className="text-sm text-green-800">
-                ✓ Your review is published and visible to others
+                Your review is published and visible to others.
               </p>
             </div>
 
@@ -1114,7 +1106,7 @@ const Appointments: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="relative bg-gradient-to-br from-red-600 to-rose-700 p-5 rounded-t-2xl flex-shrink-0">
+            <div className="relative bg-rose-700 p-5 rounded-t-2xl flex-shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -1165,26 +1157,26 @@ const Appointments: React.FC = () => {
 
               {/* Refund Policy Information for Paid */}
               {selectedAppointment.payment_status === 'paid' && (
-                <div className="mb-3 p-3 rounded-lg border border-blue-200 bg-blue-50">
+                <div className="mb-3 p-3 rounded-lg border border-chambers-200 bg-chambers-50">
                   <div className="flex items-start gap-2">
-                    <div className="w-6 h-6 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-6 h-6 bg-chambers-100 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-4 h-4 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </div>
                     <div className="flex-1 min-w-0">
                       <h4 className="text-xs font-bold text-blue-900">Refund Policy</h4>
-                      <p className="text-xs text-blue-800 mt-1 leading-relaxed">
+                      <p className="text-xs text-chambers-900 mt-1 leading-relaxed">
                         Your reservation fee of <strong>₱{selectedAppointment.lawyer.reservation_fee?.toLocaleString() || '100'}</strong> will be eligible for refund.
                       </p>
-                      <ul className="text-[11px] text-blue-700 mt-1.5 space-y-0.5 ml-3 list-disc leading-relaxed">
+                      <ul className="text-[11px] text-chambers-800 mt-1.5 space-y-0.5 ml-3 list-disc leading-relaxed">
                         <li>The lawyer will review and manually process your refund</li>
                         <li>Refund receipt will be sent to you once processed</li>
                         <li>Processing time may vary depending on the lawyer's availability</li>
                       </ul>
                       {!selectedAppointment.client_reschedule_used && (
-                        <p className="text-[11px] text-blue-700 mt-2 bg-blue-100 rounded p-1.5">
-                          💡 <strong>Tip:</strong> Consider requesting a reschedule instead to keep your appointment slot.
+                        <p className="text-[11px] text-chambers-800 mt-2 bg-chambers-100 rounded p-1.5">
+                          <strong>Tip:</strong> Consider requesting a reschedule instead to keep your appointment slot.
                         </p>
                       )}
                     </div>
@@ -1194,16 +1186,16 @@ const Appointments: React.FC = () => {
 
               {/* Reschedule Option */}
               {!selectedAppointment.client_reschedule_used && selectedAppointment.payment_status === 'paid' && (
-                <div className="mb-3 p-3 rounded-lg border border-blue-200 bg-blue-50">
+                <div className="mb-3 p-3 rounded-lg border border-chambers-200 bg-chambers-50">
                   <div className="flex items-start gap-2">
-                    <div className="w-6 h-6 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-6 h-6 bg-chambers-100 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-4 h-4 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
                     </div>
                     <div className="flex-1 min-w-0">
                       <h4 className="text-xs font-bold text-blue-900">Request Reschedule Instead?</h4>
-                      <p className="text-xs text-blue-800 mt-1 mb-2 leading-relaxed">
+                      <p className="text-xs text-chambers-900 mt-1 mb-2 leading-relaxed">
                         You can request to reschedule this appointment to a different date/time. The lawyer will review and approve your request.
                       </p>
                       <button
@@ -1217,12 +1209,12 @@ const Appointments: React.FC = () => {
                           }
                           setShowClientRescheduleModal(true);
                         }}
-                        className="px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                        className="px-3 py-1.5 bg-chambers-800 text-white text-xs font-medium rounded-lg hover:bg-chambers-900 transition-colors"
                       >
                         Request Reschedule
                       </button>
-                      <p className="text-[11px] text-blue-600 mt-1.5 italic">
-                        ⚠️ You can only request reschedule once per appointment
+                      <p className="text-[11px] text-chambers-700 mt-1.5 italic">
+                        You can only request a reschedule once per appointment.
                       </p>
                     </div>
                   </div>
@@ -1262,7 +1254,7 @@ const Appointments: React.FC = () => {
                   type="button"
                   onClick={handleCancelAppointment}
                   disabled={cancellingId !== null || !cancelReason.trim()}
-                  className="flex-1 px-3 py-2 bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-lg text-xs font-semibold hover:from-red-700 hover:to-rose-700 disabled:from-gray-400 disabled:to-gray-400 transition-all disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+                  className="flex-1 px-3 py-2 bg-rose-700 text-white rounded-lg text-xs font-semibold hover:bg-rose-800 disabled:from-gray-400 disabled:to-gray-400 transition-all disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
                 >
                   {cancellingId !== null ? (
                     <>
@@ -1299,14 +1291,14 @@ const Appointments: React.FC = () => {
                 Your appointment with <span className="font-semibold">{selectedAppointment.lawyer.first_name} {selectedAppointment.lawyer.last_name}</span> has been cancelled.
               </p>
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+              <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-4 mb-6">
                 <div className="flex items-start gap-3 text-left">
-                  <svg className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-5 h-5 text-chambers-700 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                   </svg>
                   <div className="flex-1">
                     <p className="text-sm font-semibold text-blue-900 mb-1">What happens next?</p>
-                    <ul className="text-sm text-blue-800 space-y-1">
+                    <ul className="text-sm text-chambers-900 space-y-1">
                       {selectedAppointment.payment_status === 'paid' ? (
                         <>
                           <li>• The lawyer has been notified</li>
@@ -1331,7 +1323,7 @@ const Appointments: React.FC = () => {
                   setShowCancelSuccessModal(false);
                   setSelectedAppointment(null);
                 }}
-                className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                className="w-full px-6 py-3 bg-chambers-800 text-white rounded-lg font-semibold hover:bg-chambers-900 transition-colors"
               >
                 Done
               </button>
@@ -1345,7 +1337,7 @@ const Appointments: React.FC = () => {
         <div className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all animate-slideUp">
             {/* Modal Header */}
-            <div className="relative bg-gradient-to-br from-orange-600 to-amber-700 p-8 rounded-t-2xl">
+            <div className="relative bg-amber-700 p-8 rounded-t-2xl">
               <button
                 type="button"
                 onClick={() => {
@@ -1414,14 +1406,14 @@ const Appointments: React.FC = () => {
               </div>
 
               {/* Info Box */}
-              <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-xl">
+              <div className="mb-6 p-4 bg-chambers-50 border border-chambers-200 rounded-xl">
                 <div className="flex items-start gap-3">
-                  <svg className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-5 h-5 text-chambers-700 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                   </svg>
                   <div className="flex-1 text-sm text-blue-900">
                     <p className="font-semibold mb-1">Your Options:</p>
-                    <ul className="space-y-1 text-blue-800">
+                    <ul className="space-y-1 text-chambers-900">
                       <li><strong>Accept:</strong> Your appointment will be moved to the new date & time</li>
                       <li><strong>Decline:</strong> Appointment will be cancelled. The lawyer will review and process your refund manually (may take some time)</li>
                     </ul>
@@ -1443,7 +1435,7 @@ const Appointments: React.FC = () => {
                   type="button"
                   onClick={handleAcceptReschedule}
                   disabled={respondingToReschedule}
-                  className="flex-1 px-5 py-3.5 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:from-green-700 hover:to-emerald-700 transition-all hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="flex-1 px-5 py-3.5 bg-emerald-700 text-white rounded-xl font-semibold hover:bg-emerald-800 transition-all hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {respondingToReschedule ? (
                     <>
@@ -1509,14 +1501,14 @@ const Appointments: React.FC = () => {
               </div>
 
               {/* Info Box */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+              <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-4 mb-6">
                 <div className="flex items-start gap-3 text-left">
-                  <svg className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-5 h-5 text-chambers-700 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                   </svg>
                   <div className="flex-1">
                     <p className="text-sm font-semibold text-blue-900 mb-1">What happens next?</p>
-                    <ul className="text-sm text-blue-800 space-y-1">
+                    <ul className="text-sm text-chambers-900 space-y-1">
                       <li>• Your lawyer has been notified</li>
                       <li>• A confirmation email has been sent</li>
                       <li>• You'll receive a reminder before the appointment</li>
@@ -1545,7 +1537,7 @@ const Appointments: React.FC = () => {
         <div className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all animate-slideUp">
             {/* Modal Header */}
-            <div className="relative bg-gradient-to-br from-red-600 to-red-700 p-8 rounded-t-2xl">
+            <div className="relative bg-rose-700 p-8 rounded-t-2xl">
               <button
                 type="button"
                 onClick={() => {
@@ -1613,7 +1605,7 @@ const Appointments: React.FC = () => {
                   type="button"
                   onClick={confirmDeclineReschedule}
                   disabled={respondingToReschedule}
-                  className="flex-1 px-5 py-3.5 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-xl font-semibold hover:from-red-700 hover:to-red-800 transition-all hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="flex-1 px-5 py-3.5 bg-rose-700 text-white rounded-xl font-semibold hover:bg-rose-800 transition-all hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {respondingToReschedule ? (
                     <>
@@ -1654,7 +1646,7 @@ const Appointments: React.FC = () => {
           `}</style>
           <div className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-lg w-full h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto hide-scrollbar transform transition-all animate-slideUp my-0 sm:my-auto">
             {/* Modal Header */}
-            <div className="relative bg-gradient-to-br from-blue-600 to-indigo-700 p-4 sm:p-8 rounded-t-none sm:rounded-t-2xl">
+            <div className="relative bg-chambers-800 p-4 sm:p-8 rounded-t-none sm:rounded-t-2xl">
               <button
                 type="button"
                 onClick={() => {
@@ -1679,7 +1671,7 @@ const Appointments: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-xl sm:text-2xl font-bold text-white">Request Reschedule</h3>
-                  <p className="text-blue-100 text-xs sm:text-sm mt-1">Propose a new date for your appointment</p>
+                  <p className="text-chambers-100 text-xs sm:text-sm mt-1">Propose a new date for your appointment</p>
                 </div>
               </div>
             </div>
@@ -1724,17 +1716,17 @@ const Appointments: React.FC = () => {
                     onChange={(e) => setClientRescheduleDate(e.target.value)}
                     min={new Date().toISOString().split('T')[0]}
                     data-original-date={selectedAppointment.appointment_date}
-                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 transition-all"
                     style={{
                       colorScheme: 'light'
                     }}
                   />
                 </div>
-                <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-2">
-                  <svg className="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="mt-2 p-2 bg-chambers-50 border border-chambers-200 rounded-lg flex items-center gap-2">
+                  <svg className="w-4 h-4 text-chambers-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
-                  <p className="text-xs text-blue-800">
+                  <p className="text-xs text-chambers-900">
                     <strong>Original:</strong> {formatDate(selectedAppointment.appointment_date)} at {formatTime(selectedAppointment.appointment_time)}
                   </p>
                 </div>
@@ -1749,7 +1741,7 @@ const Appointments: React.FC = () => {
                   type="time"
                   value={clientRescheduleTime}
                   onChange={(e) => setClientRescheduleTime(e.target.value)}
-                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 transition-all"
                 />
               </div>
 
@@ -1763,7 +1755,7 @@ const Appointments: React.FC = () => {
                   onChange={(e) => setClientRescheduleReason(e.target.value)}
                   placeholder="Please explain why you need to reschedule (e.g., emergency, schedule conflict)..."
                   rows={3}
-                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all resize-none text-xs sm:text-sm"
+                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 transition-all resize-none text-xs sm:text-sm"
                 />
               </div>
 
@@ -1787,7 +1779,7 @@ const Appointments: React.FC = () => {
                   type="button"
                   onClick={handleClientRescheduleSubmit}
                   disabled={submittingClientReschedule || !clientRescheduleReason.trim() || !clientRescheduleDate || !clientRescheduleTime}
-                  className="w-full sm:flex-1 px-4 sm:px-5 py-3 sm:py-3.5 text-sm sm:text-base bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all hover:shadow-lg disabled:from-gray-400 disabled:to-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="w-full sm:flex-1 px-4 sm:px-5 py-3 sm:py-3.5 text-sm sm:text-base bg-chambers-800 text-white rounded-xl font-semibold hover:bg-chambers-900 transition-all hover:shadow-lg disabled:from-gray-400 disabled:to-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {submittingClientReschedule ? (
                     <>
@@ -1814,7 +1806,7 @@ const Appointments: React.FC = () => {
         <div className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden transform transition-all animate-slideUp">
             {/* Modal Header */}
-            <div className="relative bg-gradient-to-br from-green-600 to-emerald-700 p-6 rounded-t-2xl">
+            <div className="relative bg-emerald-700 p-6 rounded-t-2xl">
               <button
                 type="button"
                 onClick={() => {

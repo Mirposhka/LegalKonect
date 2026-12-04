@@ -359,7 +359,7 @@ const LawyerCases: React.FC = () => {
       case 'pending':
         return 'bg-yellow-100 text-yellow-800 border-yellow-200';
       case 'ongoing':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
+        return 'bg-chambers-100 text-chambers-900 border-chambers-200';
       case 'closed':
         return 'bg-green-100 text-green-800 border-green-200';
       default:
@@ -419,7 +419,7 @@ const LawyerCases: React.FC = () => {
                   <div className="h-3 bg-gray-200 rounded w-20 mb-3"></div>
                   <div className="h-8 bg-gray-200 rounded w-8"></div>
                 </div>
-                <div className="w-12 h-12 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
+                <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center">
                   <svg className="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
@@ -433,7 +433,7 @@ const LawyerCases: React.FC = () => {
                   <div className="h-3 bg-gray-200 rounded w-24 mb-3"></div>
                   <div className="h-8 bg-yellow-100 rounded w-8"></div>
                 </div>
-                <div className="w-12 h-12 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-xl flex items-center justify-center">
+                <div className="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center">
                   <svg className="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -445,10 +445,10 @@ const LawyerCases: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="h-3 bg-gray-200 rounded w-20 mb-3"></div>
-                  <div className="h-8 bg-blue-100 rounded w-8"></div>
+                  <div className="h-8 bg-chambers-100 rounded w-8"></div>
                 </div>
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center">
-                  <svg className="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center">
+                  <svg className="w-6 h-6 text-chambers-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
                 </div>
@@ -461,7 +461,7 @@ const LawyerCases: React.FC = () => {
                   <div className="h-3 bg-gray-200 rounded w-16 mb-3"></div>
                   <div className="h-8 bg-green-100 rounded w-8"></div>
                 </div>
-                <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center">
+                <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center">
                   <svg className="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -473,7 +473,7 @@ const LawyerCases: React.FC = () => {
           {/* Filter Tabs Skeleton */}
           <div className="bg-white rounded-2xl border-2 border-gray-100 p-2 mb-6 animate-pulse">
             <div className="flex gap-2">
-              <div className="flex-1 h-11 bg-blue-600 rounded-xl"></div>
+              <div className="flex-1 h-11 bg-chambers-800 rounded-xl"></div>
               <div className="flex-1 h-11 bg-gray-100 rounded-xl"></div>
               <div className="flex-1 h-11 bg-gray-100 rounded-xl"></div>
               <div className="flex-1 h-11 bg-gray-100 rounded-xl"></div>
@@ -500,12 +500,12 @@ const LawyerCases: React.FC = () => {
                     <div className="mt-3">
                       <div className="h-3 bg-gray-100 rounded w-16 mb-2"></div>
                       <div className="h-2 bg-gray-200 rounded-full w-full">
-                        <div className="h-2 bg-blue-200 rounded-full w-1/3"></div>
+                        <div className="h-2 bg-chambers-200 rounded-full w-1/3"></div>
                       </div>
                     </div>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <div className="h-9 bg-blue-200 rounded-lg w-20"></div>
+                    <div className="h-9 bg-chambers-200 rounded-lg w-20"></div>
                     <div className="h-9 bg-gray-100 rounded-lg w-20"></div>
                   </div>
                 </div>
@@ -538,7 +538,7 @@ const LawyerCases: React.FC = () => {
             </div>
             <button
               onClick={openNewCaseModal}
-              className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-all duration-200 shadow-lg shadow-blue-200"
+              className="flex items-center gap-2 px-5 py-2.5 bg-chambers-800 text-white rounded-xl text-sm font-semibold hover:bg-chambers-900 transition-all duration-200 shadow-lg shadow-blue-200"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -556,7 +556,7 @@ const LawyerCases: React.FC = () => {
                 <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Cases</p>
                 <p className="text-3xl font-bold text-gray-900 mt-2">{stats.total}</p>
               </div>
-              <div className="w-12 h-12 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center shadow-sm">
+              <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center shadow-sm">
                 <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
@@ -570,7 +570,7 @@ const LawyerCases: React.FC = () => {
                 <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Pending Review</p>
                 <p className="text-3xl font-bold text-yellow-600 mt-2">{stats.pending}</p>
               </div>
-              <div className="w-12 h-12 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-xl flex items-center justify-center shadow-sm">
+              <div className="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center shadow-sm">
                 <svg className="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -582,10 +582,10 @@ const LawyerCases: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">In Progress</p>
-                <p className="text-3xl font-bold text-blue-600 mt-2">{stats.ongoing}</p>
+                <p className="text-3xl font-bold text-chambers-700 mt-2">{stats.ongoing}</p>
               </div>
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center shadow-sm">
-                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center shadow-sm">
+                <svg className="w-6 h-6 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
@@ -598,7 +598,7 @@ const LawyerCases: React.FC = () => {
                 <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Resolved</p>
                 <p className="text-3xl font-bold text-green-600 mt-2">{stats.closed}</p>
               </div>
-              <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center shadow-sm">
+              <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center shadow-sm">
                 <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -618,7 +618,7 @@ const LawyerCases: React.FC = () => {
                   flex-1 min-w-[120px] px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap
                   ${
                     filter === tab
-                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-200'
+                      ? 'bg-chambers-800 text-white shadow-lg shadow-blue-200'
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                   }
                 `}
@@ -686,7 +686,7 @@ const LawyerCases: React.FC = () => {
             {filter === 'all' && (
               <button
                 onClick={openNewCaseModal}
-                className="bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-700 transition-colors text-sm font-semibold shadow-lg shadow-blue-200"
+                className="bg-chambers-800 text-white px-5 py-2.5 rounded-xl hover:bg-chambers-900 transition-colors text-sm font-semibold shadow-lg shadow-blue-200"
               >
                 Create Your First Case
               </button>
@@ -755,7 +755,7 @@ const LawyerCases: React.FC = () => {
                         </div>
                         <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-blue-600 transition-all duration-500"
+                            className="h-full bg-chambers-800 transition-all duration-500"
                             style={{ width: `${caseItem.progress_percentage}%` }}
                           ></div>
                         </div>
@@ -799,7 +799,7 @@ const LawyerCases: React.FC = () => {
                   <div className="flex lg:flex-col gap-2">
                     <button
                       onClick={() => openUpdateModal(caseItem)}
-                      className="bg-blue-600 text-white px-3 py-1.5 rounded-md hover:bg-blue-700 transition-colors text-sm font-medium"
+                      className="bg-chambers-800 text-white px-3 py-1.5 rounded-md hover:bg-chambers-900 transition-colors text-sm font-medium"
                     >
                       Update
                     </button>
@@ -1018,7 +1018,7 @@ const LawyerCases: React.FC = () => {
                     <button
                       type="submit"
                       disabled={appointments.length === 0}
-                      className="flex-1 px-4 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition text-sm disabled:bg-gray-300 disabled:cursor-not-allowed"
+                      className="flex-1 px-4 py-2 bg-chambers-800 text-white font-medium rounded-md hover:bg-chambers-900 transition text-sm disabled:bg-gray-300 disabled:cursor-not-allowed"
                     >
                       Create Case
                     </button>
@@ -1152,7 +1152,7 @@ const LawyerCases: React.FC = () => {
                             type="button"
                             onClick={handleCreateTodo}
                             disabled={!newTodo.title.trim() || !newTodo.due_date}
-                            className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                            className="px-4 py-2 bg-chambers-800 text-white text-sm font-medium rounded-md hover:bg-chambers-900 transition disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                           >
                             Add Item
                           </button>
@@ -1229,7 +1229,7 @@ const LawyerCases: React.FC = () => {
                   </button>
                   <button
                     onClick={handleUpdateCase}
-                    className="w-full sm:flex-1 px-4 py-2.5 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition text-sm"
+                    className="w-full sm:flex-1 px-4 py-2.5 bg-chambers-800 text-white font-medium rounded-md hover:bg-chambers-900 transition text-sm"
                   >
                     Update Case
                   </button>
@@ -1277,8 +1277,8 @@ const LawyerCases: React.FC = () => {
                 <div className="bg-gray-50 rounded-lg p-4">
                   <h3 className="text-sm font-medium text-gray-700 mb-2">Client Information</h3>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                      <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-10 h-10 bg-chambers-100 rounded-full flex items-center justify-center">
+                      <svg className="w-5 h-5 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                       </svg>
                     </div>
@@ -1301,7 +1301,7 @@ const LawyerCases: React.FC = () => {
                 {selectedCase.lawyer_updates && (
                   <div>
                     <h3 className="text-sm font-medium text-gray-700 mb-2">Lawyer Updates</h3>
-                    <p className="text-gray-600 bg-blue-50 rounded-lg p-3 text-sm border border-blue-100">{selectedCase.lawyer_updates}</p>
+                    <p className="text-gray-600 bg-chambers-50 rounded-lg p-3 text-sm border border-chambers-300">{selectedCase.lawyer_updates}</p>
                   </div>
                 )}
 
@@ -1321,7 +1321,7 @@ const LawyerCases: React.FC = () => {
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div
-                      className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                      className="bg-chambers-800 h-2 rounded-full transition-all duration-300"
                       style={{ width: `${selectedCase.progress_percentage}%` }}
                     ></div>
                   </div>
@@ -1420,7 +1420,7 @@ const LawyerCases: React.FC = () => {
                       setShowDetailsModal(false);
                       openUpdateModal(selectedCase);
                     }}
-                    className="flex-1 px-4 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition text-sm"
+                    className="flex-1 px-4 py-2 bg-chambers-800 text-white font-medium rounded-md hover:bg-chambers-900 transition text-sm"
                   >
                     Edit Case
                   </button>
