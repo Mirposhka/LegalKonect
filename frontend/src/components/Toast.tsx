@@ -58,7 +58,7 @@ const Toast: React.FC<ToastProps> = ({
         };
       case 'info':
         return {
-          bg: 'bg-blue-500/90',
+          bg: 'bg-chambers-700/90',
           icon: (
             <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -71,7 +71,7 @@ const Toast: React.FC<ToastProps> = ({
   const styles = getStyles();
 
   return (
-    <div className="fixed top-4 right-4 z-[100] animate-in slide-in-from-top-5 duration-300">
+    <div className="fixed top-4 right-4 z-[100] animate-fade-in">
       <div className={`${styles.bg} backdrop-blur-sm rounded-xl shadow-2xl overflow-hidden max-w-md`}>
         <div className="flex items-center gap-4 p-4">
           {/* Icon */}

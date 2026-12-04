@@ -104,7 +104,7 @@ const OptimizedImage: React.FC<OptimizedImageProps> = ({
         </p>
         <button
           onClick={handleManualRetry}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-chambers-800 text-white text-sm rounded-lg hover:bg-chambers-900 transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Retry
@@ -117,7 +117,7 @@ const OptimizedImage: React.FC<OptimizedImageProps> = ({
     <div className="relative">
       {(isLoading || isRetrying) && (
         <div className={`absolute inset-0 flex flex-col items-center justify-center bg-gray-100 rounded-lg ${className}`}>
-          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-3"></div>
+          <div className="w-12 h-12 border-4 border-chambers-200 border-t-chambers-800 rounded-full animate-spin mb-3"></div>
           <p className="text-gray-600 text-sm">
             {isRetrying ? `Retrying (${retryCount}/${retryAttempts})...` : 'Loading image...'}
           </p>
