@@ -31,32 +31,16 @@ const Register: React.FC = () => {
     hasSpecialChar: false,
   });
 
-  const { register } = useAuth();
+  const { register, setSession } = useAuth();
   const navigate = useNavigate();
 
-  // Ensure body styles are clean when component mounts
   useEffect(() => {
     document.body.style.opacity = '1';
     document.body.style.transition = '';
   }, []);
 
-  // Smart back button - go to previous page or home
   const handleBack = () => {
-    const referrer = document.referrer;
-    const isFromLogin = referrer.includes('/login');
-
-    document.body.style.opacity = '0';
-    document.body.style.transition = 'opacity 0.3s ease-out';
-
-    setTimeout(() => {
-      if (isFromLogin) {
-        // If coming from login, go to home
-        navigate('/');
-      } else {
-        // Otherwise, go back to previous page or home
-        window.history.length > 1 ? navigate(-1) : navigate('/');
-      }
-    }, 300);
+    window.history.length > 1 ? navigate(-1) : navigate('/');
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,7 +58,7 @@ const Register: React.FC = () => {
         hasUppercase: /[A-Z]/.test(value),
         hasLowercase: /[a-z]/.test(value),
         hasNumber: /[0-9]/.test(value),
-        hasSpecialChar: /[!@#$%^&*(),.?":{}|<>]/.test(value),
+        hasSpecialChar: /[^A-Za-z0-9]/.test(value),
       });
     }
   };
@@ -92,7 +76,7 @@ const Register: React.FC = () => {
     if (!/[0-9]/.test(password)) {
       return 'Password must contain at least one number';
     }
-    if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+    if (!/[^A-Za-z0-9]/.test(password)) {
       return 'Password must contain at least one special character';
     }
     return null;
@@ -130,22 +114,18 @@ const Register: React.FC = () => {
     }
   };
 
-  const handleGoogleSuccess = async (token: string, userData: any) => {
+  const handleGoogleSuccess = async (token: string) => {
     setLoading(true);
     setError('');
 
     try {
       const response = await axios.post(`${API_BASE_URL}/auth/google`, {
         access_token: token,
-        email: userData.email,
-        name: userData.name,
-        picture: userData.picture,
       });
 
-      if (response.data.token) {
-        localStorage.setItem('token', response.data.token);
-        localStorage.setItem('user', JSON.stringify(response.data.user));
-        navigate('/lawyers');
+      if (response.data.token && response.data.user) {
+        const redirectPath = setSession(response.data.token, response.data.user);
+        navigate(redirectPath, { replace: true });
       }
     } catch (err: any) {
       setError(err.response?.data?.message || 'Google Sign-In failed');
@@ -163,8 +143,8 @@ const Register: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 animate-in fade-in duration-500">
-      <div className="max-w-md w-full space-y-6 animate-in slide-in-from-bottom-4 duration-700">
+    <div className="min-h-screen bg-canvas flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-6 animate-fade-in">
         {/* Smart Back Button */}
         <button
           onClick={handleBack}
@@ -181,12 +161,12 @@ const Register: React.FC = () => {
               <img 
                 src="/legalkonect.png" 
                 alt="LegalKonect" 
-                className="w-16 h-16 rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105 object-cover"
+                className="w-16 h-16 rounded-full shadow-lg hover:shadow-xl transition-all object-cover"
                 onError={() => setLogoError(true)}
               />
             ) : (
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all hover:scale-105">
-                <Scale className="w-8 h-8 text-white" />
+              <div className="w-12 h-12 bg-chambers-800 rounded-lg flex items-center justify-center">
+                <Scale className="w-6 h-6 text-white" />
               </div>
             )}
           </Link>
@@ -197,7 +177,7 @@ const Register: React.FC = () => {
             Already have an account?{' '}
             <button
               onClick={() => handleNavigate('/login')}
-              className="font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+              className="font-semibold text-chambers-700 hover:text-chambers-900 transition-colors"
             >
               Sign in
             </button>
@@ -205,10 +185,10 @@ const Register: React.FC = () => {
         </div>
 
         {/* Lawyer Registration CTA */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Briefcase className="w-5 h-5 text-blue-600 flex-shrink-0" />
+              <Briefcase className="w-5 h-5 text-chambers-700 flex-shrink-0" />
               <div>
                 <p className="text-sm font-semibold text-gray-900">Are you a lawyer?</p>
                 <p className="text-xs text-gray-600">Join as a legal professional</p>
@@ -216,7 +196,7 @@ const Register: React.FC = () => {
             </div>
             <button
               onClick={() => handleNavigate('/lawyer/register')}
-              className="flex-shrink-0 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-colors whitespace-nowrap"
+              className="flex-shrink-0 px-4 py-2 bg-chambers-800 text-white text-sm font-medium rounded-md hover:bg-chambers-900 transition-colors whitespace-nowrap"
             >
               Lawyer Sign Up
             </button>
@@ -251,7 +231,7 @@ const Register: React.FC = () => {
                   required
                   value={formData.name}
                   onChange={handleChange}
-                  className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-colors"
+                  className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent transition-colors"
                   placeholder="Juan Dela Cruz"
                 />
               </div>
@@ -273,7 +253,7 @@ const Register: React.FC = () => {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-colors"
+                  className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent transition-colors"
                   placeholder="juan@example.com"
                 />
               </div>
@@ -294,7 +274,7 @@ const Register: React.FC = () => {
                   type="tel"
                   value={formData.phone}
                   onChange={handleChange}
-                  className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-colors"
+                  className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent transition-colors"
                   placeholder="+63 912 345 6789"
                 />
               </div>
@@ -316,7 +296,7 @@ const Register: React.FC = () => {
                   required
                   value={formData.password}
                   onChange={handleChange}
-                  className="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-colors"
+                  className="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent transition-colors"
                   placeholder="Create a strong password"
                 />
                 <button
@@ -418,7 +398,7 @@ const Register: React.FC = () => {
                   required
                   value={formData.password_confirmation}
                   onChange={handleChange}
-                  className="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-colors"
+                  className="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent transition-colors"
                   placeholder="Re-enter your password"
                 />
                 <button
@@ -440,17 +420,17 @@ const Register: React.FC = () => {
                   type="checkbox"
                   checked={agreedToTerms}
                   onChange={(e) => setAgreedToTerms(e.target.checked)}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-600 border-gray-300 rounded cursor-pointer"
+                  className="h-4 w-4 text-chambers-700 focus:ring-chambers-800/20 border-gray-300 rounded cursor-pointer"
                 />
               </div>
               <div className="ml-3">
                 <label htmlFor="terms" className="text-sm text-gray-700 cursor-pointer">
                   I agree to the{' '}
-                  <a href="/terms" target="_blank" className="font-medium text-blue-600 hover:text-blue-700 transition-colors">
+                  <a href="/terms" target="_blank" className="font-medium text-chambers-700 hover:text-chambers-900 transition-colors">
                     Terms and Conditions
                   </a>
                   {' '}and{' '}
-                  <a href="/privacy" target="_blank" className="font-medium text-blue-600 hover:text-blue-700 transition-colors">
+                  <a href="/privacy" target="_blank" className="font-medium text-chambers-700 hover:text-chambers-900 transition-colors">
                     Privacy Policy
                   </a>
                 </label>
@@ -462,7 +442,7 @@ const Register: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading || !agreedToTerms}
-                className="w-full flex justify-center items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-md font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="w-full flex justify-center items-center gap-2 px-6 py-3 bg-chambers-800 text-white rounded-md font-medium hover:bg-chambers-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-chambers-800/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {loading ? (
                   <>

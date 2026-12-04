@@ -72,7 +72,7 @@ const AdminPayments: React.FC = () => {
     switch (method?.toLowerCase()) {
       case 'card':
       case 'bank':
-        return 'bg-blue-100 text-blue-700';
+        return 'bg-chambers-100 text-chambers-800';
       case 'gcash':
         return 'bg-green-100 text-green-700';
       case 'pending':
@@ -152,7 +152,7 @@ const AdminPayments: React.FC = () => {
             a.click();
             window.URL.revokeObjectURL(url);
           }}
-          className="hidden sm:flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+          className="hidden sm:flex items-center gap-2 px-4 py-2 bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 transition-colors text-sm font-medium"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -162,12 +162,12 @@ const AdminPayments: React.FC = () => {
       </div>
 
       {/* Total Amount Summary */}
-      <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 text-white shadow-lg">
+      <div className="bg-chambers-800 rounded-xl p-6 text-white shadow-lg">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-blue-100 text-sm font-medium">Total Transaction Amount</p>
+            <p className="text-chambers-100 text-sm font-medium">Total Transaction Amount</p>
             <p className="text-3xl font-bold mt-1">₱{(summary?.total_amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-            <p className="text-blue-100 text-xs mt-2">Payments go directly to lawyers</p>
+            <p className="text-chambers-100 text-xs mt-2">Payments go directly to lawyers</p>
           </div>
           <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center">
             <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -177,11 +177,11 @@ const AdminPayments: React.FC = () => {
         </div>
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div className="bg-white/10 rounded-lg p-3">
-            <div className="text-blue-100 text-xs">Paid</div>
+            <div className="text-chambers-100 text-xs">Paid</div>
             <div className="font-semibold text-lg">₱{(summary?.paid_amount || 0).toLocaleString()}</div>
           </div>
           <div className="bg-white/10 rounded-lg p-3">
-            <div className="text-blue-100 text-xs">Pending</div>
+            <div className="text-chambers-100 text-xs">Pending</div>
             <div className="font-semibold text-lg">₱{(summary?.pending_amount || 0).toLocaleString()}</div>
           </div>
         </div>
@@ -209,8 +209,8 @@ const AdminPayments: React.FC = () => {
             <div>
               <p className="text-gray-500 text-xs sm:text-sm font-medium">Bank Payments</p>
               <div className="flex items-baseline gap-2 mt-1">
-                <p className="text-xl sm:text-2xl font-bold text-blue-600">{summary?.card_payments || 0}</p>
-                <span className="hidden sm:inline px-2 py-0.5 bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold">
+                <p className="text-xl sm:text-2xl font-bold text-chambers-700">{summary?.card_payments || 0}</p>
+                <span className="hidden sm:inline px-2 py-0.5 bg-chambers-100 text-chambers-800 rounded-lg text-xs font-semibold">
                   Bank
                 </span>
               </div>
@@ -218,8 +218,8 @@ const AdminPayments: React.FC = () => {
                 {summary?.total_payments ? ((summary.card_payments / summary.total_payments) * 100).toFixed(0) : 0}% of total
               </p>
             </div>
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-50 rounded-lg flex items-center justify-center">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-chambers-50 rounded-lg flex items-center justify-center">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-chambers-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
             </div>
@@ -260,13 +260,13 @@ const AdminPayments: React.FC = () => {
                 placeholder="Search transactions..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-3 sm:px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm sm:text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 sm:px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm sm:text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20"
               />
             </div>
             <select
               value={filterMethod}
               onChange={(e) => setFilterMethod(e.target.value)}
-              className="px-3 sm:px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm sm:text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 sm:px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm sm:text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-chambers-800/20"
             >
               <option value="all">All Methods</option>
               <option value="gcash">GCash Only</option>

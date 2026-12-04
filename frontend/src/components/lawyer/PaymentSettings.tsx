@@ -216,13 +216,13 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
           onClick={() => setShowGcashModal(true)}
           className={`p-4 rounded-xl border-2 cursor-pointer transition-all hover:shadow-md ${
             formData.preferred_payout_method === 'gcash'
-              ? 'border-blue-500 bg-blue-50'
-              : 'border-gray-200 hover:border-blue-300'
+              ? 'border-chambers-700 bg-chambers-50'
+              : 'border-gray-200 hover:border-chambers-300'
           }`}
         >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Smartphone className="w-5 h-5 text-blue-600" />
+              <Smartphone className="w-5 h-5 text-chambers-700" />
               <span className="font-semibold text-gray-900">GCash</span>
             </div>
             <Edit2 className="w-4 h-4 text-gray-400" />
@@ -239,7 +239,7 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
             <p className="text-sm text-gray-400">Click to set up</p>
           )}
           {formData.preferred_payout_method === 'gcash' && (
-            <span className="inline-block mt-2 text-xs bg-blue-600 text-white px-2 py-0.5 rounded">Primary</span>
+            <span className="inline-block mt-2 text-xs bg-chambers-800 text-white px-2 py-0.5 rounded">Primary</span>
           )}
         </div>
 
@@ -248,13 +248,13 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
           onClick={() => setShowBankModal(true)}
           className={`p-4 rounded-xl border-2 cursor-pointer transition-all hover:shadow-md ${
             formData.preferred_payout_method === 'bank'
-              ? 'border-indigo-500 bg-indigo-50'
-              : 'border-gray-200 hover:border-indigo-300'
+              ? 'border-chambers-200 bg-brass-50'
+              : 'border-gray-200 hover:border-chambers-200'
           }`}
         >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-indigo-600" />
+              <Building2 className="w-5 h-5 text-chambers-800" />
               <span className="font-semibold text-gray-900">Bank Transfer</span>
             </div>
             <Edit2 className="w-4 h-4 text-gray-400" />
@@ -270,7 +270,7 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
             <p className="text-sm text-gray-400">Click to set up</p>
           )}
           {formData.preferred_payout_method === 'bank' && (
-            <span className="inline-block mt-2 text-xs bg-indigo-600 text-white px-2 py-0.5 rounded">Primary</span>
+            <span className="inline-block mt-2 text-xs bg-chambers-800 text-white px-2 py-0.5 rounded">Primary</span>
           )}
         </div>
       </div>
@@ -285,10 +285,10 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
           <div className="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Smartphone className="w-5 h-5 text-blue-600" />
+                <Smartphone className="w-5 h-5 text-chambers-700" />
                 <h3 className="text-lg font-semibold text-gray-900">GCash Details</h3>
               </div>
-              <button onClick={() => setShowGcashModal(false)} className="p-1 hover:bg-gray-100 rounded-full">
+              <button type="button" onClick={() => setShowGcashModal(false)} aria-label="Close GCash modal" className="p-1 hover:bg-gray-100 rounded-full">
                 <X className="w-5 h-5 text-gray-500" />
               </button>
             </div>
@@ -303,7 +303,7 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
                   onChange={handleInputChange}
                   placeholder="09XXXXXXXXX"
                   maxLength={11}
-                  className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700"
                 />
               </div>
               <div>
@@ -314,7 +314,7 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
                   value={formData.gcash_account_name || ''}
                   onChange={handleInputChange}
                   placeholder="Juan Dela Cruz"
-                  className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700"
                 />
               </div>
 
@@ -340,10 +340,10 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
                   ) : (
                     <div
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-28 h-28 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50"
+                      className="w-28 h-28 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-chambers-300 hover:bg-chambers-50"
                     >
                       {uploadingQr ? (
-                        <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-600 border-t-transparent"></div>
+                        <div className="animate-spin rounded-full h-6 w-6 border-2 border-chambers-800 border-t-transparent"></div>
                       ) : (
                         <>
                           <Upload className="w-6 h-6 text-gray-400 mb-1" />
@@ -368,15 +368,17 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
 
             <div className="flex gap-3 mt-6">
               <button
+                type="button"
                 onClick={() => setShowGcashModal(false)}
                 className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleSaveGcash}
                 disabled={loading}
-                className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2.5 bg-chambers-800 text-white rounded-xl hover:bg-chambers-900 disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
@@ -398,10 +400,10 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
           <div className="bg-white rounded-2xl p-6 max-w-md w-full">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-indigo-600" />
+                <Building2 className="w-5 h-5 text-chambers-800" />
                 <h3 className="text-lg font-semibold text-gray-900">Bank Transfer Details</h3>
               </div>
-              <button onClick={() => setShowBankModal(false)} className="p-1 hover:bg-gray-100 rounded-full">
+              <button type="button" onClick={() => setShowBankModal(false)} aria-label="Close Bank modal" className="p-1 hover:bg-gray-100 rounded-full">
                 <X className="w-5 h-5 text-gray-500" />
               </button>
             </div>
@@ -413,7 +415,7 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
                   name="bank_name"
                   value={formData.bank_name || ''}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-200"
                 >
                   <option value="">Select Bank</option>
                   <option value="BDO">BDO</option>
@@ -439,7 +441,7 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
                   value={formData.bank_account_number || ''}
                   onChange={handleInputChange}
                   placeholder="XXXX-XXXX-XXXX"
-                  className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-200"
                 />
               </div>
               <div>
@@ -450,22 +452,24 @@ const PaymentSettings: React.FC<PaymentSettingsProps> = ({ initialData, onUpdate
                   value={formData.bank_account_name || ''}
                   onChange={handleInputChange}
                   placeholder="Juan Dela Cruz"
-                  className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-200"
                 />
               </div>
             </div>
 
             <div className="flex gap-3 mt-6">
               <button
+                type="button"
                 onClick={() => setShowBankModal(false)}
                 className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleSaveBank}
                 disabled={loading}
-                className="flex-1 px-4 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2.5 bg-chambers-800 text-white rounded-xl hover:bg-chambers-900 disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>

@@ -14,8 +14,8 @@ const mapContainerStyle = {
 };
 
 const defaultCenter = {
-  lat: 14.5995, // Manila, Philippines
-  lng: 120.9842,
+  lat: 7.0731, // Davao City, Davao Region
+  lng: 125.6128,
 };
 
 const libraries: ("places")[] = ["places"];
@@ -248,7 +248,7 @@ const LocationPickerWithMap: React.FC<LocationPickerWithMapProps> = ({
     return (
       <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
         <div className="flex items-center gap-3">
-          <svg className="animate-spin h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24">
+          <svg className="animate-spin h-5 w-5 text-chambers-700" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
           </svg>
@@ -293,7 +293,7 @@ const LocationPickerWithMap: React.FC<LocationPickerWithMapProps> = ({
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder={isMapLocked ? 'Click "Edit" to search' : 'Search location...'}
                 disabled={isMapLocked}
-                className={`w-full pl-9 pr-3 py-2 border border-gray-200 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm ${
+                className={`w-full pl-9 pr-3 py-2 border border-gray-200 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 text-sm ${
                   isMapLocked ? 'bg-gray-50 cursor-not-allowed text-gray-400' : ''
                 }`}
               />
@@ -305,7 +305,7 @@ const LocationPickerWithMap: React.FC<LocationPickerWithMapProps> = ({
           onClick={() => setIsMapLocked(!isMapLocked)}
           className={`px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
             isMapLocked
-              ? 'bg-blue-600 text-white hover:bg-blue-700'
+              ? 'bg-chambers-800 text-white hover:bg-chambers-900'
               : 'bg-amber-500 text-white hover:bg-amber-600'
           }`}
         >
@@ -378,7 +378,7 @@ const LocationPickerWithMap: React.FC<LocationPickerWithMapProps> = ({
       {/* Selected Address Display - Compact */}
       {markerPosition && address && (
         <div className="flex items-start gap-2 p-3 bg-gray-50 border border-gray-200 rounded-md">
-          <svg className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+          <svg className="w-4 h-4 text-chambers-700 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
             <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
           </svg>
           <div className="flex-1 min-w-0">

@@ -200,18 +200,19 @@ public function getProfilePhotoUrlAttribute()
     if (!$this->profile_photo) {
         return null;
     }
-    
-    $disk = env('FILESYSTEM_DISK', 'public');
-    
-    // For R2 storage, use backend proxy to avoid CORS issues
-    if ($disk === 'r2' || $disk === 'r2-private') {
-        $apiUrl = env('APP_URL', 'http://localhost:8000');
-        $apiUrl = rtrim($apiUrl, '/');
-        $path = ltrim($this->profile_photo, '/');
-        return $apiUrl . '/api/storage/' . $path;
+
+    if (str_starts_with($this->profile_photo, 'http://') || str_starts_with($this->profile_photo, 'https://')) {
+        return $this->profile_photo;
     }
-    
-    return Storage::disk($disk)->url($this->profile_photo);
+
+    $disk = config('filesystems.default', 'public');
+    $path = ltrim($this->profile_photo, '/');
+
+    if ($disk === 'r2' || $disk === 'r2-private') {
+        return rtrim((string) config('app.url', 'http://localhost:8000'), '/') . '/api/storage/' . $path;
+    }
+
+    return Storage::disk($disk)->url($path);
 }
 
 // Helper: Get GCash QR URL
@@ -220,19 +221,21 @@ public function getGcashQrUrlAttribute()
     if (!$this->gcash_qr_code) {
         return null;
     }
-    
-    $disk = env('FILESYSTEM_DISK', 'public');
-    
-    // For R2 storage, construct the full public URL
+
+    if (str_starts_with($this->gcash_qr_code, 'http://') || str_starts_with($this->gcash_qr_code, 'https://')) {
+        return $this->gcash_qr_code;
+    }
+
+    $disk = config('filesystems.default', 'public');
+    $path = ltrim($this->gcash_qr_code, '/');
+
     if ($disk === 'r2' || $disk === 'r2-private') {
-        $publicUrl = env('R2_PUBLIC_URL');
+        $publicUrl = config('filesystems.disks.r2.url');
         if ($publicUrl) {
-            $publicUrl = rtrim($publicUrl, '/');
-            $path = ltrim($this->gcash_qr_code, '/');
-            return $publicUrl . '/' . $path;
+            return rtrim($publicUrl, '/') . '/' . $path;
         }
     }
-    
-    return Storage::disk($disk)->url($this->gcash_qr_code);
+
+    return Storage::disk($disk)->url($path);
 }
 }

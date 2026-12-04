@@ -118,7 +118,7 @@ class LawyerVerificationService
      */
     public function updateVerificationStatus(
         Lawyer $lawyer,
-        int $adminId,
+        ?int $adminId,
         string $status,
         ?string $notes = null
     ): bool {

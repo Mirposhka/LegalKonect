@@ -58,32 +58,41 @@ Route::prefix('lawyers')->group(function () {
 
 Route::get('/specializations', [LawyerController::class, 'specializations']);
 
-// Public storage proxy route for R2 images with CORS headers
+// Public storage proxy route for R2 or local public files with CORS headers
 Route::get('/storage/{path}', function ($path) {
     try {
-        // Get R2 public URL
-        $publicUrl = env('R2_PUBLIC_URL');
-        
-        if (!$publicUrl) {
-            return response()->json(['error' => 'R2 public URL not configured'], 500);
+        $cleanPath = ltrim($path, '/');
+        if ($cleanPath === '' || str_contains($cleanPath, '..') || str_contains($cleanPath, "\0")) {
+            return response()->json(['error' => 'Invalid file path'], 400);
         }
-        
-        $fileUrl = $publicUrl . '/' . $path;
-        
-        // Fetch the file from R2
-        $client = new \GuzzleHttp\Client(['timeout' => 10]);
-        $response = $client->get($fileUrl);
-        
-        // Get content type from R2 response
-        $contentType = $response->getHeader('Content-Type')[0] ?? 'application/octet-stream';
-        
-        // Return the file with proper CORS headers
-        return response($response->getBody(), 200)
-            ->header('Content-Type', $contentType)
-            ->header('Access-Control-Allow-Origin', '*')
-            ->header('Access-Control-Allow-Methods', 'GET, HEAD')
-            ->header('Access-Control-Allow-Headers', '*')
-            ->header('Cache-Control', 'public, max-age=31536000'); // Cache for 1 year
+
+        $publicUrl = config('filesystems.disks.r2.url') ?: env('R2_PUBLIC_URL');
+
+        if ($publicUrl) {
+            $fileUrl = rtrim($publicUrl, '/') . '/' . $cleanPath;
+            $client = new \GuzzleHttp\Client(['timeout' => 10]);
+            $response = $client->get($fileUrl);
+            $contentType = $response->getHeader('Content-Type')[0] ?? 'application/octet-stream';
+
+            return response($response->getBody(), 200)
+                ->header('Content-Type', $contentType)
+                ->header('Access-Control-Allow-Origin', '*')
+                ->header('Access-Control-Allow-Methods', 'GET, HEAD')
+                ->header('Access-Control-Allow-Headers', '*')
+                ->header('Cache-Control', 'public, max-age=31536000');
+        }
+
+        // Local development fallback: serve from public (or local) disk
+        foreach (['public', 'local'] as $disk) {
+            if (\Illuminate\Support\Facades\Storage::disk($disk)->exists($cleanPath)) {
+                return \Illuminate\Support\Facades\Storage::disk($disk)->response($cleanPath, null, [
+                    'Access-Control-Allow-Origin' => '*',
+                    'Cache-Control' => 'public, max-age=86400',
+                ]);
+            }
+        }
+
+        return response()->json(['error' => 'File not found'], 404);
     } catch (\Exception $e) {
         \Log::error('Storage proxy error: ' . $e->getMessage(), ['path' => $path]);
         return response()->json(['error' => 'File not found'], 404);
@@ -134,13 +143,16 @@ Route::middleware('auth:sanctum')->group(function () {
     // Get authenticated user
     Route::get('/user', function (Request $request) {
         $user = $request->user();
-        $user->load('lawyer');
-        
+        if ($user instanceof \App\Models\User) {
+            $user->load('lawyer');
+        }
+
         return response()->json([
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
-            'lawyer' => $user->lawyer ? [
+            'role' => $user->role ?? 'client',
+            'lawyer' => ($user instanceof \App\Models\User && $user->lawyer) ? [
                 'id' => $user->lawyer->id,
                 'first_name' => $user->lawyer->first_name,
                 'last_name' => $user->lawyer->last_name,
@@ -172,19 +184,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{caseId}/todos/{todoId}', [App\Http\Controllers\CaseTodoController::class, 'update']);
     });
 
-    // Lawyer Schedule routes - Authenticated lawyers only
-    Route::prefix('lawyer/schedules')->group(function () {
-        Route::get('/', [LawyerScheduleController::class, 'index']);
-        Route::post('/', [LawyerScheduleController::class, 'store']);
-        Route::put('/{id}', [LawyerScheduleController::class, 'update']);
-        Route::delete('/{id}', [LawyerScheduleController::class, 'destroy']);
-        Route::post('/{id}/toggle', [LawyerScheduleController::class, 'toggleActive']);
-    });
-
     // Notification routes - All authenticated users
     Route::prefix('notifications')->group(function () {
         Route::get('/', [App\Http\Controllers\NotificationController::class, 'index']);
-        Route::get('/count', [App\Http\Controllers\NotificationController::class, 'getCount']);
+        Route::get('/count', [App\Http\Controllers\NotificationController::class, 'unreadCount']);
         Route::post('/{id}/read', [App\Http\Controllers\NotificationController::class, 'markAsRead']);
         Route::post('/read-all', [App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
     });
@@ -234,6 +237,15 @@ Route::middleware(['auth:sanctum', 'lawyer'])->prefix('lawyer')->group(function 
     Route::post('/calendar/availability', [LawyerDashboardController::class, 'setDateAvailability']);
     Route::get('/calendar/appointments', [LawyerDashboardController::class, 'getCalendarAppointments']);
 
+    // Lawyer Weekly Schedule Routes (Approved lawyers only)
+    Route::prefix('schedules')->group(function () {
+        Route::get('/', [LawyerScheduleController::class, 'index']);
+        Route::post('/', [LawyerScheduleController::class, 'store']);
+        Route::put('/{id}', [LawyerScheduleController::class, 'update']);
+        Route::delete('/{id}', [LawyerScheduleController::class, 'destroy']);
+        Route::post('/{id}/toggle', [LawyerScheduleController::class, 'toggleActive']);
+    });
+
     // Case Management Routes
     Route::get('/cases', [LawyerCaseController::class, 'index']);
     Route::get('/cases/completed-appointments', [LawyerCaseController::class, 'getCompletedAppointments']);
@@ -278,12 +290,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function ()
     Route::get('/appointments', [App\Http\Controllers\Admin\AdminDashboardController::class, 'appointments']);
     Route::get('/users', [App\Http\Controllers\Admin\AdminDashboardController::class, 'users']);
     Route::get('/payments', [App\Http\Controllers\Admin\AdminDashboardController::class, 'payments']);
-    Route::get('/analytics', [App\Http\Controllers\Admin\AdminDashboardController::class, 'analytics']);
-        Route::get('/descriptive-analytics', [App\Http\Controllers\Admin\AdminDashboardController::class, 'descriptiveAnalytics']); 
-    Route::get('/debug-appointments', [App\Http\Controllers\Admin\AdminDashboardController::class, 'debugAppointments']);
 
-            // (debug route removed)
-    
     // Lawyer Management
     Route::patch('/lawyers/{id}/availability', [App\Http\Controllers\Admin\AdminDashboardController::class, 'toggleAvailability']);
     Route::patch('/lawyers/{id}/status', [App\Http\Controllers\Admin\AdminDashboardController::class, 'updateStatus']);
@@ -294,27 +301,30 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function ()
     Route::patch('/users/{id}/activate', [App\Http\Controllers\Admin\AdminDashboardController::class, 'activateUser']);
     Route::delete('/users/{id}', [App\Http\Controllers\Admin\AdminDashboardController::class, 'deleteUser']);
 
-    // Admin Management (Super Admin Only)
+    // Super Admin Only Routes (Admin Management, Analytics, FAQs)
     Route::middleware('superadmin')->group(function () {
         Route::get('/admins', [App\Http\Controllers\Admin\AdminManagementController::class, 'index']);
         Route::get('/admins/stats', [App\Http\Controllers\Admin\AdminManagementController::class, 'stats']);
         Route::post('/admins', [App\Http\Controllers\Admin\AdminManagementController::class, 'store']);
         Route::put('/admins/{id}', [App\Http\Controllers\Admin\AdminManagementController::class, 'update']);
         Route::delete('/admins/{id}', [App\Http\Controllers\Admin\AdminManagementController::class, 'destroy']);
-    });
 
-    // FAQ Management
-    Route::get('/faqs', [FaqController::class, 'index']);
-    Route::post('/faqs', [FaqController::class, 'store']);
-    Route::put('/faqs/{id}', [FaqController::class, 'update']);
-    Route::delete('/faqs/{id}', [FaqController::class, 'destroy']);
-    Route::get('/faq-analytics', [FaqController::class, 'searchAnalytics']);
-    
-    // Category Management
-    Route::get('/faq-categories', [FaqController::class, 'adminCategories']);
-    Route::post('/faq-categories', [FaqController::class, 'storeCategory']);
-    Route::put('/faq-categories/{id}', [FaqController::class, 'updateCategory']);
-    Route::delete('/faq-categories/{id}', [FaqController::class, 'destroyCategory']);
+        Route::get('/analytics', [App\Http\Controllers\Admin\AdminDashboardController::class, 'analytics']);
+        Route::get('/descriptive-analytics', [App\Http\Controllers\Admin\AdminDashboardController::class, 'descriptiveAnalytics']);
+
+        // FAQ Management
+        Route::get('/faqs', [FaqController::class, 'index']);
+        Route::post('/faqs', [FaqController::class, 'store']);
+        Route::put('/faqs/{id}', [FaqController::class, 'update']);
+        Route::delete('/faqs/{id}', [FaqController::class, 'destroy']);
+        Route::get('/faq-analytics', [FaqController::class, 'searchAnalytics']);
+
+        // Category Management
+        Route::get('/faq-categories', [FaqController::class, 'adminCategories']);
+        Route::post('/faq-categories', [FaqController::class, 'storeCategory']);
+        Route::put('/faq-categories/{id}', [FaqController::class, 'updateCategory']);
+        Route::delete('/faq-categories/{id}', [FaqController::class, 'destroyCategory']);
+    });
 
     // Lawyer Verification Management
     Route::get('/verifications/pending', [AdminVerificationController::class, 'getPendingVerifications']);

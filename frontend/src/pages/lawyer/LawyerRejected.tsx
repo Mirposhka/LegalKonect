@@ -20,12 +20,12 @@ const LawyerRejected: React.FC<LawyerRejectedProps> = ({ lawyerName, rejectionNo
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
       <div className="max-w-lg w-full">
         {/* Main Card */}
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-red-500 to-red-600 px-8 py-10 text-center">
+          <div className="bg-rose-700 px-8 py-10 text-center">
             <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center mx-auto mb-4">
               <XCircle className="w-10 h-10 text-white" />
             </div>
@@ -69,19 +69,19 @@ const LawyerRejected: React.FC<LawyerRejectedProps> = ({ lawyerName, rejectionNo
               </div>
             )}
 
-            <div className="bg-blue-50 border border-blue-100 rounded-xl p-5 mb-6">
-              <h4 className="font-semibold text-blue-800 mb-2">What can you do?</h4>
-              <ul className="text-blue-700 text-sm space-y-2">
+            <div className="bg-chambers-50 border border-chambers-300 rounded-xl p-5 mb-6">
+              <h4 className="font-semibold text-chambers-900 mb-2">What can you do?</h4>
+              <ul className="text-chambers-800 text-sm space-y-2">
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></span>
+                  <span className="w-1.5 h-1.5 bg-chambers-700 rounded-full mt-1.5 flex-shrink-0"></span>
                   Review the rejection reason and ensure all documents are valid
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></span>
+                  <span className="w-1.5 h-1.5 bg-chambers-700 rounded-full mt-1.5 flex-shrink-0"></span>
                   Contact our support team for clarification
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></span>
+                  <span className="w-1.5 h-1.5 bg-chambers-700 rounded-full mt-1.5 flex-shrink-0"></span>
                   Re-apply with correct and complete documentation
                 </li>
               </ul>
@@ -91,7 +91,7 @@ const LawyerRejected: React.FC<LawyerRejectedProps> = ({ lawyerName, rejectionNo
             <div className="text-center mb-6">
               <a
                 href="mailto:support@legalkonect.com"
-                className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium text-sm transition-colors"
+                className="inline-flex items-center gap-2 text-chambers-700 hover:text-chambers-900 font-medium text-sm transition-colors"
               >
                 <Mail className="w-4 h-4" />
                 Contact Support: support@legalkonect.com

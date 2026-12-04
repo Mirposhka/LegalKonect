@@ -184,6 +184,13 @@ class LawyerController extends Controller
 
 public function createProfile(Request $request)
 {
+    $actor = $request->user();
+    if (!($actor instanceof \App\Models\User) || ($actor->role ?? 'client') !== 'client') {
+        return response()->json([
+            'message' => 'Only client accounts can apply for a lawyer profile'
+        ], 403);
+    }
+
     try {
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',

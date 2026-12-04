@@ -41,9 +41,9 @@ class ProcessUnpaidAppointments extends Command
                     continue;
                 }
 
-                $appointmentDateTime = Carbon::parse(
-                    $appointment->appointment_date . ' ' . $appointment->appointment_time
-                );
+                $dateOnly = Carbon::parse($appointment->appointment_date)->format('Y-m-d');
+                $timeOnly = substr((string) $appointment->appointment_time, 0, 5);
+                $appointmentDateTime = Carbon::parse($dateOnly . ' ' . $timeOnly, 'Asia/Manila');
 
                 // Auto-cancel if less than 24 hours and still unpaid
                 if ($appointmentDateTime->lessThanOrEqualTo($in24Hours)) {

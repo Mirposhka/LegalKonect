@@ -90,8 +90,9 @@ class AdminManagementController extends Controller
 
         $admin = Admin::findOrFail($id);
 
-        // Prevent modifying own account through this endpoint
-        if ($admin->id === $request->user()->id) {
+        // Prevent modifying own account across both admins and users tables
+        $actor = $request->user();
+        if (($actor instanceof Admin && $admin->id === $actor->id) || $admin->email === $actor->email) {
             return response()->json(['message' => 'Cannot modify your own account through this endpoint'], 400);
         }
 
@@ -143,8 +144,9 @@ class AdminManagementController extends Controller
 
         $admin = Admin::findOrFail($id);
 
-        // Prevent deleting own account
-        if ($admin->id === $request->user()->id) {
+        // Prevent deleting own account across both admins and users tables
+        $actor = $request->user();
+        if (($actor instanceof Admin && $admin->id === $actor->id) || $admin->email === $actor->email) {
             return response()->json(['message' => 'Cannot delete your own account'], 400);
         }
 

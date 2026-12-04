@@ -28,18 +28,13 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const prevPictureRef = useRef<string | null | undefined>(currentPicture);
 
-  // Reset preview when currentPicture changes to a new image (after successful upload)
-  // Only clear preview when we get a NEW picture (not when it becomes null during deletion)
   useEffect(() => {
     const prevPicture = prevPictureRef.current;
 
-    // Only clear preview if currentPicture changed from null/undefined to a value
-    // This means a new upload succeeded - we should show the server image
-    if (!prevPicture && currentPicture) {
+    if (currentPicture && currentPicture !== prevPicture) {
       setPreview(null);
     }
 
-    // Reset error states when picture changes
     setImageError(false);
     setImageLoading(true);
     setRetryCount(0);
@@ -49,19 +44,10 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({
 
   const getImageUrl = (path: string | null | undefined) => {
     if (!path) return null;
-    
-    let url: string;
-    // If it's already a full URL, use it directly
     if (path.startsWith('http://') || path.startsWith('https://')) {
-      url = path;
-    } else {
-      // Use backend proxy with /api/storage/
-      url = `${STORAGE_URL}/api/storage/${path}`;
+      return path;
     }
-    
-    // Add cache-busting parameter to force fresh load on page refresh
-    const separator = url.includes('?') ? '&' : '?';
-    return `${url}${separator}_=${Date.now()}`;
+    return `${STORAGE_URL}/api/storage/${path.replace(/^\/+/, '')}`;
   };
 
   const showSuccess = (message: string) => {
@@ -96,9 +82,9 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({
     // Upload file
     try {
       await onUpload(file);
-      // Success message is handled by parent component
     } catch (error) {
       console.error('Upload failed:', error);
+      setPreview(null);
     }
   };
 
@@ -185,7 +171,7 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({
         <div className="relative group">
           <div
             className={`
-              w-28 h-28 rounded-full overflow-hidden border-4 border-white shadow-xl bg-gradient-to-br from-gray-100 to-gray-50
+              w-28 h-28 rounded-full overflow-hidden border-4 border-white shadow-xl bg-slate-100
               ${dragActive ? 'ring-4 ring-blue-400 ring-offset-2' : ''}
               transition-all duration-300
             `}
@@ -197,8 +183,8 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({
             {displayImage && !imageError ? (
               <>
                 {imageLoading && (
-                  <div className="absolute inset-0 bg-gradient-to-br from-gray-100 to-gray-50 flex items-center justify-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-3 border-blue-200 border-t-blue-600"></div>
+                  <div className="absolute inset-0 bg-slate-100 flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-3 border-chambers-200 border-t-chambers-800"></div>
                   </div>
                 )}
                 <img
@@ -214,8 +200,8 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({
                 />
               </>
             ) : (
-              <div className="w-full h-full bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-                <User className="w-12 h-12 text-blue-400" />
+              <div className="w-full h-full bg-slate-50 flex items-center justify-center">
+                <User className="w-12 h-12 text-chambers-600" />
               </div>
             )}
           </div>
@@ -224,7 +210,7 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
-            className="absolute bottom-1 right-1 w-9 h-9 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-white shadow-lg hover:shadow-xl hover:scale-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed border-3 border-white"
+            className="absolute bottom-1 right-1 w-9 h-9 bg-chambers-800 rounded-full flex items-center justify-center text-white shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed border-3 border-white"
             type="button"
           >
             {isUploading ? (
@@ -238,7 +224,7 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({
           {displayImage && onDelete && !isUploading && (
             <button
               onClick={handleDeleteClick}
-              className="absolute -top-1 -right-1 w-7 h-7 bg-white rounded-full flex items-center justify-center text-red-500 shadow-md hover:shadow-lg hover:bg-red-50 hover:scale-110 transition-all border border-gray-100"
+              className="absolute -top-1 -right-1 w-7 h-7 bg-white rounded-full flex items-center justify-center text-red-500 shadow-md hover:shadow-lg hover:bg-red-50 transition-all border border-gray-100"
               type="button"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -261,7 +247,7 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({
         <div key="delete-modal" className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={(e) => e.target === e.currentTarget && handleDeleteCancel()}>
           <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 animate-slideUp">
             <div className="text-center">
-              <div className="w-14 h-14 bg-gradient-to-br from-red-100 to-rose-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-14 h-14 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Trash2 className="w-7 h-7 text-red-600" />
               </div>
 
@@ -284,7 +270,7 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({
                 <button
                   onClick={handleDeleteConfirm}
                   type="button"
-                  className="flex-1 px-4 py-2.5 text-sm bg-gradient-to-r from-red-500 to-rose-500 text-white rounded-xl hover:from-red-600 hover:to-rose-600 hover:shadow-lg transition-all font-semibold"
+                  className="flex-1 px-4 py-2.5 text-sm bg-rose-700 text-white rounded-xl hover:bg-rose-800 hover:shadow-lg transition-all font-semibold"
                 >
                   Delete
                 </button>
@@ -314,7 +300,7 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({
               <button
                 onClick={() => setShowSuccessModal(false)}
                 type="button"
-                className="w-full px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium"
+                className="w-full px-4 py-2 text-sm bg-chambers-800 text-white rounded-md hover:bg-chambers-900 transition-colors font-medium"
               >
                 Done
               </button>

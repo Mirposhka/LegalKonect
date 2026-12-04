@@ -64,39 +64,39 @@ const FAQChatbot: React.FC = () => {
     "How do I find lawyers near me?"
   ];
 
-  // LegalKonect system features context
+  // LegalKonect system features context (aligned with actual manual payment & verification workflows)
   const systemFeatures = {
     booking: {
       keywords: ['book', 'appointment', 'schedule', 'reserve', 'consultation', 'meeting', 'session'],
-      response: "📅 **Booking on LegalKonect**\n\nYou can easily book appointments with verified lawyers:\n\n1. Browse our lawyer directory\n2. Select a lawyer and view their schedule\n3. Choose an available time slot\n4. Pay the reservation fee (10% of consultation fee)\n5. Get instant confirmation\n\nWould you like to know more about booking?"
+      response: "**Booking on LegalKonect**\n\n1. Browse the verified attorney directory\n2. Select an attorney and view open time slots (at least 24 hours in advance)\n3. Choose your date and time and confirm your booking\n4. Pay the reservation fee via GCash or Bank Transfer and upload your receipt\n5. Receive confirmation once the attorney verifies your payment"
     },
     payment: {
-      keywords: ['payment', 'pay', 'fee', 'cost', 'price', 'money', 'gcash', 'card', 'visa', 'mastercard', 'paymaya', 'transaction'],
-      response: "💳 **Payment on LegalKonect**\n\nWe accept multiple payment methods:\n\n• Credit/Debit Cards (Visa, Mastercard)\n• GCash\n• PayMaya\n\nReservation System:\n• Pay 10% reservation fee upfront\n• Pay remaining 90% after consultation\n• Secure payment via PayMongo\n\nAll transactions are encrypted and secure!"
+      keywords: ['payment', 'pay', 'fee', 'cost', 'price', 'money', 'gcash', 'bank', 'transfer', 'receipt', 'transaction'],
+      response: "**Payment on LegalKonect**\n\nAccepted payment channels (direct to attorney):\n• GCash (number or QR code)\n• Bank Transfer\n\nHow fees work:\n• Pay the reservation fee set by the attorney upfront and upload your receipt\n• Settle the remaining consultation balance at your appointment"
     },
     cancellation: {
       keywords: ['cancel', 'refund', 'reschedule', 'change', 'modify', 'postpone', 'move'],
-      response: "🔄 **Cancellation & Refund Policy**\n\nLegalKonect offers flexible options:\n\n• **Cancel Before Appointment**: Full refund of reservation fee\n• **Reschedule**: Request new date/time (lawyer approval required)\n• **Refunds**: Processed within 5-7 business days\n\nNote: Lawyers can also cancel/reschedule appointments."
+      response: "**Cancellation & Reschedule Policy**\n\n• Cancel before your consultation if plans change; refunds for paid reservation fees are processed directly by the attorney with a receipt upload\n• Clients may request a one-time reschedule subject to attorney approval"
     },
     lawyers: {
       keywords: ['lawyer', 'attorney', 'find', 'search', 'specialization', 'location', 'near', 'practice', 'expert', 'advocate'],
-      response: "👨‍⚖️ **Finding Lawyers on LegalKonect**\n\nOur platform helps you find the right lawyer:\n\n• **Search by Specialization**: Family Law, Criminal Law, Corporate, etc.\n• **Filter by Location**: Find lawyers near you\n• **View Profiles**: See experience, ratings, and reviews\n• **Check Availability**: Real-time schedule visibility\n\nAll lawyers are verified and licensed!"
+      response: "**Finding Counsel on LegalKonect**\n\n• Filter by practice area (Corporate, Criminal, Family, Real Estate, etc.)\n• Set your location in Profile Settings to sort by distance\n• Review verified credentials, consultation rates, and client ratings"
     },
     reviews: {
       keywords: ['review', 'rating', 'feedback', 'testimonial', 'comment', 'experience', 'opinion'],
-      response: "⭐ **Reviews & Ratings**\n\nLegalKonect has a transparent review system:\n\n• Leave reviews after completed consultations\n• Rate lawyers on quality and professionalism\n• Read verified client reviews\n• Admin-approved to ensure authenticity\n\nYour feedback helps other clients make informed decisions!"
+      response: "**Client Reviews & Ratings**\n\n• Leave a review after completing a consultation\n• Read verified client feedback on each attorney profile"
     },
     account: {
       keywords: ['account', 'profile', 'register', 'signup', 'login', 'password', 'email', 'username'],
-      response: "👤 **Your LegalKonect Account**\n\nManage your account easily:\n\n• **Sign Up**: Create account with email or Google\n• **Profile Management**: Update your information anytime\n• **Appointment History**: Track all your consultations\n• **Notifications**: Get updates on appointments\n\nYour account is secure and your data is protected!"
+      response: "**Your LegalKonect Account**\n\n• Sign up with email or Google Sign-In\n• Manage your profile and saved location\n• Track appointments, receipts, and post-consultation cases"
     },
     verification: {
       keywords: ['verify', 'verified', 'license', 'credential', 'authentic', 'legit', 'real', 'fake'],
-      response: "✅ **Lawyer Verification**\n\nLegalKonect ensures lawyer authenticity:\n\n• All lawyers are manually verified by our admin team\n• We check license numbers and credentials\n• Only approved lawyers can accept bookings\n• Continuous monitoring for quality assurance\n\nYou can trust that you're connecting with real, licensed lawyers!"
+      response: "**Attorney Verification**\n\n• Every listed lawyer submits their IBP card, license number, and government ID\n• Our admin team manually verifies credentials before approving a profile"
     },
     google: {
       keywords: ['google', 'calendar', 'gmail', 'sync', 'integration'],
-      response: "📆 **Google Integration**\n\nLegalKonect integrates with Google services:\n\n• **Google Sign-In**: Quick account creation\n• **Google Calendar Sync**: Lawyers can sync their schedules\n• **Automatic Updates**: Appointments added to calendar\n\nYour Google account is secure and we only access what's needed!"
+      response: "**Google Integration**\n\n• Sign in with Google for faster access\n• Verified attorneys can connect Google Calendar to sync booked consultations"
     }
   };
 
@@ -315,7 +315,7 @@ const FAQChatbot: React.FC = () => {
       addUserMessage(reply);
       setTimeout(() => {
         addBotMessage(
-          "👨‍⚖️ **Connect with a Lawyer**\n\n1. Visit our lawyer directory\n2. Browse by specialization or location\n3. View lawyer profiles and reviews\n4. Book an appointment directly\n\nReady to find the right lawyer for your case?",
+          "**Connect with Counsel**\n\n1. Visit the attorney directory\n2. Filter by specialization or location\n3. Review verified credentials and client ratings\n4. Book an appointment directly",
           undefined,
           ["Browse lawyers", "How to book", "View specializations"]
         );
@@ -420,7 +420,7 @@ const FAQChatbot: React.FC = () => {
   const renderWelcome = () => (
     <div className="flex flex-col items-center justify-center h-full p-4 sm:p-6 text-center overflow-y-auto">
       <div className="mb-4 sm:mb-6" style={{ animation: 'fadeIn 0.5s ease-out' }}>
-        <div className="w-14 h-14 sm:w-16 sm:h-16 bg-blue-600 rounded-lg flex items-center justify-center">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 bg-chambers-800 rounded-lg flex items-center justify-center">
           <MessageCircle className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
         </div>
       </div>
@@ -435,7 +435,7 @@ const FAQChatbot: React.FC = () => {
       <div className="w-full space-y-2 sm:space-y-3 mb-4 sm:mb-6">
         <button
           onClick={goToChat}
-          className="w-full bg-blue-600 text-white py-2.5 sm:py-3 px-4 sm:px-6 rounded-md hover:bg-blue-700 transition-all duration-200 flex items-center justify-center space-x-2 text-sm sm:text-base font-medium transform hover:scale-105 active:scale-95"
+          className="w-full bg-chambers-800 text-white py-2.5 sm:py-3 px-4 sm:px-6 rounded-md hover:bg-chambers-900 transition-all duration-200 flex items-center justify-center space-x-2 text-sm sm:text-base font-medium transform active:scale-95"
           style={{ animation: 'fadeIn 0.8s ease-out' }}
         >
           <Search className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -444,7 +444,7 @@ const FAQChatbot: React.FC = () => {
 
         <button
           onClick={goToCategories}
-          className="w-full bg-white border border-gray-300 text-gray-700 py-2.5 sm:py-3 px-4 sm:px-6 rounded-md hover:bg-gray-50 transition-all duration-200 flex items-center justify-center space-x-2 text-sm sm:text-base font-medium transform hover:scale-105 active:scale-95"
+          className="w-full bg-white border border-gray-300 text-gray-700 py-2.5 sm:py-3 px-4 sm:px-6 rounded-md hover:bg-gray-50 transition-all duration-200 flex items-center justify-center space-x-2 text-sm sm:text-base font-medium transform active:scale-95"
           style={{ animation: 'fadeIn 0.9s ease-out' }}
         >
           <Home className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -462,7 +462,7 @@ const FAQChatbot: React.FC = () => {
                 goToChat();
                 setTimeout(() => handleSendMessage(q), 500);
               }}
-              className="w-full text-left text-xs sm:text-sm text-gray-700 hover:text-blue-600 bg-white hover:bg-gray-50 p-2 sm:p-3 rounded-md transition-all duration-200 border border-gray-200 transform hover:-translate-y-0.5"
+              className="w-full text-left text-xs sm:text-sm text-gray-700 hover:text-chambers-700 bg-white hover:bg-gray-50 p-2 sm:p-3 rounded-md transition-all duration-200 border border-gray-200 transform hover:-translate-y-0.5"
               style={{ animation: `fadeIn 0.3s ease-out ${1.1 + i * 0.1}s both` }}
             >
               {q}
@@ -472,7 +472,7 @@ const FAQChatbot: React.FC = () => {
       </div>
 
       <div className="mt-4 sm:mt-6 text-xs text-gray-600" style={{ animation: 'fadeIn 1.4s ease-out' }}>
-        Or contact us at <span className="text-blue-600 font-medium">support@legalkonect.com</span>
+        Or contact us at <span className="text-chambers-700 font-medium">support@legalkonect.com</span>
       </div>
     </div>
   );
@@ -497,12 +497,12 @@ const FAQChatbot: React.FC = () => {
           <button
             key={category.id}
             onClick={() => handleCategoryClick(category)}
-            className="w-full bg-white border border-gray-200 rounded-lg p-3 sm:p-4 hover:border-blue-600 hover:shadow-md transition-all duration-200 text-left transform hover:-translate-y-1"
+            className="w-full bg-white border border-gray-200 rounded-lg p-3 sm:p-4 hover:border-chambers-800 hover:shadow-md transition-all duration-200 text-left transform hover:-translate-y-1"
             style={{ animation: `fadeIn 0.3s ease-out ${index * 0.05}s both` }}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2 sm:space-x-3 flex-1">
-                <div className="text-xl sm:text-2xl transition-transform duration-200 group-hover:scale-110">{category.icon}</div>
+                <div className="text-xl sm:text-2xl transition-transform duration-200 group-">{category.icon}</div>
                 <div className="flex-1">
                   <h4 className="font-semibold text-sm sm:text-base text-gray-900">
                     {category.name}
@@ -540,7 +540,7 @@ const FAQChatbot: React.FC = () => {
       <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-gray-50">
         {loading ? (
           <div className="flex flex-col justify-center items-center h-full space-y-3">
-            <div className="w-12 h-12 border-4 border-gray-200 border-t-blue-600 rounded-full animate-spin"></div>
+            <div className="w-12 h-12 border-4 border-gray-200 border-t-chambers-800 rounded-full animate-spin"></div>
             <p className="text-gray-600 text-sm">Loading questions...</p>
           </div>
         ) : (
@@ -548,11 +548,11 @@ const FAQChatbot: React.FC = () => {
             <button
               key={faq.id}
               onClick={() => handleFAQClick(faq)}
-              className="w-full bg-white border border-gray-200 rounded-lg p-4 hover:border-blue-600 hover:shadow-md transition-all duration-200 text-left transform hover:-translate-y-1"
+              className="w-full bg-white border border-gray-200 rounded-lg p-4 hover:border-chambers-800 hover:shadow-md transition-all duration-200 text-left transform hover:-translate-y-1"
               style={{ animation: `fadeIn 0.3s ease-out ${index * 0.05}s both` }}
             >
               <div className="flex items-start space-x-3">
-                <div className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-md flex items-center justify-center font-semibold text-xs">
+                <div className="flex-shrink-0 w-6 h-6 bg-chambers-800 text-white rounded-md flex items-center justify-center font-semibold text-xs">
                   Q
                 </div>
                 <p className="flex-1 font-medium text-gray-900 text-sm">
@@ -569,16 +569,16 @@ const FAQChatbot: React.FC = () => {
 
   const renderChat = () => (
     <div className="flex flex-col h-full">
-      <div className="bg-blue-600 text-white p-3 sm:p-4 flex items-center space-x-2 sm:space-x-3 border-b border-blue-700">
+      <div className="bg-chambers-800 text-white p-3 sm:p-4 flex items-center space-x-2 sm:space-x-3 border-b border-chambers-300">
         <button
           onClick={goToWelcome}
-          className="text-white hover:bg-blue-700 rounded-md p-1.5 sm:p-2 transition-colors"
+          className="text-white hover:bg-chambers-900 rounded-md p-1.5 sm:p-2 transition-colors"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
         <div>
           <h3 className="font-semibold text-sm sm:text-base">FAQ Assistant</h3>
-          <p className="text-xs text-blue-100">Online</p>
+          <p className="text-xs text-chambers-100">Online</p>
         </div>
       </div>
 
@@ -598,7 +598,7 @@ const FAQChatbot: React.FC = () => {
                 className={`max-w-[85%] sm:max-w-[80%] rounded-lg p-2.5 sm:p-3 text-sm ${
                   message.isBot
                     ? 'bg-white border border-gray-200 text-gray-900'
-                    : 'bg-blue-600 text-white'
+                    : 'bg-chambers-800 text-white'
                 }`}
               >
                 <div className="text-sm whitespace-pre-wrap">
@@ -606,7 +606,7 @@ const FAQChatbot: React.FC = () => {
                 </div>
                 <div
                   className={`text-xs mt-1 ${
-                    message.isBot ? 'text-gray-500' : 'text-blue-100'
+                    message.isBot ? 'text-gray-500' : 'text-chambers-100'
                   }`}
                 >
                   {message.timestamp.toLocaleTimeString([], {
@@ -657,7 +657,7 @@ const FAQChatbot: React.FC = () => {
                   <button
                     key={idx}
                     onClick={() => handleQuickReply(reply)}
-                    className="px-3 py-2 bg-white border border-gray-300 text-gray-700 rounded-md text-sm hover:bg-gray-50 hover:border-blue-600 hover:text-blue-600 transition-all duration-200 transform hover:-translate-y-0.5 active:scale-95"
+                    className="px-3 py-2 bg-white border border-gray-300 text-gray-700 rounded-md text-sm hover:bg-gray-50 hover:border-chambers-800 hover:text-chambers-700 transition-all duration-200 transform hover:-translate-y-0.5 active:scale-95"
                     style={{ animation: `fadeIn 0.3s ease-out ${idx * 0.1}s both` }}
                   >
                     {reply}
@@ -690,12 +690,12 @@ const FAQChatbot: React.FC = () => {
             onChange={(e) => setInputText(e.target.value)}
             onKeyPress={handleKeyPress}
             placeholder="Type your question..."
-            className="flex-1 border border-gray-300 rounded-md px-3 sm:px-4 py-2 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors text-sm"
+            className="flex-1 border border-gray-300 rounded-md px-3 sm:px-4 py-2 focus:outline-none focus:border-chambers-800 focus:ring-1 focus:ring-chambers-800/20 transition-colors text-sm"
           />
           <button
             onClick={() => handleSendMessage()}
             disabled={!inputText.trim() || loading || isTyping}
-            className="bg-blue-600 text-white px-3 sm:px-4 py-2 rounded-md hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-105 active:scale-95"
+            className="bg-chambers-800 text-white px-3 sm:px-4 py-2 rounded-md hover:bg-chambers-900 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all duration-200 transform active:scale-95"
           >
             <Send className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
@@ -709,7 +709,7 @@ const FAQChatbot: React.FC = () => {
       {!isOpen && (
         <button
           onClick={toggleChat}
-          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 bg-blue-600 text-white p-3 sm:p-4 rounded-full shadow-lg hover:bg-blue-700 hover:shadow-xl transition-all duration-200 transform hover:scale-105 active:scale-95"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 bg-chambers-800 text-white p-3 sm:p-4 rounded-full shadow-lg hover:bg-chambers-900 hover:shadow-xl transition-all duration-200 transform active:scale-95"
           aria-label="Open FAQ Chat"
         >
           <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -718,15 +718,17 @@ const FAQChatbot: React.FC = () => {
 
       {isOpen && (
         <div
-          className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[440px] sm:h-[680px] w-full h-full bg-white sm:rounded-lg shadow-xl flex flex-col z-50 border-0 sm:border sm:border-gray-200 overflow-hidden"
-          style={{ animation: 'slideIn 0.3s ease-out' }}
+          role="dialog"
+          aria-label="Help Assistant"
+          className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[420px] sm:h-[640px] w-full h-full bg-white sm:rounded-xl shadow-card-hover flex flex-col z-50 border-0 sm:border sm:border-line overflow-hidden animate-scale-in"
         >
           <button
+            type="button"
             onClick={closeChat}
-            className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md p-1.5 transition-all duration-200 hover:rotate-90 z-10"
+            className="absolute top-3.5 right-3.5 text-white/90 hover:text-white bg-chambers-800/40 hover:bg-chambers-800/60 rounded-lg p-1.5 transition-colors z-10"
             aria-label="Close chat"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
 
           {viewMode === 'welcome' && renderWelcome()}
@@ -735,61 +737,6 @@ const FAQChatbot: React.FC = () => {
           {viewMode === 'chat' && renderChat()}
         </div>
       )}
-
-      <style>{`
-        @keyframes slideIn {
-          from {
-            opacity: 0;
-            transform: translateY(20px) scale(0.95);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-          }
-        }
-
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-
-        @keyframes slideUp {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes slideInLeft {
-          from {
-            opacity: 0;
-            transform: translateX(-15px);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-
-        @keyframes slideInRight {
-          from {
-            opacity: 0;
-            transform: translateX(15px);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-      `}</style>
     </>
   );
 };

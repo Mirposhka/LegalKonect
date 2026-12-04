@@ -143,41 +143,23 @@ const LawyerDashboard: React.FC = () => {
         {/* Stats Grid Skeleton - Enhanced cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="bg-white rounded-2xl border-2 border-gray-100 p-5">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-11 h-11 bg-gray-200 rounded-xl"></div>
-                <div className="h-3 bg-gray-200 rounded w-20"></div>
-              </div>
-              <div className="h-9 bg-gray-200 rounded w-16 mb-2"></div>
-              <div className="h-4 bg-gray-200 rounded w-24"></div>
+            <div key={i} className="bg-white rounded-xl border border-line p-5">
+              <div className="h-3 bg-slate-200 rounded w-20 mb-3"></div>
+              <div className="h-8 bg-slate-200 rounded w-16 mb-2"></div>
+              <div className="h-3 bg-slate-100 rounded w-24"></div>
             </div>
           ))}
         </div>
 
-        {/* Earnings Skeleton - Gradient cards */}
+        {/* Earnings Skeleton */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-          <div className="relative bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
-            <div className="relative">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-5 h-5 bg-white/30 rounded"></div>
-                <div className="h-3 bg-white/30 rounded w-28"></div>
-              </div>
-              <div className="h-10 bg-white/30 rounded w-40 mb-1"></div>
-              <div className="h-4 bg-white/30 rounded w-24"></div>
+          {[1, 2].map((i) => (
+            <div key={i} className="bg-white rounded-xl border border-line p-6">
+              <div className="h-3 bg-slate-200 rounded w-28 mb-3"></div>
+              <div className="h-9 bg-slate-200 rounded w-40 mb-2"></div>
+              <div className="h-3 bg-slate-100 rounded w-24"></div>
             </div>
-          </div>
-          <div className="relative bg-gradient-to-br from-violet-500 to-purple-600 rounded-2xl p-6 overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
-            <div className="relative">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-5 h-5 bg-white/30 rounded"></div>
-                <div className="h-3 bg-white/30 rounded w-24"></div>
-              </div>
-              <div className="h-10 bg-white/30 rounded w-32 mb-1"></div>
-              <div className="h-4 bg-white/30 rounded w-28"></div>
-            </div>
-          </div>
+          ))}
         </div>
 
         {/* Today's Schedule & Recent Activity Skeleton */}
@@ -234,129 +216,114 @@ const LawyerDashboard: React.FC = () => {
   }
 
   return (
-  <div className="max-w-full overflow-x-hidden animate-fadeIn">
-    {/* Header - Clean transparent style */}
-    <div className="mb-8">
+  <div className="max-w-full overflow-x-hidden animate-fade-in">
+    {/* Header */}
+    <div className="mb-7">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2.5 bg-blue-100 rounded-xl">
-              <User className="w-6 h-6 text-blue-600" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-              Welcome back, {lawyer?.first_name}
-            </h1>
-          </div>
-          <p className="text-gray-500 ml-14">Here's your practice overview</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-medium text-slate-900">
+            Welcome back, Atty. {lawyer?.first_name}
+          </h1>
+          <p className="text-sm text-slate-500 mt-0.5">Practice overview and upcoming consultations</p>
         </div>
 
-        {/* Availability Toggle - Enhanced */}
+        {/* Availability Toggle */}
         <button
+          type="button"
           onClick={handleToggleAvailability}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 shadow-sm border-2 ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors border ${
             lawyer?.is_available
-              ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100'
-              : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+              : 'bg-slate-100 text-slate-700 border-line hover:bg-slate-200'
           }`}
         >
-          <span className={`w-2.5 h-2.5 rounded-full ${lawyer?.is_available ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></span>
-          {lawyer?.is_available ? 'Available' : 'Unavailable'}
+          <span className={`w-2 h-2 rounded-full ${lawyer?.is_available ? 'bg-emerald-600' : 'bg-slate-400'}`} />
+          {lawyer?.is_available ? 'Accepting Bookings' : 'Unavailable'}
         </button>
       </div>
     </div>
 
-    {/* Stats Grid - Enhanced with gradients */}
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      {/* Active Cases */}
-      <div className="group bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-lg hover:border-orange-200 transition-all duration-300">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 bg-gradient-to-br from-orange-400 to-orange-600 rounded-xl shadow-lg shadow-orange-200/50">
-            <Briefcase className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Active Cases</span>
+    {/* KPI Grid */}
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+      <div className="bg-white rounded-xl border border-line p-5">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Cases</span>
+          <Briefcase className="w-4 h-4 text-slate-400" />
         </div>
-        <p className="text-3xl font-bold text-gray-900 mb-2">{stats?.active_cases_count || 0}</p>
+        <p className="text-3xl font-bold text-slate-900 tabular-nums mb-2">{stats?.active_cases_count || 0}</p>
         <button
+          type="button"
           onClick={() => navigate('/lawyer/cases')}
-          className="text-sm text-orange-600 hover:text-orange-700 font-medium flex items-center gap-1 group-hover:gap-2 transition-all"
+          className="text-xs font-semibold text-primary-700 hover:text-primary-900 inline-flex items-center gap-1"
         >
-          View all <ArrowRight className="w-4 h-4" />
+          View cases <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      {/* Upcoming Appointments */}
-      <div className="group bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-lg hover:border-blue-200 transition-all duration-300">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl shadow-lg shadow-blue-200/50">
-            <Calendar className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Upcoming</span>
+      <div className="bg-white rounded-xl border border-line p-5">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Upcoming</span>
+          <Calendar className="w-4 h-4 text-slate-400" />
         </div>
-        <p className="text-3xl font-bold text-gray-900 mb-2">{stats?.upcoming_count || 0}</p>
+        <p className="text-3xl font-bold text-slate-900 tabular-nums mb-2">{stats?.upcoming_count || 0}</p>
         <button
+          type="button"
           onClick={() => navigate('/lawyer/appointments?status=confirmed')}
-          className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1 group-hover:gap-2 transition-all"
+          className="text-xs font-semibold text-primary-700 hover:text-primary-900 inline-flex items-center gap-1"
         >
-          View schedule <ArrowRight className="w-4 h-4" />
+          View schedule <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      {/* Completed */}
-      <div className="group bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-lg hover:border-green-200 transition-all duration-300">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 bg-gradient-to-br from-green-400 to-green-600 rounded-xl shadow-lg shadow-green-200/50">
-            <CheckCircle2 className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Completed</span>
+      <div className="bg-white rounded-xl border border-line p-5">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Completed</span>
+          <CheckCircle2 className="w-4 h-4 text-slate-400" />
         </div>
-        <p className="text-3xl font-bold text-gray-900 mb-2">{stats?.completed_count || 0}</p>
-        <span className="text-sm text-gray-500">Sessions done</span>
+        <p className="text-3xl font-bold text-slate-900 tabular-nums mb-2">{stats?.completed_count || 0}</p>
+        <span className="text-xs text-slate-500">Consultations completed</span>
       </div>
 
-      {/* Rating */}
-      <div className="group bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-lg hover:border-yellow-200 transition-all duration-300">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-xl shadow-lg shadow-yellow-200/50">
-            <Star className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Rating</span>
+      <div className="bg-white rounded-xl border border-line p-5">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rating</span>
+          <Star className="w-4 h-4 text-brass-500 fill-brass-500" />
         </div>
-        <div className="flex items-baseline gap-1.5 mb-2">
-          <p className="text-3xl font-bold text-gray-900">
+        <div className="flex items-baseline gap-1 mb-2">
+          <p className="text-3xl font-bold text-slate-900 tabular-nums">
             {stats?.average_rating ? Number(stats.average_rating).toFixed(1) : '0.0'}
           </p>
-          <span className="text-sm text-gray-400 font-medium">/ 5</span>
+          <span className="text-sm text-slate-400">/ 5</span>
         </div>
-        <span className="text-sm text-gray-500">{stats?.total_reviews || 0} reviews</span>
+        <span className="text-xs text-slate-500 tabular-nums">{stats?.total_reviews || 0} client reviews</span>
       </div>
     </div>
 
-    {/* Earnings Section - Enhanced */}
+    {/* Revenue Summary */}
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-      {/* Total Earnings */}
-      <div className="relative bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 overflow-hidden">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
-        <div className="relative">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-xl font-bold text-emerald-100">₱</span>
-            <p className="text-sm font-semibold text-emerald-100 uppercase tracking-wide">Total Earnings</p>
-          </div>
-          <p className="text-4xl font-bold text-white mb-1">₱{stats?.total_earnings?.toLocaleString() || '0.00'}</p>
-          <p className="text-emerald-100">All-time revenue</p>
-        </div>
+      <div className="bg-chambers-800 text-white rounded-xl p-6 border border-chambers-700 border-t-2 border-t-brass-500">
+        <p className="text-xs font-semibold text-brass-300 uppercase tracking-wider mb-2">
+          Total Earnings
+        </p>
+        <p className="text-3xl sm:text-4xl font-bold text-white tabular-nums mb-1">
+          ₱{stats?.total_earnings?.toLocaleString() || '0.00'}
+        </p>
+        <p className="text-xs text-chambers-100/80">All-time confirmed revenue</p>
       </div>
 
-      {/* This Month */}
-      <div className="relative bg-gradient-to-br from-violet-500 to-purple-600 rounded-2xl p-6 overflow-hidden">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
-        <div className="relative">
-          <div className="flex items-center gap-2 mb-2">
-            <TrendingUp className="w-5 h-5 text-violet-100" />
-            <p className="text-sm font-semibold text-violet-100 uppercase tracking-wide">This Month</p>
-          </div>
-          <p className="text-4xl font-bold text-white mb-1">₱{stats?.this_month_earnings?.toLocaleString() || '0.00'}</p>
-          <p className="text-violet-100">{new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
+      <div className="bg-white rounded-xl p-6 border border-line">
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs font-semibold text-brass-600 uppercase tracking-wider">
+            This Month
+          </p>
+          <TrendingUp className="w-4 h-4 text-chambers-700" />
         </div>
+        <p className="text-3xl sm:text-4xl font-bold text-ink tabular-nums mb-1">
+          ₱{stats?.this_month_earnings?.toLocaleString() || '0.00'}
+        </p>
+        <p className="text-xs text-ink-subtle">
+          {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+        </p>
       </div>
     </div>
 
@@ -366,8 +333,8 @@ const LawyerDashboard: React.FC = () => {
       <div className="bg-white rounded-2xl border-2 border-gray-100 p-5">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <div className="p-2 bg-blue-50 rounded-lg">
-              <Clock className="w-4 h-4 text-blue-600" />
+            <div className="p-2 bg-chambers-50 rounded-lg">
+              <Clock className="w-4 h-4 text-chambers-700" />
             </div>
             <h3 className="font-semibold text-gray-900">Today's Schedule</h3>
           </div>
@@ -384,7 +351,7 @@ const LawyerDashboard: React.FC = () => {
             <p className="text-sm text-gray-500 mb-2">No appointments today</p>
             <button 
               onClick={() => navigate('/lawyer/appointments')}
-              className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+              className="text-sm text-chambers-700 hover:text-chambers-900 font-medium"
             >
               View all appointments →
             </button>
@@ -392,7 +359,7 @@ const LawyerDashboard: React.FC = () => {
         ) : (
           <div className="space-y-3">
             {todayAppointments.map((apt) => (
-              <div key={apt.id} className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-blue-50 transition-colors group">
+              <div key={apt.id} className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-chambers-50 transition-colors group">
                 <div className="flex-shrink-0 w-14 text-center bg-white rounded-lg py-1.5 border border-gray-200">
                   <p className="text-sm font-bold text-gray-900">
                     {apt.start_time?.slice(0, 5)}
@@ -414,7 +381,7 @@ const LawyerDashboard: React.FC = () => {
             {todayAppointments.length > 0 && (
               <button 
                 onClick={() => navigate('/lawyer/appointments')}
-                className="w-full text-center text-sm text-blue-600 hover:text-blue-700 font-medium pt-3 border-t border-gray-100 flex items-center justify-center gap-1"
+                className="w-full text-center text-sm text-chambers-700 hover:text-chambers-900 font-medium pt-3 border-t border-gray-100 flex items-center justify-center gap-1"
               >
                 View all <ArrowRight className="w-4 h-4" />
               </button>
@@ -427,14 +394,14 @@ const LawyerDashboard: React.FC = () => {
       <div className="bg-white rounded-2xl border-2 border-gray-100 p-5">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <div className="p-2 bg-purple-50 rounded-lg">
-              <TrendingUp className="w-4 h-4 text-purple-600" />
+            <div className="p-2 bg-brass-50 rounded-lg">
+              <TrendingUp className="w-4 h-4 text-brass-700" />
             </div>
             <h3 className="font-semibold text-gray-900">Recent Activity</h3>
           </div>
           <button 
             onClick={() => navigate('/lawyer/appointments')}
-            className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+            className="text-sm text-chambers-700 hover:text-chambers-900 font-medium"
           >
             View all
           </button>
@@ -453,7 +420,7 @@ const LawyerDashboard: React.FC = () => {
               <div key={activity.id} className="flex items-start gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors">
                 <div className={`flex-shrink-0 w-2.5 h-2.5 mt-1.5 rounded-full ${
                   activity.status === 'completed' ? 'bg-green-500' :
-                  activity.status === 'confirmed' ? 'bg-blue-500' :
+                  activity.status === 'confirmed' ? 'bg-chambers-700' :
                   activity.status === 'pending' ? 'bg-yellow-500' :
                   activity.status === 'cancelled' || activity.status === 'declined' ? 'bg-red-500' :
                   'bg-gray-400'
@@ -510,7 +477,7 @@ const LawyerDashboard: React.FC = () => {
               {/* Client Info */}
               <div className="flex items-center justify-between pt-4 border-t border-gray-100">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-chambers-800 flex items-center justify-center">
                     <span className="text-xs font-bold text-white">
                       {review.client_name.charAt(0).toUpperCase()}
                     </span>

@@ -1,8 +1,9 @@
 // Toast Notification Component
 // Shows popup notifications for real-time updates
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { notificationService, Notification } from '../services/notificationService';
+import { useAuth } from '../context/AuthContext';
 
 interface Toast {
   id: number;
@@ -17,13 +18,15 @@ interface ToastNotificationProps {
 }
 
 const ToastNotification: React.FC<ToastNotificationProps> = ({ position = 'top-right' }) => {
+  const { token, user } = useAuth();
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const toastSeqRef = useRef(0);
 
   const addToast = useCallback((toast: Omit<Toast, 'id'>) => {
-    const id = Date.now();
+    toastSeqRef.current += 1;
+    const id = Date.now() * 1000 + toastSeqRef.current;
     setToasts(prev => [...prev, { ...toast, id }]);
 
-    // Auto remove after duration
     const duration = toast.duration || 5000;
     setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== id));
@@ -55,18 +58,19 @@ const ToastNotification: React.FC<ToastNotificationProps> = ({ position = 'top-r
     }
   };
 
-  // Start polling when component mounts (only if user is logged in)
+  // Start/stop notification polling cleanly whenever auth state changes (skip pure admins to avoid cross-table ID leak)
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      notificationService.start(3000); // Poll every 3 seconds for faster updates
-      console.log('[ToastNotification] Started notification polling (3s interval)');
+    const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
+    if (token && !isAdmin) {
+      notificationService.start(5000);
+    } else {
+      notificationService.stop();
     }
 
     return () => {
       notificationService.stop();
     };
-  }, []);
+  }, [token, user?.role]);
 
   // Subscribe to new notifications
   useEffect(() => {
@@ -134,7 +138,7 @@ const ToastNotification: React.FC<ToastNotificationProps> = ({ position = 'top-r
         );
       default:
         return (
-          <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-chambers-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         );

@@ -173,8 +173,8 @@ const LawyerSchedule: React.FC = () => {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <div className="flex items-center gap-3 mb-1">
-                <div className="p-2.5 bg-indigo-100 rounded-xl">
-                  <Calendar className="w-6 h-6 text-indigo-600" />
+                <div className="p-2.5 bg-brass-100 rounded-xl">
+                  <Calendar className="w-6 h-6 text-chambers-800" />
                 </div>
                 <div className="h-8 bg-gray-200 rounded-lg w-44 animate-pulse"></div>
               </div>
@@ -190,8 +190,8 @@ const LawyerSchedule: React.FC = () => {
             <div key={day} className="bg-white rounded-2xl border-2 border-gray-100 p-5">
               {/* Day Header */}
               <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-100">
-                <div className="p-2 bg-indigo-50 rounded-lg">
-                  <Calendar className="w-4 h-4 text-indigo-300" />
+                <div className="p-2 bg-brass-50 rounded-lg">
+                  <Calendar className="w-4 h-4 text-chambers-200" />
                 </div>
                 <div className="h-5 bg-gray-200 rounded w-24"></div>
               </div>
@@ -260,8 +260,8 @@ const LawyerSchedule: React.FC = () => {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <div className="flex items-center gap-3 mb-1">
-                <div className="p-2.5 bg-indigo-100 rounded-xl">
-                  <Calendar className="w-6 h-6 text-indigo-600" />
+                <div className="p-2.5 bg-brass-100 rounded-xl">
+                  <Calendar className="w-6 h-6 text-chambers-800" />
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Weekly Schedule</h1>
               </div>
@@ -269,7 +269,7 @@ const LawyerSchedule: React.FC = () => {
             </div>
             <button
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-all font-semibold shadow-lg shadow-indigo-200"
+              className="flex items-center gap-2 px-5 py-2.5 bg-chambers-800 text-white rounded-xl hover:bg-chambers-900 transition-all font-semibold shadow-lg shadow-indigo-200"
             >
               <Plus className="w-5 h-5" />
               Add Time Slot
@@ -327,10 +327,10 @@ const LawyerSchedule: React.FC = () => {
       {/* Schedule Grid - Enhanced */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {DAYS_OF_WEEK.map(day => (
-          <div key={day} className="bg-white rounded-2xl border-2 border-gray-100 p-4 hover:shadow-lg hover:border-indigo-200 transition-all duration-300">
+          <div key={day} className="bg-white rounded-2xl border-2 border-gray-100 p-4 hover:shadow-lg hover:border-chambers-200 transition-all duration-300">
             <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-100">
-              <div className="p-1.5 bg-indigo-50 rounded-lg">
-                <Calendar className="w-4 h-4 text-indigo-600" />
+              <div className="p-1.5 bg-brass-50 rounded-lg">
+                <Calendar className="w-4 h-4 text-chambers-800" />
               </div>
               <h3 className="text-base font-semibold text-gray-900">{day}</h3>
             </div>
@@ -379,7 +379,7 @@ const LawyerSchedule: React.FC = () => {
                     <div className="flex gap-1 sm:gap-2">
                       <button
                         onClick={() => openEditModal(schedule)}
-                        className="flex-1 text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 transition-colors"
+                        className="flex-1 text-xs bg-chambers-100 text-chambers-800 px-2 py-1 rounded hover:bg-chambers-200 transition-colors"
                       >
                         Edit
                       </button>
@@ -426,7 +426,7 @@ const LawyerSchedule: React.FC = () => {
                   value={formData.day_of_week}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                 >
                   {DAYS_OF_WEEK.map(day => (
                     <option key={day} value={day}>{day}</option>
@@ -444,7 +444,7 @@ const LawyerSchedule: React.FC = () => {
                   value={formData.start_time}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                 />
               </div>
 
@@ -458,7 +458,7 @@ const LawyerSchedule: React.FC = () => {
                   value={formData.end_time}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                 />
               </div>
 
@@ -493,13 +493,13 @@ const LawyerSchedule: React.FC = () => {
                         min="1"
                         max="50"
                         placeholder="Unlimited"
-                        className="w-full px-3 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-20"
+                        className="w-full px-3 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent pr-20"
                       />
                       {formData.daily_appointment_limit !== null && (
                         <button
                           type="button"
                           onClick={() => setFormData(prev => ({ ...prev, daily_appointment_limit: null }))}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-blue-600 hover:text-blue-700 font-medium px-2 py-1 hover:bg-blue-50 rounded transition-colors"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-chambers-700 hover:text-chambers-900 font-medium px-2 py-1 hover:bg-chambers-50 rounded transition-colors"
                         >
                           Clear
                         </button>
@@ -517,7 +517,7 @@ const LawyerSchedule: React.FC = () => {
                     </button>
                     <button
                       type="submit"
-                      className="flex-1 sm:flex-initial px-4 py-2 text-sm sm:text-base bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                      className="flex-1 sm:flex-initial px-4 py-2 text-sm sm:text-base bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 transition-colors font-medium"
                     >
                       {editingSchedule ? 'Update' : 'Add'}
                     </button>

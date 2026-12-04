@@ -134,9 +134,14 @@ const confirmToggleStatus = async () => {
   }
 };
 
-  // Filter lawyers - ADD NULL CHECKS HERE
   const filteredLawyers = (lawyers || []).filter(lawyer => {
-    const matchesStatus = filterStatus === 'all' || lawyer.status === filterStatus;
+    const matchesStatus =
+      filterStatus === 'all' ||
+      (filterStatus === 'rejected'
+        ? lawyer.verification_status === 'rejected'
+        : filterStatus === 'pending'
+          ? lawyer.status === 'pending' && lawyer.verification_status !== 'rejected'
+          : lawyer.status === filterStatus);
     const matchesSearch =
       (lawyer.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (lawyer.email || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -169,7 +174,7 @@ const confirmToggleStatus = async () => {
           </div>
           <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
             <div className="h-4 bg-gray-200 rounded w-28 mb-2"></div>
-            <div className="h-8 bg-blue-100 rounded w-12"></div>
+            <div className="h-8 bg-chambers-100 rounded w-12"></div>
           </div>
         </div>
 
@@ -285,8 +290,8 @@ const confirmToggleStatus = async () => {
                 {(lawyers || []).filter(l => l.status === 'approved' && l.is_available).length}
               </p>
             </div>
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-50 rounded-lg flex items-center justify-center">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-chambers-50 rounded-lg flex items-center justify-center">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-chambers-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z" />
               </svg>
             </div>
@@ -307,7 +312,7 @@ const confirmToggleStatus = async () => {
               placeholder="Search lawyers..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-all"
+              className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent focus:bg-white transition-all"
             />
           </div>
 
@@ -315,11 +320,12 @@ const confirmToggleStatus = async () => {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-all sm:min-w-[140px]"
+            className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent focus:bg-white transition-all sm:min-w-[140px]"
           >
             <option value="all">All Status</option>
             <option value="approved">Verified</option>
             <option value="pending">Pending</option>
+            <option value="rejected">Rejected</option>
             <option value="suspended">Suspended</option>
           </select>
         </div>
@@ -375,7 +381,7 @@ const confirmToggleStatus = async () => {
                   <tr key={lawyer.id} className="hover:bg-gray-50 transition">
                     <td className="px-3 py-3 border-r border-transparent">
                       <div className="flex items-center gap-2">
-                        <div className="w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                        <div className="w-9 h-9 bg-chambers-800 rounded-full flex items-center justify-center flex-shrink-0">
                           <span className="text-white font-bold text-xs">
                             {lawyer.name?.charAt(0) || 'L'}
                           </span>
@@ -397,7 +403,7 @@ const confirmToggleStatus = async () => {
                       </span>
                     </td>
                     <td className="px-3 py-3 border-r border-transparent">
-                      <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium whitespace-nowrap">
+                      <span className="px-2 py-1 bg-chambers-100 text-chambers-800 rounded-full text-xs font-medium whitespace-nowrap">
                         {lawyer.total_appointments || 0} bookings
                       </span>
                     </td>
@@ -471,7 +477,7 @@ const confirmToggleStatus = async () => {
               {/* Header with Lawyer Info and Status */}
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 bg-chambers-800 rounded-full flex items-center justify-center flex-shrink-0">
                     <span className="text-white font-bold text-sm">
                       {lawyer.name?.charAt(0) || 'L'}
                     </span>
@@ -506,7 +512,7 @@ const confirmToggleStatus = async () => {
                 </div>
                 <div>
                   <div className="text-xs text-gray-500 mb-0.5">Appointments</div>
-                  <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                  <span className="px-2 py-0.5 bg-chambers-100 text-chambers-800 rounded-full text-xs font-medium">
                     {lawyer.total_appointments || 0} bookings
                   </span>
                 </div>

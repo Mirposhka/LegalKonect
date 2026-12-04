@@ -162,7 +162,7 @@ class FaqSeeder extends Seeder
             [
                 'category' => 'general',
                 'question' => 'What is LegalKonect?',
-                'answer' => 'LegalKonect is a platform that connects clients with qualified, verified lawyers in the Philippines. We make it easy to find legal professionals based on specialization, location, ratings, and availability. Book consultations online, pay securely, and meet with lawyers in-person, via video call, or by phone.',
+                'answer' => 'LegalKonect connects clients with qualified, verified lawyers in the Davao Region. Find legal professionals by specialization, location, ratings, and availability. Book consultations online, pay securely, and meet in person, by video call, or by phone.',
                 'type' => 'static',
                 'order' => 16
             ],

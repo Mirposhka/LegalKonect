@@ -1,130 +1,77 @@
 import React from 'react';
-import { Clock, CheckCircle, Mail, Phone } from 'lucide-react';
+import { Clock, CheckCircle2, Mail, Phone } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 const PendingApproval = () => {
-  const handleLogout = () => {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('user');
-    window.location.href = '/login';
-  };
-
-  const handleGoHome = () => {
-    window.location.href = '/';
-  };
+  const { logout } = useAuth();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-lg p-6 max-w-lg w-full">
-        <div className="flex justify-center mb-4">
-          <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center">
-            <Clock className="w-8 h-8 text-yellow-600" />
-          </div>
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+      <div className="bg-white border border-line rounded-xl shadow-soft p-7 max-w-lg w-full">
+        <div className="w-12 h-12 bg-amber-50 border border-amber-200 rounded-lg flex items-center justify-center mb-5">
+          <Clock className="w-6 h-6 text-amber-700" />
         </div>
 
-        <h1 className="text-2xl font-bold text-gray-900 text-center mb-2">
+        <h1 className="font-display text-2xl font-medium text-slate-900 mb-1.5">
           Application Under Review
         </h1>
-        
-        <p className="text-sm text-gray-600 text-center mb-6">
-          Thank you for registering as a legal professional with LegalKonect!
+        <p className="text-sm text-slate-600 mb-6">
+          Thank you for registering as legal counsel on LegalKonect.
         </p>
 
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
-          <div className="flex items-start">
-            <div className="flex-shrink-0">
-              <CheckCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
-            </div>
-            <div className="ml-3">
-              <h3 className="text-sm font-semibold text-gray-900 mb-1">
-                Your Profile Status: Pending Verification
-              </h3>
-              <p className="text-xs text-gray-700 mb-2">
-                Our admin team is currently reviewing your lawyer registration and verifying your submitted documents (IBP Card, Government ID, and credentials). This process typically takes 1-3 business days.
-              </p>
-              <p className="text-xs text-gray-700">
-                You will receive an email notification at your registered email address once your account and credentials have been verified and approved.
-              </p>
-            </div>
+        <div className="bg-amber-50/70 border border-amber-200 rounded-lg p-4 mb-6 flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+          <div className="text-xs text-slate-700 space-y-1.5">
+            <p className="font-semibold text-slate-900 text-sm">Status: Pending Verification</p>
+            <p>
+              Our verification team is reviewing your IBP Card, Government ID, and license credentials. Review typically takes 1–3 business days.
+            </p>
+            <p>You will receive an email once your account is approved.</p>
           </div>
         </div>
 
         <div className="mb-6">
-          <h3 className="text-base font-semibold text-gray-900 mb-3">What happens next?</h3>
-          <div className="space-y-3">
-            <div className="flex items-start">
-              <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 font-semibold text-xs">1</span>
-              </div>
-              <div className="ml-3">
-                <p className="text-xs text-gray-700">
-                  <strong>Document Verification:</strong> Our admin team reviews your submitted documents (IBP Card, Government ID, PRC License, etc.)
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start">
-              <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 font-semibold text-xs">2</span>
-              </div>
-              <div className="ml-3">
-                <p className="text-xs text-gray-700">
-                  <strong>Credential Verification:</strong> Your IBP number, license number, and professional credentials are verified
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start">
-              <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 font-semibold text-xs">3</span>
-              </div>
-              <div className="ml-3">
-                <p className="text-xs text-gray-700">
-                  <strong>Profile Review:</strong> Your profile information and specializations are reviewed for completeness
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start">
-              <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 font-semibold text-xs">4</span>
-              </div>
-              <div className="ml-3">
-                <p className="text-xs text-gray-700">
-                  <strong>Approval & Access:</strong> Once verified and approved, you'll get full access to your lawyer dashboard and can start accepting clients
-                </p>
-              </div>
-            </div>
-          </div>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
+            Verification Process
+          </h2>
+          <ol className="space-y-2.5 text-xs text-slate-700">
+            {[
+              ['Document Review', 'We inspect your IBP Card, Government ID, and supporting files.'],
+              ['Credential Check', 'Your IBP and license numbers are validated against active records.'],
+              ['Profile Check', 'Your specializations, rates, and office details are reviewed.'],
+              ['Portal Access', 'Once approved, you can set your weekly schedule and accept bookings.'],
+            ].map(([title, desc], i) => (
+              <li key={title} className="flex items-start gap-2.5">
+                <span className="w-5 h-5 rounded bg-slate-100 text-slate-700 font-semibold flex items-center justify-center shrink-0">
+                  {i + 1}
+                </span>
+                <span>
+                  <strong className="text-slate-900">{title}:</strong> {desc}
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
 
-        <div className="bg-gray-50 rounded-lg p-4 mb-6">
-          <h3 className="text-sm font-semibold text-gray-900 mb-2">Need Help?</h3>
-          <div className="space-y-2">
-            <div className="flex items-center">
-              <Mail className="w-4 h-4 text-gray-600 mr-2" />
-              <span className="text-xs text-gray-700">support@legalkonect.com</span>
-            </div>
-            <div className="flex items-center">
-              <Phone className="w-4 h-4 text-gray-600 mr-2" />
-              <span className="text-xs text-gray-700">+63 912 345 6789</span>
-            </div>
-          </div>
+        <div className="bg-canvas border border-line rounded-lg p-4 mb-6 text-xs text-slate-700 space-y-1.5">
+          <p className="font-semibold text-slate-900">Need assistance?</p>
+          <p className="flex items-center gap-2">
+            <Mail className="w-3.5 h-3.5 text-slate-500" />
+            support@legalkonect.com
+          </p>
+          <p className="flex items-center gap-2">
+            <Phone className="w-3.5 h-3.5 text-slate-500" />
+            +63 912 345 6789
+          </p>
         </div>
 
-        <div className="flex gap-3">
-          <button
-            onClick={handleLogout}
-            className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50 transition"
-          >
-            Logout
-          </button>
-          <button
-            onClick={handleGoHome}
-            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition"
-          >
-            Go to Home
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={logout}
+          className="w-full px-4 py-2.5 bg-chambers-800 text-white rounded-lg text-sm font-semibold hover:bg-chambers-900 transition-colors"
+        >
+          Sign out
+        </button>
       </div>
     </div>
   );

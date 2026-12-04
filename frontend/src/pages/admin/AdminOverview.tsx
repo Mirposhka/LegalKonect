@@ -53,8 +53,8 @@ const AdminOverview: React.FC = () => {
                 <div className="h-4 bg-gray-200 rounded w-20"></div>
                 <div className="h-8 bg-gray-200 rounded w-16"></div>
               </div>
-              <div className="w-10 h-10 bg-blue-50 rounded-md flex items-center justify-center">
-                <svg className="w-5 h-5 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-10 h-10 bg-chambers-50 rounded-md flex items-center justify-center">
+                <svg className="w-5 h-5 text-chambers-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
               </div>
@@ -66,8 +66,8 @@ const AdminOverview: React.FC = () => {
                 <div className="h-4 bg-gray-200 rounded w-24"></div>
                 <div className="h-8 bg-gray-200 rounded w-16"></div>
               </div>
-              <div className="w-10 h-10 bg-purple-50 rounded-md flex items-center justify-center">
-                <svg className="w-5 h-5 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-10 h-10 bg-brass-50 rounded-md flex items-center justify-center">
+                <svg className="w-5 h-5 text-brass-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
@@ -110,7 +110,7 @@ const AdminOverview: React.FC = () => {
             {[1, 2, 3, 4, 5].map((i) => (
               <div key={i} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
                 <div className="flex items-center space-x-3">
-                  <div className="w-9 h-9 bg-blue-100 rounded-full"></div>
+                  <div className="w-9 h-9 bg-chambers-100 rounded-full"></div>
                   <div className="space-y-1.5">
                     <div className="h-4 bg-gray-200 rounded w-32"></div>
                     <div className="h-3 bg-gray-100 rounded w-24"></div>
@@ -163,12 +163,12 @@ const AdminOverview: React.FC = () => {
               <p className="text-gray-500 text-sm font-medium">Total Users</p>
               <p className="text-3xl font-bold text-gray-900 mt-1">{stats?.total_users || 0}</p>
               <p className="text-gray-400 text-xs mt-2 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
+                <span className="w-1.5 h-1.5 bg-chambers-700 rounded-full"></span>
                 {stats?.active_users || 0} active
               </p>
             </div>
-            <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
-              <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 bg-chambers-50 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 text-chambers-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
             </div>
@@ -182,12 +182,12 @@ const AdminOverview: React.FC = () => {
               <p className="text-gray-500 text-sm font-medium">Total Lawyers</p>
               <p className="text-3xl font-bold text-gray-900 mt-1">{stats?.total_lawyers || 0}</p>
               <p className="text-gray-400 text-xs mt-2 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 bg-purple-500 rounded-full"></span>
+                <span className="w-1.5 h-1.5 bg-chambers-800 rounded-full"></span>
                 {stats?.active_lawyers || 0} available
               </p>
             </div>
-            <div className="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center">
-              <svg className="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 bg-brass-50 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 text-brass-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
             </div>
@@ -237,7 +237,7 @@ const AdminOverview: React.FC = () => {
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
           <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
-            <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 text-chambers-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             Recent Appointments
@@ -249,14 +249,14 @@ const AdminOverview: React.FC = () => {
             {stats.recent_appointments.map((appointment: any) => (
               <div key={appointment.id} className="flex items-center justify-between px-6 py-4 hover:bg-gray-50/50 transition-colors">
                 <div className="flex items-center space-x-4">
-                  <div className="w-11 h-11 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <div className="w-11 h-11 bg-chambers-800 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                     <span className="text-white font-semibold text-sm">
                       {appointment.client_name?.charAt(0) || 'U'}
                     </span>
                   </div>
                   <div>
                     <p className="text-gray-900 font-medium">{appointment.client_name || 'Unknown'}</p>
-                    <p className="text-gray-500 text-sm">with <span className="text-blue-600 font-medium">{appointment.lawyer_name || 'Unknown Lawyer'}</span></p>
+                    <p className="text-gray-500 text-sm">with <span className="text-chambers-700 font-medium">{appointment.lawyer_name || 'Unknown Lawyer'}</span></p>
                   </div>
                 </div>
                 <div className="text-right flex items-center gap-4">
@@ -301,37 +301,41 @@ const AdminOverview: React.FC = () => {
 
       {/* Additional Analytics */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Appointment Status Breakdown */}
-        <div className="bg-white rounded-lg border border-gray-200 p-5">
-          <h3 className="text-base font-semibold text-gray-900 mb-4">Appointment Status</h3>
+        {/* Appointment Status Breakdown (real counts from API, never fabricated ratios) */}
+        <div className="bg-white rounded-xl border border-line p-5">
+          <h3 className="text-base font-semibold text-slate-900 mb-4">Appointment Summary</h3>
           <div className="space-y-2">
-            <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-gray-50 transition-colors">
+            <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-slate-50 transition-colors">
               <div className="flex items-center space-x-3">
-                <div className="w-2.5 h-2.5 bg-green-500 rounded-full"></div>
-                <span className="text-gray-700 text-sm">Confirmed</span>
+                <div className="w-2.5 h-2.5 bg-chambers-800 rounded-full"></div>
+                <span className="text-slate-700 text-sm">Total Appointments</span>
               </div>
-              <span className="text-gray-900 font-semibold text-sm">{Math.floor((stats?.total_appointments || 0) * 0.6)}</span>
+              <span className="text-slate-900 font-semibold text-sm tabular-nums">{stats?.total_appointments || 0}</span>
             </div>
-            <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-gray-50 transition-colors">
+            <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-slate-50 transition-colors">
               <div className="flex items-center space-x-3">
                 <div className="w-2.5 h-2.5 bg-amber-500 rounded-full"></div>
-                <span className="text-gray-700 text-sm">Pending</span>
+                <span className="text-slate-700 text-sm">Pending</span>
               </div>
-              <span className="text-gray-900 font-semibold text-sm">{stats?.pending_appointments || 0}</span>
+              <span className="text-slate-900 font-semibold text-sm tabular-nums">{stats?.pending_appointments || 0}</span>
             </div>
-            <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-gray-50 transition-colors">
+            <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-slate-50 transition-colors">
               <div className="flex items-center space-x-3">
-                <div className="w-2.5 h-2.5 bg-blue-500 rounded-full"></div>
-                <span className="text-gray-700 text-sm">Completed</span>
+                <div className="w-2.5 h-2.5 bg-emerald-600 rounded-full"></div>
+                <span className="text-slate-700 text-sm">Recent Confirmed</span>
               </div>
-              <span className="text-gray-900 font-semibold text-sm">{Math.floor((stats?.total_appointments || 0) * 0.3)}</span>
+              <span className="text-slate-900 font-semibold text-sm tabular-nums">
+                {(stats?.recent_appointments || []).filter((a: any) => a.status === 'confirmed').length}
+              </span>
             </div>
-            <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-gray-50 transition-colors">
+            <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-slate-50 transition-colors">
               <div className="flex items-center space-x-3">
-                <div className="w-2.5 h-2.5 bg-red-500 rounded-full"></div>
-                <span className="text-gray-700 text-sm">Cancelled</span>
+                <div className="w-2.5 h-2.5 bg-primary-600 rounded-full"></div>
+                <span className="text-slate-700 text-sm">Recent Completed</span>
               </div>
-              <span className="text-gray-900 font-semibold text-sm">{Math.floor((stats?.total_appointments || 0) * 0.1)}</span>
+              <span className="text-slate-900 font-semibold text-sm tabular-nums">
+                {(stats?.recent_appointments || []).filter((a: any) => a.status === 'completed').length}
+              </span>
             </div>
           </div>
         </div>

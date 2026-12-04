@@ -48,19 +48,13 @@ class LawyerScheduleController extends Controller
             'daily_appointment_limit' => 'nullable|integer|min:1|max:50',
         ]);
 
-        // Check for overlapping schedules
+        // Check for overlapping schedules (exclusive bounds allow adjacent shifts like 09:00-12:00 & 12:00-17:00)
         $overlap = DB::table('lawyer_schedules')
             ->where('lawyer_id', $lawyer->id)
             ->where('day_of_week', $validated['day_of_week'])
             ->where('is_active', true)
-            ->where(function($query) use ($validated) {
-                $query->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
-                      ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']])
-                      ->orWhere(function($q) use ($validated) {
-                          $q->where('start_time', '<=', $validated['start_time'])
-                            ->where('end_time', '>=', $validated['end_time']);
-                      });
-            })
+            ->where('start_time', '<', $validated['end_time'])
+            ->where('end_time', '>', $validated['start_time'])
             ->exists();
 
         if ($overlap) {
@@ -117,20 +111,14 @@ class LawyerScheduleController extends Controller
             'daily_appointment_limit' => 'nullable|integer|min:1|max:50',
         ]);
 
-        // Check for overlapping schedules (excluding current schedule)
+        // Check for overlapping schedules (excluding current schedule; exclusive bounds allow adjacent shifts)
         $overlap = DB::table('lawyer_schedules')
             ->where('lawyer_id', $lawyer->id)
             ->where('id', '!=', $id)
             ->where('day_of_week', $validated['day_of_week'])
             ->where('is_active', true)
-            ->where(function($query) use ($validated) {
-                $query->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
-                      ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']])
-                      ->orWhere(function($q) use ($validated) {
-                          $q->where('start_time', '<=', $validated['start_time'])
-                            ->where('end_time', '>=', $validated['end_time']);
-                      });
-            })
+            ->where('start_time', '<', $validated['end_time'])
+            ->where('end_time', '>', $validated['start_time'])
             ->exists();
 
         if ($overlap) {
@@ -216,6 +204,23 @@ class LawyerScheduleController extends Controller
         }
 
         $newStatus = !$schedule->is_active;
+
+        if ($newStatus) {
+            $overlap = DB::table('lawyer_schedules')
+                ->where('lawyer_id', $lawyer->id)
+                ->where('id', '!=', $id)
+                ->where('day_of_week', $schedule->day_of_week)
+                ->where('is_active', true)
+                ->where('start_time', '<', $schedule->end_time)
+                ->where('end_time', '>', $schedule->start_time)
+                ->exists();
+
+            if ($overlap) {
+                return response()->json([
+                    'message' => 'Cannot activate: this time slot overlaps with an active schedule'
+                ], 422);
+            }
+        }
 
         DB::table('lawyer_schedules')
             ->where('id', $id)

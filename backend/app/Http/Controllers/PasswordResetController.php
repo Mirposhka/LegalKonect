@@ -124,10 +124,10 @@ class PasswordResetController extends Controller
                 'string',
                 'min:8',
                 'confirmed',
-                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]+$/'
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/'
             ],
         ], [
-            'password.regex' => 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*#?&).',
+            'password.regex' => 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.',
         ]);
 
         $record = DB::table('password_reset_tokens')
@@ -166,6 +166,9 @@ class PasswordResetController extends Controller
 
         $user->password = Hash::make($request->password);
         $user->save();
+
+        // Revoke all existing sessions/tokens after password reset
+        $user->tokens()->delete();
 
         // Delete the used token
         DB::table('password_reset_tokens')->where('email', $request->email)->delete();

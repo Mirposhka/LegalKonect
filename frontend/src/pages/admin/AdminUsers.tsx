@@ -250,7 +250,7 @@ const AdminUsers: React.FC = () => {
           </div>
           <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
             <div className="h-4 bg-gray-200 rounded w-28 mb-2"></div>
-            <div className="h-8 bg-blue-100 rounded w-16"></div>
+            <div className="h-8 bg-chambers-100 rounded w-16"></div>
           </div>
           <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
             <div className="h-4 bg-gray-200 rounded w-32 mb-2"></div>
@@ -280,7 +280,7 @@ const AdminUsers: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="h-6 bg-blue-100 rounded-full w-16"></div>
+                  <div className="h-6 bg-chambers-100 rounded-full w-16"></div>
                   <div className="h-8 bg-gray-200 rounded w-20"></div>
                 </div>
               </div>
@@ -322,8 +322,8 @@ const AdminUsers: React.FC = () => {
                 {users.filter(u => !u.is_lawyer).length}
               </p>
             </div>
-            <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
-              <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 bg-chambers-50 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 text-chambers-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
             </div>
@@ -337,8 +337,8 @@ const AdminUsers: React.FC = () => {
                 {users.filter(u => u.is_lawyer).length}
               </p>
             </div>
-            <div className="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center">
-              <svg className="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 bg-brass-50 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 text-brass-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
             </div>
@@ -359,7 +359,7 @@ const AdminUsers: React.FC = () => {
               placeholder="Search by name, email, or phone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-all"
+              className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent focus:bg-white transition-all"
             />
           </div>
 
@@ -367,7 +367,7 @@ const AdminUsers: React.FC = () => {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-all min-w-[160px]"
+            className="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent focus:bg-white transition-all min-w-[160px]"
           >
             <option value="all">All Users</option>
             <option value="clients">Clients Only</option>
@@ -414,7 +414,7 @@ const AdminUsers: React.FC = () => {
                   <tr key={user.id} className="hover:bg-gray-50 transition">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                        <div className="w-10 h-10 bg-chambers-800 rounded-full flex items-center justify-center">
                           <span className="text-white font-bold text-sm">
                             {getDisplayName(user).charAt(0) || 'U'}
                           </span>
@@ -437,11 +437,11 @@ const AdminUsers: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         {user.is_lawyer ? (
-                          <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                          <span className="px-3 py-1 bg-chambers-100 text-chambers-800 rounded-full text-xs font-medium">
                             Lawyer
                           </span>
                         ) : (
-                          <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                          <span className="px-3 py-1 bg-chambers-100 text-chambers-800 rounded-full text-xs font-medium">
                             Client
                           </span>
                         )}
@@ -509,7 +509,7 @@ const AdminUsers: React.FC = () => {
             <div key={user.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
               {/* Header with User Info */}
               <div className="flex items-start gap-3 mb-3">
-                <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 bg-chambers-800 rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="text-white font-bold text-lg">
                     {getDisplayName(user).charAt(0) || 'U'}
                   </span>
@@ -521,11 +521,11 @@ const AdminUsers: React.FC = () => {
                   <p className="text-xs text-gray-600 truncate">{user.email || 'N/A'}</p>
                   <div className="flex items-center gap-2 mt-1.5">
                     {user.is_lawyer ? (
-                      <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                      <span className="px-2 py-0.5 bg-chambers-100 text-chambers-800 rounded-full text-xs font-medium">
                         Lawyer
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                      <span className="px-2 py-0.5 bg-chambers-100 text-chambers-800 rounded-full text-xs font-medium">
                         Client
                       </span>
                     )}
@@ -605,7 +605,7 @@ const AdminUsers: React.FC = () => {
           <button
             onClick={() => setPagination(prev => ({ ...prev, currentPage: prev.currentPage + 1 }))}
             disabled={pagination.currentPage === pagination.lastPage}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            className="px-4 py-2 bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
             Next
           </button>
@@ -640,7 +640,7 @@ const AdminUsers: React.FC = () => {
       {/* Delete Confirmation Modal */}
       <ConfirmModal
         isOpen={showDeleteModal}
-        title="⚠️ Permanently Delete User"
+        title="Permanently Delete User"
         message="This action CANNOT be undone. The user and all their data will be permanently removed from the system."
         confirmText="Yes, Delete Forever"
         cancelText="Cancel"

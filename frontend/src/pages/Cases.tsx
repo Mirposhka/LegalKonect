@@ -230,11 +230,11 @@ const Cases: React.FC = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending':
-        return 'bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-800 border border-amber-200';
+        return 'bg-amber-50 text-amber-800 border border-amber-200';
       case 'ongoing':
-        return 'bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800 border border-blue-200';
+        return 'bg-slate-100 text-chambers-900 border border-chambers-200';
       case 'closed':
-        return 'bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border border-green-200';
+        return 'bg-emerald-50 text-green-800 border border-green-200';
       default:
         return 'bg-gray-100 text-gray-800 border border-gray-200';
     }
@@ -253,8 +253,8 @@ const Cases: React.FC = () => {
     // Only show simple spinner when explicitly switching tabs
     if (!isTabSwitching) {
       return (
-        <div className="min-h-screen bg-gray-50 pt-16">
-          <div className="max-w-screen-2xl mx-auto px-6 lg:px-12 py-4">
+        <div className="min-h-screen bg-canvas">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Header Skeleton */}
           <div className="mb-8 animate-pulse">
             <div className="h-7 bg-gray-200 rounded w-40 mb-2"></div>
@@ -290,14 +290,13 @@ const Cases: React.FC = () => {
       );
     }
 
-    // Show simple spinner when switching tabs
     return (
-      <div className="min-h-screen bg-gray-50 pt-16">
-        <div className="max-w-screen-2xl mx-auto px-6 lg:px-12 py-4">
+      <div className="min-h-screen bg-canvas">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-center py-20">
             <div className="text-center">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-gray-200 border-t-blue-600 mb-3"></div>
-              <p className="text-sm text-gray-500">Loading...</p>
+              <div className="inline-block animate-spin rounded-full h-7 w-7 border-2 border-line border-t-chambers-800 mb-3"></div>
+              <p className="text-sm text-slate-500">Loading cases...</p>
             </div>
           </div>
         </div>
@@ -306,66 +305,48 @@ const Cases: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-indigo-50/30 animate-fadeIn pt-16">
-      <div className="max-w-screen-2xl mx-auto px-6 lg:px-12 py-6">
-        {/* Enhanced Header */}
+    <div className="min-h-screen bg-canvas animate-fade-in">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center shadow-lg">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Your Cases</h1>
-              <p className="text-sm text-gray-500">Track progress and stay updated with your legal cases</p>
-            </div>
-          </div>
+          <h1 className="font-display text-3xl font-medium text-slate-900">Your Cases</h1>
+          <p className="text-sm text-slate-600 mt-1">
+            Track milestones and action items across your active legal matters.
+          </p>
         </div>
 
-        {/* Error Message */}
         {error && (
-          <div className="mb-6 bg-gradient-to-r from-red-50 to-rose-50 border-2 border-red-200 rounded-xl p-4 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center flex-shrink-0">
-              <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <p className="text-sm font-medium text-red-800">{error}</p>
+          <div role="alert" className="mb-6 bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-center gap-3 text-sm text-rose-800">
+            <span>{error}</span>
           </div>
         )}
 
-        {/* Filter Tabs with counts - Mobile Scrollable */}
-        <div className="bg-white rounded-2xl shadow-soft border border-gray-100 mb-6 overflow-hidden">
-          <div className="border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white overflow-x-auto scrollbar-hide">
-            <div className="flex min-w-max">
+        {/* Filter Tabs */}
+        <div className="bg-white rounded-xl border border-line mb-6 overflow-hidden">
+          <div className="overflow-x-auto">
+            <div className="flex min-w-max border-b border-slate-100">
               {([
-                { key: 'all', label: 'All Cases', count: stats.total, icon: 'M4 6h16M4 10h16M4 14h16M4 18h16' },
-                { key: 'pending', label: 'Pending', count: stats.pending, icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
-                { key: 'ongoing', label: 'In Progress', count: stats.ongoing, icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
-                { key: 'closed', label: 'Resolved', count: stats.closed, icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+                { key: 'all', label: 'All Cases', count: stats.total },
+                { key: 'pending', label: 'Pending', count: stats.pending },
+                { key: 'ongoing', label: 'In Progress', count: stats.ongoing },
+                { key: 'closed', label: 'Resolved', count: stats.closed },
               ] as const).map((tab) => (
                 <button
                   key={tab.key}
+                  type="button"
                   onClick={() => handleFilterChange(tab.key)}
-                  className={`
-                    flex-shrink-0 px-4 sm:px-6 py-4 text-center font-medium transition-all text-xs sm:text-sm flex items-center justify-center gap-2 whitespace-nowrap
-                    ${filter === tab.key
-                      ? 'text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50/50'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                    }
-                  `}
+                  className={`flex-shrink-0 px-5 py-3.5 text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap border-b-2 ${
+                    filter === tab.key
+                      ? 'text-slate-900 border-chambers-800 bg-slate-50/60'
+                      : 'text-slate-500 border-transparent hover:text-slate-800 hover:bg-slate-50/40'
+                  }`}
                 >
-                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tab.icon} />
-                  </svg>
-                  <span className="font-semibold">{tab.label}</span>
+                  <span>{tab.label}</span>
                   {tab.count > 0 && (
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                      filter === tab.key 
-                        ? 'bg-indigo-100 text-indigo-700' 
-                        : 'bg-gray-100 text-gray-600'
-                    }`}>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-xs font-semibold tabular-nums ${
+                        filter === tab.key ? 'bg-chambers-800 text-white' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
                       {tab.count}
                     </span>
                   )}
@@ -377,17 +358,12 @@ const Cases: React.FC = () => {
 
         {/* Cases List */}
         {filteredCases.length === 0 ? (
-          <div className="bg-white border border-gray-100 rounded-2xl py-16 px-8 text-center shadow-soft">
-            <div className="w-20 h-20 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-soft">
-              <svg className="w-10 h-10 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">No cases yet</h3>
-            <p className="text-sm text-gray-500 max-w-sm mx-auto">
-              {filter === 'all' 
-                ? "Cases will appear here after your lawyer creates them following an appointment."
-                : `You don't have any ${filter === 'pending' ? 'pending' : filter === 'ongoing' ? 'in progress' : 'resolved'} cases.`}
+          <div className="bg-white border border-line rounded-xl py-16 px-8 text-center">
+            <h3 className="text-base font-semibold text-slate-900 mb-1.5">No cases yet</h3>
+            <p className="text-sm text-slate-500 max-w-sm mx-auto">
+              {filter === 'all'
+                ? 'Cases appear here once your attorney opens one following a completed consultation.'
+                : `You don't have any ${filter === 'pending' ? 'pending' : filter === 'ongoing' ? 'in-progress' : 'resolved'} cases.`}
             </p>
           </div>
         ) : (
@@ -395,59 +371,52 @@ const Cases: React.FC = () => {
             {filteredCases.map((caseItem) => (
               <div
                 key={caseItem.id}
-                className="bg-white border border-gray-100 rounded-2xl p-5 hover:shadow-card hover:border-gray-200 transition-all duration-300 cursor-pointer group"
+                role="button"
+                tabIndex={0}
                 onClick={() => openCaseDetails(caseItem)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openCaseDetails(caseItem);
+                  }
+                }}
+                className="bg-white border border-line rounded-xl p-5 hover:border-slate-400 hover:shadow-soft transition-all cursor-pointer group"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-base font-bold text-gray-900 truncate group-hover:text-indigo-600 transition-colors">
+                    <div className="flex items-center gap-2.5 mb-1.5">
+                      <h3 className="text-base font-semibold text-slate-900 truncate group-hover:text-primary-700 transition-colors">
                         {caseItem.title}
                       </h3>
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusColor(caseItem.status)}`}>
+                      <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${getStatusColor(caseItem.status)}`}>
                         {caseItem.status_label}
                       </span>
                     </div>
-                    
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 mb-4">
+
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mb-4">
                       {caseItem.lawyer && (
-                        <span className="flex items-center gap-1">
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                          </svg>
-                          {caseItem.lawyer.first_name} {caseItem.lawyer.last_name}
-                        </span>
+                        <span>Atty. {caseItem.lawyer.first_name} {caseItem.lawyer.last_name}</span>
                       )}
                       {caseItem.case_type && (
-                        <span className="px-2 py-0.5 bg-gray-100 rounded-full">{caseItem.case_type}</span>
+                        <span className="px-2 py-0.5 bg-canvas border border-line rounded text-slate-700">
+                          {caseItem.case_type}
+                        </span>
                       )}
-                      <span className="flex items-center gap-1">
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                        {new Date(caseItem.created_at).toLocaleDateString()}
-                      </span>
+                      <span className="tabular-nums">{new Date(caseItem.created_at).toLocaleDateString()}</span>
                     </div>
 
-                    {/* Enhanced Progress Bar */}
                     <div>
                       <div className="flex items-center justify-between text-xs mb-1.5">
-                        <span className="text-gray-500 font-medium">Progress</span>
-                        <span className="font-bold text-indigo-600">{caseItem.progress_percentage}%</span>
+                        <span className="text-slate-500 font-medium">Progress</span>
+                        <span className="font-semibold text-slate-900 tabular-nums">{caseItem.progress_percentage}%</span>
                       </div>
-                      <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500 rounded-full"
+                          className="h-full bg-chambers-800 transition-all duration-300 rounded-full"
                           style={{ width: `${caseItem.progress_percentage}%` }}
-                        ></div>
+                        />
                       </div>
                     </div>
-                  </div>
-                  
-                  <div className="w-8 h-8 rounded-lg bg-gray-50 group-hover:bg-indigo-50 flex items-center justify-center transition-colors">
-                    <svg className="w-5 h-5 text-gray-400 group-hover:text-indigo-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
                   </div>
                 </div>
               </div>
@@ -457,21 +426,19 @@ const Cases: React.FC = () => {
 
         {/* Detail Modal */}
         {selectedCase && (
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-white border border-gray-200 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-              {/* Header */}
-              <div className="flex-shrink-0 px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-indigo-50 to-purple-50 flex justify-between items-center">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center shadow-lg">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                  </div>
-                  <h2 className="text-lg font-bold text-gray-900">Case Details</h2>
-                </div>
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 animate-fade-in"
+          >
+            <div className="bg-white border border-line rounded-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-card-hover">
+              <div className="flex-shrink-0 px-6 py-4 border-b border-line flex justify-between items-center bg-white">
+                <h2 className="font-display text-xl font-medium text-slate-900">Case Details</h2>
                 <button
+                  type="button"
+                  aria-label="Close case details"
                   onClick={() => setSelectedCase(null)}
-                  className="text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-white/80 transition"
+                  className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -502,7 +469,7 @@ const Cases: React.FC = () => {
                   </div>
 
                   {selectedCase.description && (
-                    <div className="bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-xl p-4">
+                    <div className="bg-canvas border border-gray-200 rounded-xl p-4">
                       <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
                         <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
@@ -516,8 +483,8 @@ const Cases: React.FC = () => {
                   )}
 
                   {selectedCase.lawyer && (
-                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4">
-                      <h4 className="text-sm font-semibold text-blue-800 mb-1 flex items-center gap-2">
+                    <div className="bg-slate-50 border border-chambers-200 rounded-xl p-4">
+                      <h4 className="text-sm font-semibold text-chambers-900 mb-1 flex items-center gap-2">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
@@ -530,7 +497,7 @@ const Cases: React.FC = () => {
                   )}
 
                   {selectedCase.lawyer_updates && (
-                    <div className="bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 rounded-xl p-4">
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
                       <h4 className="text-sm font-semibold text-amber-800 mb-2 flex items-center gap-2">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -544,7 +511,7 @@ const Cases: React.FC = () => {
                   )}
 
                   {selectedCase.resolution_summary && (
-                    <div className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 rounded-xl p-4">
+                    <div className="bg-emerald-50 border border-green-200 rounded-xl p-4">
                       <h4 className="text-sm font-semibold text-green-800 mb-2 flex items-center gap-2">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -569,7 +536,7 @@ const Cases: React.FC = () => {
                   {todos.length > 0 && (
                     <div className="border-t border-gray-200 pt-5">
                       <h4 className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
-                        <svg className="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-4 h-4 text-chambers-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                         </svg>
                         Items to Bring
@@ -583,7 +550,7 @@ const Cases: React.FC = () => {
                             key={todo.id}
                             className={`flex items-center gap-3 p-3.5 rounded-xl border-2 transition-all ${
                               todo.is_completed
-                                ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200'
+                                ? 'bg-emerald-50 border-green-200'
                                 : 'bg-white border-gray-200 hover:border-gray-300'
                             }`}
                           >

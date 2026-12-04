@@ -81,22 +81,28 @@ class ManualPaymentController extends Controller
                 return response()->json(['message' => 'Unauthorized'], 403);
             }
 
-            // Check appointment status
+            // Check appointment & payment status
             if (!in_array($appointment->status, ['pending', 'confirmed'])) {
                 return response()->json(['message' => 'Cannot upload payment proof for this appointment'], 422);
+            }
+
+            if ($appointment->payment_status === 'paid') {
+                return response()->json(['message' => 'Payment has already been confirmed for this appointment'], 422);
             }
 
             // Store the payment proof
             $file = $request->file('payment_proof');
             $filename = 'payment_proof_' . $appointmentId . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('payment_proofs', $filename, env('FILESYSTEM_DISK', 'public'));
+            $disk = config('filesystems.default', 'public');
+            $path = $file->storeAs('payment_proofs', $filename, $disk);
 
-            // Update appointment
+            // Update appointment (reset payment_confirmed to null so lawyer sees pending verification)
             $appointment->update([
                 'payment_proof' => $path,
                 'payment_method_used' => $request->payment_method_used,
                 'payment_proof_uploaded_at' => now(),
-                'payment_status' => 'unpaid', // Keep as unpaid until admin verifies
+                'payment_confirmed' => null,
+                'payment_status' => 'unpaid',
             ]);
 
             // Send notification to lawyer
@@ -150,25 +156,34 @@ class ManualPaymentController extends Controller
                 return response()->json(['message' => 'Unauthorized'], 403);
             }
 
-            $appointment = Appointment::with('user')->findOrFail($appointmentId);
+            $appointment = \Illuminate\Support\Facades\DB::transaction(function () use ($appointmentId, $lawyer) {
+                $appointment = Appointment::with('user')->where('id', $appointmentId)->lockForUpdate()->firstOrFail();
 
-            // Verify lawyer owns this appointment
-            if ($appointment->lawyer_id != $lawyer->id) {
-                return response()->json(['message' => 'Unauthorized'], 403);
-            }
+                if ($appointment->lawyer_id != $lawyer->id) {
+                    abort(403, 'Unauthorized');
+                }
 
-            // Check if payment proof was uploaded
-            if (!$appointment->payment_proof) {
-                return response()->json(['message' => 'No payment proof uploaded yet'], 422);
-            }
+                if (!in_array($appointment->status, ['pending', 'confirmed'])) {
+                    abort(422, 'Cannot confirm payment for a cancelled or completed appointment');
+                }
 
-            // Confirm payment
-            $appointment->update([
-                'payment_confirmed' => true,
-                'payment_confirmed_at' => now(),
-                'payment_status' => 'paid',
-                'status' => 'confirmed', // Also confirm the appointment if not already
-            ]);
+                if (!$appointment->payment_proof) {
+                    abort(422, 'No payment proof uploaded yet');
+                }
+
+                if ($appointment->payment_status === 'paid' && $appointment->payment_confirmed) {
+                    abort(409, 'Payment has already been confirmed');
+                }
+
+                $appointment->update([
+                    'payment_confirmed' => true,
+                    'payment_confirmed_at' => now(),
+                    'payment_status' => 'paid',
+                    'status' => 'confirmed',
+                ]);
+
+                return $appointment;
+            });
 
             // Send notification to client
             $this->notificationService->notifyUser(
@@ -227,6 +242,10 @@ class ManualPaymentController extends Controller
             // Verify lawyer owns this appointment
             if ($appointment->lawyer_id != $lawyer->id) {
                 return response()->json(['message' => 'Unauthorized'], 403);
+            }
+
+            if ($appointment->payment_status === 'paid' || $appointment->status === 'completed') {
+                return response()->json(['message' => 'Cannot reject an already confirmed or completed payment'], 422);
             }
 
             // Reset payment proof so client can re-upload
@@ -297,7 +316,7 @@ class ManualPaymentController extends Controller
             }
 
             return response()->json([
-                'payment_proof_url' => Storage::disk(env('FILESYSTEM_DISK', 'public'))->url($appointment->payment_proof),
+                'payment_proof_url' => $appointment->payment_proof_url,
                 'payment_method_used' => $appointment->payment_method_used,
                 'uploaded_at' => $appointment->payment_proof_uploaded_at,
                 'confirmed' => $appointment->payment_confirmed,
@@ -323,40 +342,44 @@ class ManualPaymentController extends Controller
                 return response()->json(['message' => 'Unauthorized'], 403);
             }
 
-            $appointment = Appointment::where('id', $appointmentId)
-                ->where('lawyer_id', $lawyer->id)
-                ->where('status', 'cancelled')
-                ->where('payment_status', 'paid')
-                ->first();
-
-            if (!$appointment) {
-                return response()->json([
-                    'message' => 'Appointment not found or not eligible for refund processing'
-                ], 404);
-            }
-
-            // Check if refund already processed
-            if ($appointment->refund_receipt) {
-                return response()->json([
-                    'message' => 'Refund has already been processed for this appointment'
-                ], 400);
-            }
-
-            // Validate refund receipt
+            // Validate refund receipt before touching DB
             $request->validate([
                 'refund_receipt' => 'required|image|mimes:jpeg,png,jpg|max:5120', // 5MB max
                 'refund_notes' => 'nullable|string|max:500',
             ]);
 
-            // Store refund receipt using configured disk (R2 or local)
-            $disk = env('FILESYSTEM_DISK', 'public');
+            $disk = config('filesystems.default', 'public');
             $refundReceiptPath = $request->file('refund_receipt')->store('refund-receipts', $disk);
 
-            // Update appointment with refund information
-            $appointment->refund_receipt = $refundReceiptPath;
-            $appointment->refund_processed_at = now();
-            $appointment->refund_notes = $request->input('refund_notes');
-            $appointment->save();
+            $appointment = \Illuminate\Support\Facades\DB::transaction(function () use ($appointmentId, $lawyer, $refundReceiptPath, $request) {
+                $appointment = Appointment::where('id', $appointmentId)
+                    ->where('lawyer_id', $lawyer->id)
+                    ->where('status', 'cancelled')
+                    ->where('payment_status', 'paid')
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$appointment) {
+                    abort(404, 'Appointment not found or not eligible for refund processing');
+                }
+
+                if ($appointment->refund_receipt) {
+                    abort(400, 'Refund has already been processed for this appointment');
+                }
+
+                $appointment->refund_receipt = $refundReceiptPath;
+                $appointment->refund_processed_at = now();
+                $appointment->refund_notes = $request->input('refund_notes');
+                $appointment->payment_status = 'refunded';
+                $appointment->save();
+
+                \App\Models\Earning::where('appointment_id', $appointment->id)->update([
+                    'status' => 'refunded',
+                    'refunded_at' => now(),
+                ]);
+
+                return $appointment;
+            });
 
             Log::info('Refund processed', [
                 'appointment_id' => $appointment->id,

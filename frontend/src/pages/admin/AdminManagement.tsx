@@ -53,8 +53,8 @@ const AdminManagement: React.FC = () => {
     role: 'admin' as 'admin' | 'super_admin',
   });
 
-  // Get current admin from sessionStorage
-  const currentAdmin = JSON.parse(sessionStorage.getItem('admin') || '{}');
+  // Get current admin from sessionStorage with localStorage fallback for new tabs
+  const currentAdmin = JSON.parse(sessionStorage.getItem('admin') || localStorage.getItem('user') || '{}');
 
   // Toast state
   const [toast, setToast] = useState<{
@@ -180,6 +180,7 @@ const AdminManagement: React.FC = () => {
       setPasswordError('');
       setShowPassword(false);
       loadAdmins();
+      loadStats();
     } catch (error: any) {
       console.error('Error updating admin:', error);
       showToast(error.response?.data?.message || 'Failed to update admin', 'error');
@@ -238,8 +239,8 @@ const AdminManagement: React.FC = () => {
 
   const getRoleBadgeColor = (role: string) => {
     return role === 'super_admin'
-      ? 'bg-purple-100 text-purple-800'
-      : 'bg-blue-100 text-blue-800';
+      ? 'bg-brass-100 text-brass-700'
+      : 'bg-chambers-100 text-chambers-900';
   };
 
   const getStatusBadgeColor = (status: string) => {
@@ -267,8 +268,8 @@ const AdminManagement: React.FC = () => {
                   <div className="h-8 bg-gray-200 rounded w-12"></div>
                 </div>
                 <div className={`p-3 rounded-full ${
-                  i === 0 ? 'bg-blue-100' :
-                  i === 1 ? 'bg-purple-100' :
+                  i === 0 ? 'bg-chambers-100' :
+                  i === 1 ? 'bg-brass-100' :
                   i === 2 ? 'bg-green-100' : 'bg-red-100'
                 }`}>
                   <div className="w-6 h-6"></div>
@@ -282,7 +283,7 @@ const AdminManagement: React.FC = () => {
         <div className="bg-white rounded-lg shadow mb-6 p-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex-1 h-10 bg-gray-200 rounded-lg"></div>
-            <div className="h-10 bg-blue-200 rounded-lg w-36"></div>
+            <div className="h-10 bg-chambers-200 rounded-lg w-36"></div>
           </div>
         </div>
 
@@ -331,8 +332,8 @@ const AdminManagement: React.FC = () => {
                   <p className="text-gray-500 text-sm font-medium">Total Admins</p>
                   <p className="text-3xl font-bold text-gray-900 mt-1">{stats.total_admins}</p>
                 </div>
-                <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
-                  <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="w-12 h-12 bg-chambers-50 rounded-xl flex items-center justify-center">
+                  <svg className="w-6 h-6 text-chambers-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                   </svg>
                 </div>
@@ -345,8 +346,8 @@ const AdminManagement: React.FC = () => {
                   <p className="text-gray-500 text-sm font-medium">Super Admins</p>
                   <p className="text-3xl font-bold text-gray-900 mt-1">{stats.total_super_admins}</p>
                 </div>
-                <div className="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center">
-                  <svg className="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="w-12 h-12 bg-brass-50 rounded-xl flex items-center justify-center">
+                  <svg className="w-6 h-6 text-brass-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
                 </div>
@@ -395,12 +396,12 @@ const AdminManagement: React.FC = () => {
                 placeholder="Search by name or email..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-all"
+                className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent focus:bg-white transition-all"
               />
             </div>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all flex items-center gap-2 shadow-lg shadow-blue-500/25 font-medium"
+              className="px-6 py-3 bg-chambers-800 text-white rounded-xl hover:bg-chambers-900 transition-all flex items-center gap-2 shadow-lg shadow-blue-500/25 font-medium"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -466,7 +467,7 @@ const AdminManagement: React.FC = () => {
                       <div className="flex justify-end gap-2">
                         <button
                           onClick={() => openEditModal(admin)}
-                          className="text-blue-600 hover:text-blue-900"
+                          className="text-chambers-700 hover:text-blue-900"
                         >
                           Edit
                         </button>
@@ -542,7 +543,7 @@ const AdminManagement: React.FC = () => {
                   <div className="flex gap-2 pt-3 border-t border-gray-100">
                     <button
                       onClick={() => openEditModal(admin)}
-                      className="flex-1 px-3 py-2 bg-blue-100 text-blue-700 hover:bg-blue-200 rounded-lg font-medium transition text-sm"
+                      className="flex-1 px-3 py-2 bg-chambers-100 text-chambers-800 hover:bg-chambers-200 rounded-lg font-medium transition text-sm"
                     >
                       Edit
                     </button>
@@ -602,7 +603,7 @@ const AdminManagement: React.FC = () => {
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700"
                     />
                   </div>
 
@@ -615,7 +616,7 @@ const AdminManagement: React.FC = () => {
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700"
                     />
                   </div>
 
@@ -632,7 +633,7 @@ const AdminManagement: React.FC = () => {
                           setFormData({ ...formData, password: e.target.value });
                           setPasswordError('');
                         }}
-                        className={`w-full px-4 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                        className={`w-full px-4 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 ${
                           passwordError ? 'border-red-500' : 'border-gray-300'
                         }`}
                       />
@@ -683,7 +684,7 @@ const AdminManagement: React.FC = () => {
                     <select
                       value={formData.role}
                       onChange={(e) => setFormData({ ...formData, role: e.target.value as 'admin' | 'super_admin' })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700"
                     >
                       <option value="admin">Admin</option>
                       <option value="super_admin">Super Admin</option>
@@ -706,7 +707,7 @@ const AdminManagement: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                    className="flex-1 px-4 py-2 bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 transition"
                   >
                     Create Admin
                   </button>
@@ -732,7 +733,7 @@ const AdminManagement: React.FC = () => {
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700"
                     />
                   </div>
 
@@ -745,7 +746,7 @@ const AdminManagement: React.FC = () => {
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700"
                     />
                   </div>
 
@@ -761,7 +762,7 @@ const AdminManagement: React.FC = () => {
                           setFormData({ ...formData, password: e.target.value });
                           setPasswordError('');
                         }}
-                        className={`w-full px-4 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                        className={`w-full px-4 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 ${
                           passwordError ? 'border-red-500' : 'border-gray-300'
                         }`}
                       />
@@ -812,7 +813,7 @@ const AdminManagement: React.FC = () => {
                     <select
                       value={formData.role}
                       onChange={(e) => setFormData({ ...formData, role: e.target.value as 'admin' | 'super_admin' })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700"
                     >
                       <option value="admin">Admin</option>
                       <option value="super_admin">Super Admin</option>
@@ -836,7 +837,7 @@ const AdminManagement: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                    className="flex-1 px-4 py-2 bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 transition"
                   >
                     Update Admin
                   </button>

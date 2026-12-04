@@ -15,9 +15,21 @@ class IsAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->user() || !$request->user()->isAdmin()) {
+        $user = $request->user();
+
+        if (!$user || !$user->isAdmin()) {
             return response()->json([
                 'message' => 'Unauthorized. Admin access required.'
+            ], 403);
+        }
+
+        $isActive = $user instanceof \App\Models\Admin
+            ? (bool) $user->is_active
+            : (($user->status ?? 'active') !== 'suspended');
+
+        if (!$isActive) {
+            return response()->json([
+                'message' => 'Your admin account has been suspended.'
             ], 403);
         }
 

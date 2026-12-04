@@ -31,13 +31,14 @@ class GoogleCalendarService
      */
     public function getAuthUrl(?int $userId = null): string
     {
-        // Add user ID to state parameter to identify the user after OAuth callback
+        // HMAC-sign state parameter to prevent CSRF/IDOR account-linking attacks
         if ($userId) {
-            $state = base64_encode(json_encode([
+            $payload = base64_encode(json_encode([
                 'user_id' => $userId,
                 'timestamp' => time(),
             ]));
-            $this->client->setState($state);
+            $sig = hash_hmac('sha256', $payload, (string) config('app.key'));
+            $this->client->setState($payload . '.' . $sig);
         }
 
         return $this->client->createAuthUrl();

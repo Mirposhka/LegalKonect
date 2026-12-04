@@ -106,9 +106,9 @@ const ResetPassword: React.FC = () => {
   // Loading state
   if (validating) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-gray-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-12 h-12 border-4 border-chambers-700 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">Validating reset link...</p>
         </div>
       </div>
@@ -118,10 +118,10 @@ const ResetPassword: React.FC = () => {
   // Invalid token state
   if (!tokenValid && !success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-gray-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="max-w-md w-full">
           <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-            <div className="bg-gradient-to-r from-red-500 to-red-600 px-8 py-10 text-center">
+            <div className="bg-rose-700 px-8 py-10 text-center">
               <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center mx-auto mb-4">
                 <AlertCircle className="w-10 h-10 text-white" />
               </div>
@@ -134,7 +134,7 @@ const ResetPassword: React.FC = () => {
               
               <Link
                 to="/forgot-password"
-                className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors"
+                className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 bg-chambers-800 text-white rounded-xl font-semibold hover:bg-chambers-900 transition-colors"
               >
                 Request New Reset Link
               </Link>
@@ -158,10 +158,10 @@ const ResetPassword: React.FC = () => {
   // Success state
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-gray-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="max-w-md w-full">
           <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-            <div className="bg-gradient-to-r from-green-500 to-green-600 px-8 py-10 text-center">
+            <div className="bg-emerald-700 px-8 py-10 text-center">
               <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-10 h-10 text-white" />
               </div>
@@ -176,7 +176,7 @@ const ResetPassword: React.FC = () => {
               
               <button
                 onClick={() => navigate('/login')}
-                className="w-full py-3 px-4 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors"
+                className="w-full py-3 px-4 bg-chambers-800 text-white rounded-xl font-semibold hover:bg-chambers-900 transition-colors"
               >
                 Go to Login
               </button>
@@ -189,16 +189,16 @@ const ResetPassword: React.FC = () => {
 
   // Reset form
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
       <div className="max-w-md w-full">
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-8 py-10 text-center">
+          <div className="bg-chambers-800 px-8 py-10 text-center">
             <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center mx-auto mb-4">
               <Lock className="w-10 h-10 text-white" />
             </div>
             <h1 className="text-2xl font-bold text-white mb-2">Set New Password</h1>
-            <p className="text-blue-100 text-sm">Create a strong password for your account</p>
+            <p className="text-chambers-100 text-sm">Create a strong password for your account</p>
           </div>
 
           {/* Form */}
@@ -224,7 +224,7 @@ const ResetPassword: React.FC = () => {
                     onChange={handlePasswordChange}
                     placeholder="Enter new password"
                     required
-                    className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                    className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 transition-colors"
                   />
                   <button
                     type="button"
@@ -274,7 +274,7 @@ const ResetPassword: React.FC = () => {
                     onChange={(e) => setPasswordConfirmation(e.target.value)}
                     placeholder="Confirm new password"
                     required
-                    className={`w-full px-4 py-3 pr-12 border rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors ${
+                    className={`w-full px-4 py-3 pr-12 border rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 transition-colors ${
                       passwordConfirmation && password !== passwordConfirmation
                         ? 'border-red-300 bg-red-50'
                         : 'border-gray-300'
@@ -296,7 +296,7 @@ const ResetPassword: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading || validationErrors.length > 0 || password !== passwordConfirmation || !password}
-                className="w-full py-3 px-4 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 bg-chambers-800 text-white rounded-xl font-semibold hover:bg-chambers-900 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>

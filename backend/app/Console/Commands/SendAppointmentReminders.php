@@ -39,7 +39,7 @@ class SendAppointmentReminders extends Command
         
         // Find all confirmed appointments for tomorrow that haven't received reminders
         $appointments = Appointment::with(['user', 'lawyer'])
-            ->where('appointment_date', $tomorrow)
+            ->whereDate('appointment_date', $tomorrow)
             ->where('status', 'confirmed')
             ->where('payment_status', 'paid')
             ->where(function($query) {

@@ -135,6 +135,12 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
     setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1));
   };
 
+  // Parse YYYY-MM-DD strictly in local time (avoids UTC+8 midnight off-by-one bug)
+  const parseLocalDate = (dateStr: string) => {
+    const [y, m, d] = dateStr.split('T')[0].split('-').map(Number);
+    return new Date(y, m - 1, d);
+  };
+
   const isDateDisabled = (day: number) => {
     const year = currentMonth.getFullYear();
     const month = String(currentMonth.getMonth() + 1).padStart(2, '0');
@@ -142,23 +148,20 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
     const dateString = `${year}-${month}-${dayStr}`;
 
     const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
-    const min = new Date(minDate);
-    const max = new Date(maxDate);
+    const min = parseLocalDate(minDate);
+    const max = parseLocalDate(maxDate);
 
-    // Check if date is out of range OR marked as unavailable
     if (date < min || date > max) {
       return true;
     }
 
-    const isUnavailable = unavailableDates.has(dateString);
-    return isUnavailable;
+    return unavailableDates.has(dateString);
   };
 
   const isPastDate = (day: number) => {
     const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    date.setHours(0, 0, 0, 0);
     return date < today;
   };
 
@@ -166,15 +169,13 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
     const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    date.setHours(0, 0, 0, 0);
-    const min = new Date(minDate);
+    const min = parseLocalDate(minDate);
 
-    // Within 24 hours means: date is today or tomorrow (but not past)
     return date >= today && date < min;
   };
 
   const isWeekend = (dayOfWeek: number) => {
-    return dayOfWeek === 0 || dayOfWeek === 6; // Sunday or Saturday
+    return dayOfWeek === 0 || dayOfWeek === 6;
   };
 
   const isToday = (day: number) => {
@@ -186,7 +187,7 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
   const isSelected = (day: number) => {
     if (!selectedDate) return false;
     const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
-    const selected = new Date(selectedDate);
+    const selected = parseLocalDate(selectedDate);
     return date.toDateString() === selected.toDateString();
   };
 
@@ -260,16 +261,16 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
               : ''
             }
             ${!disabled && !isUnavailableByLawyer && !isTooSoon && !isPast
-              ? 'hover:bg-blue-50 cursor-pointer'
+              ? 'hover:bg-chambers-50 cursor-pointer'
               : ''
             }
             ${weekend && !disabled && !isUnavailableByLawyer && !isPast ? 'text-red-500' : ''}
             ${selected
-              ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg scale-110'
+              ? 'bg-chambers-800 text-white hover:bg-chambers-900 shadow-lg scale-110'
               : ''
             }
             ${today && !selected
-              ? 'border-2 border-blue-400'
+              ? 'border-2 border-chambers-300'
               : ''
             }
           `}
@@ -300,7 +301,7 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
       {loadingDates && !initialLoadComplete && (
         <div className="absolute inset-0 bg-white bg-opacity-75 rounded-xl flex items-center justify-center z-10">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-chambers-800 mx-auto"></div>
             <p className="text-sm text-gray-600 mt-2">Loading availability...</p>
           </div>
         </div>
@@ -357,11 +358,11 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
       {/* Legend */}
       <div className="flex items-center justify-center flex-wrap gap-3 mt-4 pt-4 border-t text-xs text-gray-600">
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 border-2 border-blue-400 rounded"></div>
+          <div className="w-3 h-3 border-2 border-chambers-300 rounded"></div>
           <span>Today</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 bg-blue-600 rounded"></div>
+          <div className="w-3 h-3 bg-chambers-800 rounded"></div>
           <span>Selected</span>
         </div>
         <div className="flex items-center gap-1">

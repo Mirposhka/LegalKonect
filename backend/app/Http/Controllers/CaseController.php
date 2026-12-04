@@ -42,12 +42,18 @@ class CaseController extends Controller
             ], 422);
         }
 
-        // Verify appointment belongs to user
+        // Verify appointment belongs to user and is completed
         $appointment = Appointment::findOrFail($request->appointment_id);
         if ($appointment->user_id !== $request->user()->id) {
             return response()->json([
                 'message' => 'Unauthorized'
             ], 403);
+        }
+
+        if ($appointment->status !== 'completed') {
+            return response()->json([
+                'message' => 'A case can only be created from a completed appointment'
+            ], 422);
         }
 
         // Check if case already exists for this appointment
@@ -67,6 +73,7 @@ class CaseController extends Controller
             'description' => $request->description,
             'case_type' => $request->case_type,
             'status' => 'pending',
+            'started_at' => now(),
         ]);
 
         return response()->json([

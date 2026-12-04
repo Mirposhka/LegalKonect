@@ -108,7 +108,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
                   onClick={() => setRating(star)}
                   onMouseEnter={() => setHoveredRating(star)}
                   onMouseLeave={() => setHoveredRating(0)}
-                  className="focus:outline-none transform hover:scale-110 transition-transform"
+                  className="focus:outline-none transform transition-transform"
                 >
                   <Star
                     className={`w-10 h-10 ${
@@ -121,12 +121,8 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
               ))}
             </div>
             {rating > 0 && (
-              <p className="text-sm text-gray-600 mt-2">
-                {rating === 1 && '⭐ Poor'}
-                {rating === 2 && '⭐⭐ Fair'}
-                {rating === 3 && '⭐⭐⭐ Good'}
-                {rating === 4 && '⭐⭐⭐⭐ Very Good'}
-                {rating === 5 && '⭐⭐⭐⭐⭐ Excellent'}
+              <p className="text-xs font-medium text-slate-600 mt-2">
+                {['', 'Poor (1/5)', 'Fair (2/5)', 'Good (3/5)', 'Very Good (4/5)', 'Excellent (5/5)'][rating]}
               </p>
             )}
           </div>
@@ -143,7 +139,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
               placeholder="Share details about your consultation experience..."
               rows={4}
               maxLength={500}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 resize-none"
               disabled={isSubmitting}
             />
             <div className="flex justify-end mt-1">
@@ -173,7 +169,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || rating === 0 || comment.trim().length === 0}
-              className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-3 bg-chambers-800 text-white rounded-lg font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? 'Submitting...' : 'Submit Review'}
             </button>

@@ -129,6 +129,7 @@ export const lawyerApi = {
       { notes },
       { headers: getAuthHeader() }
     );
+    cacheService.invalidatePattern('appointments');
     return response.data;
   },
 
@@ -142,11 +143,6 @@ export const lawyerApi = {
     // Invalidate cache after mutation
     cacheService.invalidatePattern('/lawyer/appointments');
     return response.data;
-  },
-
-  // Get earnings - cached for 60 seconds
-  getEarnings: async () => {
-    return cachedGet(`${API_URL}/lawyer/earnings`, 60000);
   },
 
   // Toggle availability
@@ -180,6 +176,8 @@ export const lawyerApi = {
     const response = await axios.put(`${API_URL}/lawyer/profile`, data, {
       headers: getAuthHeader(),
     });
+    cacheService.invalidatePattern('/lawyer/profile');
+    cacheService.invalidatePattern('/lawyer/dashboard');
     return response.data;
   },
 
@@ -204,6 +202,7 @@ export const lawyerApi = {
       { date, is_available: isAvailable },
       { headers: getAuthHeader() }
     );
+    cacheService.invalidatePattern('/lawyer/calendar/availability');
     return response.data;
   },
 
@@ -216,9 +215,10 @@ export const lawyerApi = {
       formData,
       {
         headers: getAuthHeader(),
-        // Don't set Content-Type - let axios set it with the boundary
       }
     );
+    cacheService.invalidatePattern('/lawyer/profile');
+    cacheService.invalidatePattern('/lawyer/dashboard');
     return response.data;
   },
 
@@ -227,6 +227,8 @@ export const lawyerApi = {
     const response = await axios.delete(`${API_URL}/lawyer/profile-photo`, {
       headers: getAuthHeader(),
     });
+    cacheService.invalidatePattern('/lawyer/profile');
+    cacheService.invalidatePattern('/lawyer/dashboard');
     return response.data;
   },
 

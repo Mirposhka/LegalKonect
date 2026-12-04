@@ -123,9 +123,9 @@ Location: `frontend/src/components/LocationPickerWithMap.tsx`
 import LocationPickerWithMap from '../components/LocationPickerWithMap';
 
 <LocationPickerWithMap
-  initialLat={14.5995}
-  initialLng={120.9842}
-  initialAddress="Manila, Philippines"
+  initialLat={7.0731}
+  initialLng={125.6128}
+  initialAddress="Davao City, Davao del Sur"
   onLocationChange={(lat, lng, address) => {
     console.log('New location:', { lat, lng, address });
     // Update your form data here

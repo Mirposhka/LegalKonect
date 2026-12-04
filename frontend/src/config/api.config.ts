@@ -1,53 +1,47 @@
 // API Configuration
-// This file centralizes all API-related configuration
 
-// Auto-detect production environment
-const isProduction = window.location.hostname.includes('legalkonect.site') || 
-                     window.location.hostname.includes('vercel.app');
+const isProduction =
+  window.location.hostname.includes('legalkonect.site') ||
+  window.location.hostname.includes('vercel.app');
 
-// Determine the base domain
 const getBaseUrl = () => {
-  // Check for environment variable first (set in Vercel)
   if (process.env.REACT_APP_API_URL) {
-    // Remove /api suffix if present, we'll add it back later
-    return process.env.REACT_APP_API_URL.replace(/\/api$/, '');
+    return process.env.REACT_APP_API_URL.replace(/\/api\/?$/, '').replace(/\/$/, '');
   }
-  
+
   if (!isProduction) {
     return 'http://localhost:8000';
   }
-  
+
   const hostname = window.location.hostname;
-  
-  // If on legalkonect-render.vercel.app, use Render backend
-  if (hostname.includes('legalkonect-render.vercel.app')) {
-    return 'https://legalkonect.onrender.com';
-  }
-  
-  // If on legalkonect.vercel.app (without -render), also use Render backend
-  if (hostname.includes('legalkonect.vercel.app')) {
-    return 'https://legalkonect.onrender.com';
-  }
-  
-  // If we're on legalkonect.site, use api.legalkonect.site
   if (hostname === 'legalkonect.site' || hostname === 'www.legalkonect.site') {
     return 'https://api.legalkonect.site';
   }
-  
-  // Default to Render backend
+
   return 'https://legalkonect.onrender.com';
 };
 
 const BASE_URL = getBaseUrl();
-
-// Use production URLs when on production domain, otherwise use env vars or localhost
 const API_BASE_URL = `${BASE_URL}/api`;
 
 const STORAGE_URL = isProduction
   ? BASE_URL
-  : (process.env.REACT_APP_STORAGE_URL || 'http://localhost:8000');
+  : (process.env.REACT_APP_STORAGE_URL || 'http://localhost:8000').replace(/\/$/, '');
 
-console.log('API Config:', { isProduction, API_BASE_URL, hostname: window.location.hostname });
+/**
+ * Resolve any backend storage path or absolute URL into a loadable image/file URL.
+ */
+export const resolveStorageUrl = (path?: string | null): string | null => {
+  if (!path) return null;
+  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:') || path.startsWith('blob:')) {
+    return path;
+  }
+  const clean = path.replace(/^\/+/, '');
+  if (clean.startsWith('api/storage/') || clean.startsWith('storage/')) {
+    return `${STORAGE_URL}/${clean}`;
+  }
+  return `${STORAGE_URL}/api/storage/${clean}`;
+};
 
 export { API_BASE_URL, STORAGE_URL };
 

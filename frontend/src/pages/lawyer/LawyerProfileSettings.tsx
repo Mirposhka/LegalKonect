@@ -313,8 +313,8 @@ const LawyerProfile: React.FC = () => {
           {/* Profile Photo Card */}
           <div className="bg-white rounded-2xl border-2 border-gray-100 p-6">
             <div className="flex items-center gap-2 mb-4">
-              <div className="p-2 bg-blue-50 rounded-lg">
-                <User className="w-4 h-4 text-blue-300" />
+              <div className="p-2 bg-chambers-50 rounded-lg">
+                <User className="w-4 h-4 text-chambers-200" />
               </div>
               <div className="h-5 bg-gray-200 rounded w-28"></div>
             </div>
@@ -330,8 +330,8 @@ const LawyerProfile: React.FC = () => {
           {/* Verification Status Card */}
           <div className="bg-white rounded-2xl border-2 border-gray-100 p-6">
             <div className="flex items-center gap-2 mb-4">
-              <div className="p-2 bg-purple-50 rounded-lg">
-                <Shield className="w-4 h-4 text-purple-300" />
+              <div className="p-2 bg-brass-50 rounded-lg">
+                <Shield className="w-4 h-4 text-brass-200" />
               </div>
               <div className="h-5 bg-gray-200 rounded w-36"></div>
             </div>
@@ -358,7 +358,7 @@ const LawyerProfile: React.FC = () => {
           {/* Personal Information */}
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-4">
-              <div className="p-2 bg-blue-50 rounded-lg w-8 h-8"></div>
+              <div className="p-2 bg-chambers-50 rounded-lg w-8 h-8"></div>
               <div className="h-5 bg-gray-200 rounded w-40"></div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -382,7 +382,7 @@ const LawyerProfile: React.FC = () => {
           {/* Professional Details */}
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-4">
-              <div className="p-2 bg-purple-50 rounded-lg w-8 h-8"></div>
+              <div className="p-2 bg-brass-50 rounded-lg w-8 h-8"></div>
               <div className="h-5 bg-gray-200 rounded w-44"></div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -477,8 +477,8 @@ const LawyerProfile: React.FC = () => {
         {/* Profile Photo - Enhanced */}
         <div className="bg-white rounded-2xl border-2 border-gray-100 p-6 hover:shadow-lg transition-all duration-300">
           <div className="flex items-center gap-2 mb-4">
-            <div className="p-2 bg-blue-50 rounded-lg">
-              <User className="w-4 h-4 text-blue-600" />
+            <div className="p-2 bg-chambers-50 rounded-lg">
+              <User className="w-4 h-4 text-chambers-700" />
             </div>
             <h2 className="text-lg font-semibold text-gray-900">Profile Photo</h2>
           </div>
@@ -496,8 +496,8 @@ const LawyerProfile: React.FC = () => {
         {verificationStatus && (
           <div className="bg-white rounded-2xl border-2 border-gray-100 p-6 hover:shadow-lg transition-all duration-300">
             <div className="flex items-center gap-2 mb-4">
-              <div className="p-2 bg-purple-50 rounded-lg">
-                <Shield className="w-4 h-4 text-purple-600" />
+              <div className="p-2 bg-brass-50 rounded-lg">
+                <Shield className="w-4 h-4 text-brass-700" />
               </div>
               <h2 className="text-lg font-semibold text-gray-900">Verification Status</h2>
             </div>
@@ -519,7 +519,7 @@ const LawyerProfile: React.FC = () => {
               </div>
 
               {verificationStatus === 'pending' && (
-                <div className="p-4 bg-gradient-to-r from-yellow-50 to-amber-50 border-2 border-yellow-200 rounded-xl">
+                <div className="p-4 bg-amber-50 border-2 border-yellow-200 rounded-xl">
                   <div className="flex items-start gap-3">
                     <div className="p-2 bg-yellow-100 rounded-lg flex-shrink-0">
                       <Clock className="w-4 h-4 text-yellow-600" />
@@ -535,7 +535,7 @@ const LawyerProfile: React.FC = () => {
               )}
 
               {verificationStatus === 'verified' && verifiedAt && (
-                <div className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl">
+                <div className="p-4 bg-emerald-50 border-2 border-green-200 rounded-xl">
                   <div className="flex items-start gap-3">
                     <div className="p-2 bg-green-100 rounded-lg flex-shrink-0">
                       <BadgeCheck className="w-4 h-4 text-green-600" />
@@ -588,8 +588,8 @@ const LawyerProfile: React.FC = () => {
             {/* Personal Information - Enhanced */}
             <div className="bg-white rounded-2xl border-2 border-gray-100 p-6 hover:shadow-lg transition-all duration-300">
               <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 bg-blue-50 rounded-lg">
-                  <User className="w-4 h-4 text-blue-600" />
+                <div className="p-2 bg-chambers-50 rounded-lg">
+                  <User className="w-4 h-4 text-chambers-700" />
                 </div>
                 <h2 className="text-lg font-semibold text-gray-900">Personal Information</h2>
               </div>
@@ -606,7 +606,7 @@ const LawyerProfile: React.FC = () => {
                       value={formData.first_name}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-all"
+                      className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 text-sm transition-all"
                     />
                   </div>
 
@@ -620,7 +620,7 @@ const LawyerProfile: React.FC = () => {
                       value={formData.last_name}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-all"
+                      className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 text-sm transition-all"
                     />
                   </div>
                 </div>
@@ -636,7 +636,7 @@ const LawyerProfile: React.FC = () => {
                     required
                     rows={3}
                     placeholder="Tell clients about your expertise..."
-                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-all"
+                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 text-sm transition-all"
                   />
                   <p className="text-xs text-gray-500 mt-1.5">Minimum 50 characters</p>
                 </div>
@@ -646,8 +646,8 @@ const LawyerProfile: React.FC = () => {
             {/* Professional Details - Enhanced */}
             <div className="bg-white rounded-2xl border-2 border-gray-100 p-6 hover:shadow-lg transition-all duration-300">
               <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 bg-purple-50 rounded-lg">
-                  <Briefcase className="w-4 h-4 text-purple-600" />
+                <div className="p-2 bg-brass-50 rounded-lg">
+                  <Briefcase className="w-4 h-4 text-brass-700" />
                 </div>
                 <h2 className="text-lg font-semibold text-gray-900">Professional Details</h2>
               </div>
@@ -663,7 +663,7 @@ const LawyerProfile: React.FC = () => {
                     value={formData.license_number}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-all"
+                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 text-sm transition-all"
                   />
                 </div>
 
@@ -678,7 +678,7 @@ const LawyerProfile: React.FC = () => {
                     onChange={handleInputChange}
                     required
                     min="0"
-                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-all"
+                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 text-sm transition-all"
                   />
                 </div>
 
@@ -694,7 +694,7 @@ const LawyerProfile: React.FC = () => {
                     required
                     min="0"
                     step="0.01"
-                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-all"
+                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 text-sm transition-all"
                   />
                 </div>
 
@@ -710,7 +710,7 @@ const LawyerProfile: React.FC = () => {
                     required
                     min="0"
                     step="0.01"
-                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-all"
+                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 text-sm transition-all"
                   />
                   <p className="mt-1.5 text-xs text-gray-500">
                     Clients pay this amount to reserve an appointment. Default is ₱100.00
@@ -726,7 +726,7 @@ const LawyerProfile: React.FC = () => {
                     name="office_phone"
                     value={formData.office_phone}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-all"
+                    className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 text-sm transition-all"
                   />
                 </div>
               </div>
@@ -750,15 +750,15 @@ const LawyerProfile: React.FC = () => {
                     key={spec.id}
                     className={`flex items-center p-3 border-2 rounded-xl cursor-pointer transition-all ${
                       formData.specialization_ids.includes(spec.id)
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:border-blue-200 hover:bg-blue-50/50'
+                        ? 'border-chambers-700 bg-chambers-50'
+                        : 'border-gray-200 hover:border-chambers-200 hover:bg-chambers-50/50'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={formData.specialization_ids.includes(spec.id)}
                       onChange={() => handleSpecializationToggle(spec.id)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      className="w-4 h-4 text-chambers-700 border-gray-300 rounded focus:ring-chambers-800/20"
                     />
                     <span className="ml-2 text-sm text-gray-700 font-medium">{spec.name}</span>
                   </label>
@@ -807,7 +807,7 @@ const LawyerProfile: React.FC = () => {
                   type="checkbox"
                   checked={formData.is_available}
                   onChange={handleCheckboxChange}
-                  className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-5 h-5 text-chambers-700 border-gray-300 rounded focus:ring-chambers-800/20"
                 />
                 <div className="ml-3">
                   <span className="text-sm font-semibold text-gray-700">Available for new clients</span>
@@ -840,7 +840,7 @@ const LawyerProfile: React.FC = () => {
           <button
             type="submit"
             disabled={saving || formData.specialization_ids.length === 0}
-            className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 shadow-lg shadow-blue-200/50"
+            className="px-6 py-2.5 bg-chambers-800 text-white rounded-xl font-semibold hover:bg-chambers-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 shadow-lg shadow-blue-200/50"
           >
             {saving ? (
               <span className="flex items-center">
@@ -864,7 +864,7 @@ const LawyerProfile: React.FC = () => {
       {showSuccessModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 animate-fadeIn">
           <div
-            className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 transform animate-in zoom-in-95 duration-200"
+            className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 transform animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Success Icon */}

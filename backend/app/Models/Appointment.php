@@ -194,7 +194,7 @@ class Appointment extends Model
             return null;
         }
 
-        $disk = env('FILESYSTEM_DISK', 'public');
+        $disk = config('filesystems.default', 'public');
         return \Storage::disk($disk)->url($this->refund_receipt);
     }
 
@@ -207,7 +207,7 @@ class Appointment extends Model
             return null;
         }
 
-        $disk = env('FILESYSTEM_DISK', 'public');
+        $disk = config('filesystems.default', 'public');
         return \Storage::disk($disk)->url($this->payment_proof);
     }
 
@@ -217,6 +217,25 @@ class Appointment extends Model
     protected static function boot()
     {
         parent::boot();
+
+        // Remove Google Calendar event whenever an appointment transitions to cancelled
+        static::updated(function ($appointment) {
+            if ($appointment->wasChanged('status') && $appointment->status === 'cancelled' && $appointment->google_event_id && $appointment->lawyer) {
+                try {
+                    if ($appointment->lawyer->google_calendar_connected) {
+                        app(\App\Services\GoogleCalendarService::class)->deleteAppointmentEvent(
+                            $appointment->lawyer,
+                            $appointment->google_event_id
+                        );
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Failed to delete Google Calendar event on cancellation', [
+                        'appointment_id' => $appointment->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+        });
 
         // When an appointment is being deleted, also delete the Google Calendar event
         static::deleting(function ($appointment) {

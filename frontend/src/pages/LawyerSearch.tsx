@@ -13,9 +13,9 @@ import { Search, AlertCircle } from 'lucide-react';
 const LawyerCardSkeleton: React.FC = () => (
   <div className="bg-white border border-gray-100 rounded-2xl p-6 animate-pulse shadow-soft">
     <div className="flex items-start gap-4 mb-4">
-      <div className="w-16 h-16 bg-gradient-to-br from-gray-200 to-gray-100 rounded-xl"></div>
+      <div className="w-14 h-14 bg-slate-200 rounded-lg"></div>
       <div className="flex-1">
-        <div className="h-5 bg-gradient-to-r from-gray-200 to-gray-100 rounded-lg w-3/4 mb-2"></div>
+        <div className="h-5 bg-slate-200 rounded-md w-3/4 mb-2"></div>
         <div className="flex gap-2">
           <div className="h-5 bg-gray-100 rounded-full w-20"></div>
           <div className="h-5 bg-gray-100 rounded-full w-24"></div>
@@ -33,7 +33,7 @@ const LawyerCardSkeleton: React.FC = () => (
       </div>
     </div>
     <div className="h-4 bg-gray-100 rounded-lg w-full mb-4"></div>
-    <div className="h-12 bg-gradient-to-r from-gray-200 to-gray-100 rounded-xl"></div>
+    <div className="h-10 bg-slate-200 rounded-lg"></div>
   </div>
 );
 
@@ -174,7 +174,7 @@ const LawyerSearch: React.FC = () => {
 
   const fetchData = async (isBackgroundRefresh = false) => {
     if (!navigator.onLine) {
-      console.log('⚠️ Offline - using cached data if available');
+      console.log('Offline - using cached data if available');
       if (cachedLawyers.length > 0) {
         setLawyers(cachedLawyers);
         setSpecializations(cachedSpecializations);
@@ -243,7 +243,7 @@ const LawyerSearch: React.FC = () => {
               console.log(`📍 ${lawyer.first_name} ${lawyer.last_name} (${lawyer.office_latitude}, ${lawyer.office_longitude}): ${distance.toFixed(2)} km from user`);
               return { ...lawyer, distance };
             }
-            console.log(`⚠️ ${lawyer.first_name} ${lawyer.last_name}: No coordinates`);
+            console.log(`${lawyer.first_name} ${lawyer.last_name}: No coordinates`);
             return lawyer;
           });
         }
@@ -282,7 +282,7 @@ const LawyerSearch: React.FC = () => {
       }
     }
 
-    console.error('❌ All retry attempts failed:', lastError);
+    console.error('All retry attempts failed:', lastError);
     if (cachedLawyers.length > 0) {
       console.log('📦 Using cached data due to fetch failure');
       setLawyers(cachedLawyers);
@@ -401,78 +401,59 @@ const LawyerSearch: React.FC = () => {
     });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50/30 animate-fadeIn pt-16">
-      <div className="max-w-screen-2xl mx-auto px-6 lg:px-12 py-6">
-        {/* Header - Clean and Professional */}
+    <div className="min-h-screen bg-canvas animate-fade-in">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
         <div className="mb-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg">
-              <Search className="w-5 h-5 text-white" />
-            </div>
-            <h1 className="text-2xl font-bold text-gray-900">Find a Lawyer</h1>
-          </div>
-          <p className="text-sm text-gray-600 ml-13">
-            Connect with experienced legal professionals
+          <h1 className="font-display text-3xl font-medium text-slate-900">Find Legal Counsel</h1>
+          <p className="text-sm text-slate-600 mt-1">
+            Browse verified attorneys across the Davao Region by practice area, consultation rate, and location.
           </p>
         </div>
 
-        {/* Location Warning - Clean Design */}
+        {/* Location Notice */}
         {!user?.latitude && (
-          <div className="mb-6 bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 rounded-2xl p-5 shadow-soft">
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
-                <AlertCircle className="w-5 h-5 text-amber-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-amber-900 mb-1">
-                  Set your location to see distances
-                </p>
-                <p className="text-sm text-amber-800">
-                  Go to{' '}
-                  <a href="/profile" className="underline font-semibold hover:text-amber-900 transition-colors">
-                    Profile Settings
-                  </a>{' '}
-                  to add your location for better recommendations.
-                </p>
-              </div>
-            </div>
+          <div className="mb-6 bg-amber-50/80 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <p className="text-sm text-amber-900">
+              Add your location in{' '}
+              <a href="/profile" className="underline font-semibold hover:text-slate-900">
+                Profile Settings
+              </a>{' '}
+              to sort counsel by distance.
+            </p>
           </div>
         )}
 
-        {/* Search and Filters - Professional Card */}
-        <div className="bg-white border border-gray-200/80 rounded-2xl p-6 mb-8 shadow-soft">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Search */}
-            <div className="group">
-              <label htmlFor="search" className="block text-sm font-semibold text-gray-700 mb-2">
+        {/* Search and Filters */}
+        <div className="bg-white border border-line rounded-xl p-5 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label htmlFor="search" className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
                 Search by name
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Search className="w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                </div>
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="search"
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search lawyers..."
-                  className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-gray-900 transition-all duration-200 hover:border-gray-300"
+                  placeholder="Attorney name..."
+                  className="w-full pl-9 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 text-slate-900"
                 />
               </div>
             </div>
 
-            {/* Specialization Filter */}
-            <div className="group">
-              <label htmlFor="specialization" className="block text-sm font-semibold text-gray-700 mb-2">
-                Specialization
+            <div>
+              <label htmlFor="specialization" className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Practice area
               </label>
               <select
                 id="specialization"
                 value={selectedSpecialization}
                 onChange={(e) => setSelectedSpecialization(e.target.value)}
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-gray-900 transition-all duration-200 hover:border-gray-300 bg-white appearance-none cursor-pointer"
-                style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em', paddingRight: '2.5rem' }}
+                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 text-slate-900 bg-white"
               >
                 <option value="">All Specializations</option>
                 {specializations.map((spec) => (
@@ -483,68 +464,52 @@ const LawyerSearch: React.FC = () => {
               </select>
             </div>
 
-            {/* Sort By */}
-            <div className="group">
-              <label htmlFor="sortBy" className="block text-sm font-semibold text-gray-700 mb-2">
+            <div>
+              <label htmlFor="sortBy" className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
                 Sort by
               </label>
               <select
                 id="sortBy"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-gray-900 transition-all duration-200 hover:border-gray-300 bg-white appearance-none cursor-pointer"
-                style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em', paddingRight: '2.5rem' }}
+                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 text-slate-900 bg-white"
               >
-                <option value="recommended">⭐ Recommended (Best Match)</option>
-                <option value="rating">Rating (highest first)</option>
-                <option value="distance">Distance (nearest first)</option>
-                <option value="price">Price (lowest first)</option>
-                <option value="experience">Experience (most first)</option>
+                <option value="recommended">Recommended (Best Match)</option>
+                <option value="rating">Rating (Highest First)</option>
+                <option value="distance">Distance (Nearest First)</option>
+                <option value="price">Rate (Lowest First)</option>
+                <option value="experience">Experience (Most First)</option>
               </select>
             </div>
           </div>
 
-          {/* Active Filters Display */}
           {(searchQuery || selectedSpecialization) && (
-            <div className="mt-5 pt-5 border-t border-gray-100 flex flex-wrap items-center gap-3">
-              <span className="text-sm font-medium text-gray-600">Active filters:</span>
+            <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-slate-500">Active:</span>
               {searchQuery && (
-                <span className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 text-sm font-medium rounded-full border border-blue-200 shadow-sm">
-                  <Search className="w-3.5 h-3.5" />
-                  "{searchQuery}"
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="ml-1 hover:text-blue-900 hover:bg-blue-100 rounded-full p-0.5 transition-colors"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 text-slate-800 text-xs font-medium rounded-md">
+                  &ldquo;{searchQuery}&rdquo;
+                  <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="hover:text-slate-950">
+                    ×
                   </button>
                 </span>
               )}
               {selectedSpecialization && (
-                <span className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-indigo-50 text-purple-700 text-sm font-medium rounded-full border border-purple-200 shadow-sm">
-                  {specializations.find(s => s.id === parseInt(selectedSpecialization))?.name}
-                  <button
-                    onClick={() => setSelectedSpecialization('')}
-                    className="ml-1 hover:text-purple-900 hover:bg-purple-100 rounded-full p-0.5 transition-colors"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 text-slate-800 text-xs font-medium rounded-md">
+                  {specializations.find((s) => s.id === parseInt(selectedSpecialization))?.name}
+                  <button type="button" onClick={() => setSelectedSpecialization('')} aria-label="Clear specialization" className="hover:text-slate-950">
+                    ×
                   </button>
                 </span>
               )}
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery('');
                   setSelectedSpecialization('');
                 }}
-                className="text-sm text-gray-500 hover:text-red-600 font-medium transition-colors flex items-center gap-1"
+                className="text-xs text-slate-500 hover:text-rose-700 font-medium ml-1"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
                 Clear all
               </button>
             </div>
@@ -553,82 +518,46 @@ const LawyerSearch: React.FC = () => {
 
         {/* Results */}
         {loading ? (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <div className="h-5 bg-gray-200 rounded w-32 animate-pulse"></div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3, 4, 5, 6].map((skeleton) => (
-                <LawyerCardSkeleton key={skeleton} />
-              ))}
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[1, 2, 3, 4, 5, 6].map((skeleton) => (
+              <LawyerCardSkeleton key={skeleton} />
+            ))}
           </div>
-        ) : error ? (
-          <div className="bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-2xl p-8 shadow-soft">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center flex-shrink-0">
-                <AlertCircle className="w-6 h-6 text-red-600" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-base font-semibold text-red-900 mb-2">
-                  {!isOnline ? 'No Internet Connection' : 'Unable to Load Lawyers'}
-                </h3>
-                <p className="text-sm text-red-700 mb-4">{error}</p>
-                
-                {!isOnline && (
-                  <div className="bg-red-100/50 border border-red-200 rounded-lg p-3 mb-4">
-                    <p className="text-xs text-red-800">
-                      ⚠️ You appear to be offline. Please check your internet connection.
-                    </p>
-                  </div>
-                )}
-                
-                {cachedLawyers.length > 0 && (
-                  <p className="text-xs text-red-600 mb-4">
-                    💡 Showing cached data below. Click retry when your connection is restored.
-                  </p>
-                )}
-                
-                <button
-                  onClick={handleRetry}
-                  disabled={isRetrying || !isOnline}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isRetrying ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      Retrying...
-                    </>
-                  ) : (
-                    <>
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                      </svg>
-                      {retryCount > 0 ? `Retry (${retryCount} failed)` : 'Try again'}
-                    </>
-                  )}
-                </button>
-              </div>
+        ) : error && filteredLawyers.length === 0 ? (
+          <div className="bg-white border border-rose-200 rounded-xl p-6 flex items-start gap-4">
+            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <h3 className="text-sm font-semibold text-slate-900 mb-1">
+                {!isOnline ? 'No Internet Connection' : 'Unable to Load Lawyers'}
+              </h3>
+              <p className="text-sm text-slate-600 mb-4">{error}</p>
+              <button
+                type="button"
+                onClick={handleRetry}
+                disabled={isRetrying || !isOnline}
+                className="px-4 py-2 bg-chambers-800 text-white rounded-lg text-sm font-medium hover:bg-chambers-900 disabled:opacity-50"
+              >
+                {isRetrying ? 'Retrying...' : retryCount > 0 ? `Retry (${retryCount})` : 'Try again'}
+              </button>
             </div>
           </div>
         ) : filteredLawyers.length === 0 ? (
-          <div className="text-center py-20 bg-white border border-gray-100 rounded-2xl shadow-soft">
-            <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-gray-100 to-gray-50 rounded-2xl flex items-center justify-center">
-              <Search className="h-10 w-10 text-gray-400" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">No lawyers found</h3>
-            <p className="text-gray-600 mb-6 max-w-md mx-auto">
+          <div className="text-center py-16 px-6 bg-white border border-line rounded-xl">
+            <Search className="h-8 w-8 text-slate-400 mx-auto mb-3" />
+            <h3 className="text-base font-semibold text-slate-900 mb-1">No matching attorneys</h3>
+            <p className="text-sm text-slate-600 mb-5 max-w-md mx-auto">
               {searchQuery || selectedSpecialization
-                ? 'Try adjusting your search criteria or clearing the filters.'
-                : 'No lawyers are currently available on the platform.'}
+                ? 'Try adjusting your search or clearing the active filters.'
+                : 'No verified attorneys are currently listed on the directory.'}
             </p>
             {(searchQuery || selectedSpecialization) && (
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery('');
                   setSelectedSpecialization('');
                 }}
-                className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all font-semibold shadow-button hover:shadow-button-hover"
+                className="px-4 py-2 bg-chambers-800 text-white rounded-lg text-sm font-semibold hover:bg-chambers-900"
               >
                 Clear filters
               </button>
@@ -636,67 +565,39 @@ const LawyerSearch: React.FC = () => {
           </div>
         ) : (
           <>
-            {/* Show warning banner if using cached data due to error */}
-            {error && error.includes('cached') && (
-              <div className="mb-4 bg-amber-50 border border-amber-200 rounded-xl p-4">
-                <div className="flex items-center gap-3">
-                  <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0" />
-                  <div className="flex-1">
-                    <p className="text-sm text-amber-800 font-medium">{error}</p>
-                  </div>
-                  <button
-                    onClick={handleRetry}
-                    disabled={isRetrying}
-                    className="text-xs px-3 py-1.5 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors font-medium disabled:opacity-50"
-                  >
-                    {isRetrying ? 'Refreshing...' : 'Refresh'}
-                  </button>
+            {error && (
+              <div className="mb-4 bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 text-sm text-amber-900">
+                  <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+                  <span>{error}</span>
                 </div>
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  disabled={isRetrying}
+                  className="text-xs px-3 py-1.5 bg-chambers-800 text-white rounded-md font-medium hover:bg-chambers-900 disabled:opacity-50 shrink-0"
+                >
+                  {isRetrying ? 'Refreshing...' : 'Refresh'}
+                </button>
               </div>
             )}
-            
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <p className="text-sm text-gray-600 font-medium">
-                  Showing{' '}
-                  <span className="text-lg font-bold text-blue-600">{filteredLawyers.length}</span>{' '}
-                  {filteredLawyers.length === 1 ? 'lawyer' : 'lawyers'}
-                </p>
-                <div className="h-4 w-px bg-gray-300"></div>
-                <p className="text-sm text-gray-500">Sorted by {sortBy}</p>
-              </div>
+
+            <div className="flex items-center justify-between mb-5 text-sm text-slate-600">
+              <p>
+                Showing <span className="font-semibold text-slate-900 tabular-nums">{filteredLawyers.length}</span>{' '}
+                {filteredLawyers.length === 1 ? 'attorney' : 'attorneys'}
+              </p>
+              <p className="text-xs text-slate-500">Sorted by {sortBy}</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
-              {filteredLawyers.map((lawyer, index) => (
-                <div
-                  key={lawyer.id}
-                  style={{
-                    animation: `fadeInUp 0.5s ease-out ${index * 0.05}s both`
-                  }}
-                >
-                  <LawyerCard lawyer={lawyer} />
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredLawyers.map((lawyer) => (
+                <LawyerCard key={lawyer.id} lawyer={lawyer} />
               ))}
             </div>
-          </div>
           </>
         )}
       </div>
-
-      <style>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
     </div>
   );
 };
