@@ -51,7 +51,6 @@ const LawyerLayout: React.FC = () => {
 
     return () => {
       unsubscribe();
-      notificationService.stop();
     };
   }, []);
 
@@ -106,6 +105,20 @@ const LawyerLayout: React.FC = () => {
       // Use fresh profile to always get latest verification status
       const response = await lawyerApi.getProfileFresh();
       const lawyer = response.lawyer || response;
+      if (lawyer.verification_status === 'rejected') {
+        setLawyerStatus({
+          verification_status: 'rejected',
+          status: lawyer.status,
+          first_name: lawyer.first_name,
+          last_name: lawyer.last_name,
+          verification_notes: lawyer.verification_notes,
+        });
+        return;
+      }
+      if (lawyer.status === 'pending') {
+        navigate('/pending-approval', { replace: true });
+        return;
+      }
       setLawyerStatus({
         verification_status: lawyer.verification_status,
         status: lawyer.status,
@@ -114,10 +127,8 @@ const LawyerLayout: React.FC = () => {
         verification_notes: lawyer.verification_notes,
       });
     } catch (error: any) {
-      // Check if the error response indicates rejection or suspension
       const errorData = error.response?.data;
-      
-      // Check for suspended status
+
       if (errorData?.suspended === true || errorData?.status === 'suspended') {
         setLawyerStatus({
           verification_status: 'verified',
@@ -125,9 +136,7 @@ const LawyerLayout: React.FC = () => {
           first_name: 'Lawyer',
           last_name: '',
         });
-      }
-      // Check for rejected status
-      else if (errorData?.rejected === true || errorData?.verification_status === 'rejected') {
+      } else if (errorData?.rejected === true || errorData?.verification_status === 'rejected') {
         setLawyerStatus({
           verification_status: 'rejected',
           first_name: errorData.first_name || 'Lawyer',
@@ -135,13 +144,17 @@ const LawyerLayout: React.FC = () => {
           verification_notes: errorData.verification_notes,
         });
       } else if (error.response?.status === 403 && errorData?.message?.includes('rejected')) {
-        // Fallback check for rejection message
         setLawyerStatus({
           verification_status: 'rejected',
           first_name: errorData.first_name || 'Lawyer',
           last_name: errorData.last_name || '',
           verification_notes: errorData.verification_notes,
         });
+      } else if (error.response?.status === 403 && errorData?.message?.includes('pending')) {
+        navigate('/pending-approval', { replace: true });
+      } else {
+        // Non-lawyer or unauthorized user: redirect out of lawyer portal
+        navigate('/lawyers', { replace: true });
       }
     } finally {
       setLoading(false);
@@ -151,6 +164,8 @@ const LawyerLayout: React.FC = () => {
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    sessionStorage.removeItem('admin_token');
+    sessionStorage.removeItem('admin');
     window.location.href = '/login';
   };
 
@@ -159,9 +174,9 @@ const LawyerLayout: React.FC = () => {
   // Show loading state
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-10 h-10 border-4 border-chambers-700 border-t-transparent rounded-full animate-spin"></div>
           <p className="text-gray-500 text-sm">Loading...</p>
         </div>
       </div>
@@ -171,10 +186,10 @@ const LawyerLayout: React.FC = () => {
   // Show suspended page if lawyer is suspended
   if (lawyerStatus?.status === 'suspended') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-gray-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="max-w-lg w-full">
           <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-            <div className="bg-gradient-to-r from-red-500 to-red-600 px-8 py-10 text-center">
+            <div className="bg-rose-700 px-8 py-10 text-center">
               <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full mx-auto flex items-center justify-center mb-4">
                 <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
@@ -189,9 +204,9 @@ const LawyerLayout: React.FC = () => {
                   Your account has been suspended by an administrator. This may be due to a violation of our terms of service or other policy concerns.
                 </p>
               </div>
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+              <div className="bg-chambers-50 border border-chambers-200 rounded-xl p-4 mb-6">
                 <p className="text-sm text-blue-900 font-medium mb-2">What you can do:</p>
-                <ul className="text-sm text-blue-800 space-y-1 ml-4 list-disc">
+                <ul className="text-sm text-chambers-900 space-y-1 ml-4 list-disc">
                   <li>Contact our support team for more information</li>
                   <li>Review our terms of service and community guidelines</li>
                   <li>Wait for further communication from our team</li>
@@ -200,7 +215,7 @@ const LawyerLayout: React.FC = () => {
               <div className="mb-6">
                 <a
                   href="mailto:support@legalkonect.com"
-                  className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium text-sm transition-colors"
+                  className="inline-flex items-center gap-2 text-chambers-700 hover:text-chambers-900 font-medium text-sm transition-colors"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -246,9 +261,9 @@ const LawyerLayout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 overflow-x-hidden">
+    <div className="min-h-screen bg-canvas overflow-x-hidden">
       {/* Top Navigation */}
-      <nav className="bg-white border-b border-gray-200 fixed top-0 left-0 right-0 z-50">
+      <nav className="bg-white border-t-2 border-t-brass-500 border-b border-line fixed top-0 left-0 right-0 z-50">
         <div className="px-4 lg:px-6">
           <div className="flex justify-between items-center h-14">
             <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -313,7 +328,7 @@ const LawyerLayout: React.FC = () => {
                               setUnreadCount(0);
                               setNotifications(prev => prev.map(n => ({ ...n, read_at: new Date().toISOString() })));
                             }}
-                            className="text-xs text-blue-600 hover:text-blue-800 font-medium transition-colors"
+                            className="text-xs text-chambers-700 hover:text-chambers-900 font-medium transition-colors"
                           >
                             Mark all read
                           </button>
@@ -333,7 +348,7 @@ const LawyerLayout: React.FC = () => {
                               key={notification.id}
                               onClick={() => handleNotificationClick(notification)}
                               className={`w-full text-left p-4 hover:bg-gray-50 transition-colors ${
-                                !notification.read_at ? 'bg-blue-50' : 'bg-white'
+                                !notification.read_at ? 'bg-chambers-50' : 'bg-white'
                               }`}
                             >
                               <div className="flex items-start gap-3">
@@ -342,7 +357,7 @@ const LawyerLayout: React.FC = () => {
                                   notification.type.includes('reschedule') ? 'bg-yellow-100' :
                                   notification.type.includes('cancel') ? 'bg-red-100' :
                                   notification.type.includes('payment') || notification.type.includes('refund') ? 'bg-green-100' :
-                                  'bg-blue-100'
+                                  'bg-chambers-100'
                                 }`}>
                                   {notification.type.includes('reschedule') ? (
                                     <svg className="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -357,7 +372,7 @@ const LawyerLayout: React.FC = () => {
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                   ) : (
-                                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-5 h-5 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                   )}
@@ -371,14 +386,14 @@ const LawyerLayout: React.FC = () => {
                                   <p className="text-xs text-gray-600 mb-1">
                                     {notification.message || notification.data?.message || notification.data?.body}
                                   </p>
-                                  <p className="text-xs text-blue-600 font-medium">
+                                  <p className="text-xs text-chambers-700 font-medium">
                                     {getTimeAgo(notification.created_at)}
                                   </p>
                                 </div>
 
                                 {/* Unread indicator */}
                                 {!notification.read_at && (
-                                  <div className="w-2 h-2 bg-blue-600 rounded-full flex-shrink-0 mt-2"></div>
+                                  <div className="w-2 h-2 bg-chambers-800 rounded-full flex-shrink-0 mt-2"></div>
                                 )}
                               </div>
                             </button>
@@ -409,8 +424,8 @@ const LawyerLayout: React.FC = () => {
               to="/lawyer/dashboard"
               className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                 isActive('/lawyer/dashboard')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
               }`}
             >
               <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -423,8 +438,8 @@ const LawyerLayout: React.FC = () => {
               to="/lawyer/appointments"
               className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                 isActive('/lawyer/appointments')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
               }`}
             >
               <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -437,8 +452,8 @@ const LawyerLayout: React.FC = () => {
               to="/lawyer/cases"
               className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                 isActive('/lawyer/cases')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
               }`}
             >
               <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -451,8 +466,8 @@ const LawyerLayout: React.FC = () => {
               to="/lawyer/calendar"
               className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                 isActive('/lawyer/calendar')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
               }`}
             >
               <svg className="w-5 h-5 mr-3 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -466,8 +481,8 @@ const LawyerLayout: React.FC = () => {
               to="/lawyer/schedule"
               className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                 isActive('/lawyer/schedule')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
               }`}
             >
               <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -480,8 +495,8 @@ const LawyerLayout: React.FC = () => {
               to="/lawyer/transactions"
               className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                 isActive('/lawyer/transactions') || isActive('/lawyer/earnings')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
               }`}
             >
               <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -494,8 +509,8 @@ const LawyerLayout: React.FC = () => {
               to="/lawyer/profile"
               className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                 isActive('/lawyer/profile')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-chambers-800 text-white'
+                  : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
               }`}
             >
               <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -523,8 +538,8 @@ const LawyerLayout: React.FC = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                   isActive('/lawyer/dashboard')
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                    ? 'bg-chambers-800 text-white'
+                    : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
                 }`}
               >
                 <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -538,8 +553,8 @@ const LawyerLayout: React.FC = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                   isActive('/lawyer/appointments')
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                    ? 'bg-chambers-800 text-white'
+                    : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
                 }`}
               >
                 <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -553,8 +568,8 @@ const LawyerLayout: React.FC = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                   isActive('/lawyer/cases')
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                    ? 'bg-chambers-800 text-white'
+                    : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
                 }`}
               >
                 <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -568,8 +583,8 @@ const LawyerLayout: React.FC = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                   isActive('/lawyer/calendar')
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                    ? 'bg-chambers-800 text-white'
+                    : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
                 }`}
               >
                 <svg className="w-5 h-5 mr-3 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -583,8 +598,8 @@ const LawyerLayout: React.FC = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                   isActive('/lawyer/schedule')
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                    ? 'bg-chambers-800 text-white'
+                    : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
                 }`}
               >
                 <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -598,8 +613,8 @@ const LawyerLayout: React.FC = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                   isActive('/lawyer/transactions') || isActive('/lawyer/earnings')
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                    ? 'bg-chambers-800 text-white'
+                    : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
                 }`}
               >
                 <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -613,8 +628,8 @@ const LawyerLayout: React.FC = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors ${
                   isActive('/lawyer/profile')
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                    ? 'bg-chambers-800 text-white'
+                    : 'text-ink-muted hover:bg-chambers-50 hover:text-chambers-900'
                 }`}
               >
                 <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

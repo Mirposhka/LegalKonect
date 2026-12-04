@@ -131,15 +131,15 @@ const LawyerGoogleCalendar: React.FC = () => {
   };
 
 
-  // Show skeleton if loading OR if data hasn't loaded yet
-  if (loading || !status) {
+  // Show skeleton only while actively loading (never hide errors when status is null)
+  if (loading) {
     return (
       <div className="max-w-full overflow-x-hidden animate-fadeIn">
         {/* Header Skeleton - matching actual design */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-1">
-            <div className="p-2.5 bg-blue-100 rounded-xl">
-              <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="p-2.5 bg-chambers-100 rounded-xl">
+              <svg className="w-6 h-6 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
             </div>
@@ -218,8 +218,8 @@ const LawyerGoogleCalendar: React.FC = () => {
                     {Array.from({ length: 7 }).map((_, day) => (
                       <div key={day} className="p-1 min-h-[60px] border-r border-gray-100">
                         {(hour + day) % 4 === 0 && (
-                          <div className="h-12 bg-blue-50 rounded-lg border-l-4 border-blue-400 p-2">
-                            <div className="h-3 bg-blue-200 rounded w-16"></div>
+                          <div className="h-12 bg-chambers-50 rounded-lg border-l-4 border-chambers-300 p-2">
+                            <div className="h-3 bg-chambers-200 rounded w-16"></div>
                           </div>
                         )}
                       </div>
@@ -234,7 +234,7 @@ const LawyerGoogleCalendar: React.FC = () => {
         {/* Help Section Skeleton */}
         <div className="mt-6 bg-white rounded-2xl border-2 border-gray-100 p-6 animate-pulse">
           <div className="flex items-center gap-2 mb-4">
-            <div className="p-2 bg-blue-50 rounded-lg w-8 h-8"></div>
+            <div className="p-2 bg-chambers-50 rounded-lg w-8 h-8"></div>
             <div className="h-5 bg-gray-200 rounded w-28"></div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -256,8 +256,8 @@ const LawyerGoogleCalendar: React.FC = () => {
       {/* Header - Clean transparent style */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-1">
-          <div className="p-2.5 bg-blue-100 rounded-xl">
-            <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="p-2.5 bg-chambers-100 rounded-xl">
+            <svg className="w-6 h-6 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
           </div>
@@ -320,7 +320,7 @@ const LawyerGoogleCalendar: React.FC = () => {
                 <button
                   onClick={handleSync}
                   disabled={syncing || actionLoading}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:bg-gray-400 transition-colors flex items-center gap-2"
+                  className="px-4 py-2 bg-chambers-800 text-white rounded-md text-sm font-medium hover:bg-chambers-900 disabled:bg-gray-400 transition-colors flex items-center gap-2"
                 >
                   {syncing ? (
                     <>
@@ -351,7 +351,7 @@ const LawyerGoogleCalendar: React.FC = () => {
               <button
                 onClick={() => setShowConnectModal(true)}
                 disabled={actionLoading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:bg-gray-400 transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-chambers-800 text-white rounded-md text-sm font-medium hover:bg-chambers-900 disabled:bg-gray-400 transition-colors flex items-center gap-2"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
@@ -424,8 +424,8 @@ const LawyerGoogleCalendar: React.FC = () => {
               <div className="p-5 border-b border-gray-200">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-10 h-10 bg-chambers-50 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
                     </div>
@@ -495,7 +495,7 @@ const LawyerGoogleCalendar: React.FC = () => {
                   <button
                     onClick={handleConnect}
                     disabled={actionLoading}
-                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:bg-gray-400 transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 px-4 py-2 bg-chambers-800 text-white rounded-md text-sm font-medium hover:bg-chambers-900 disabled:bg-gray-400 transition-colors flex items-center justify-center gap-2"
                   >
                     {actionLoading ? (
                       <>

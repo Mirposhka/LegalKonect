@@ -84,20 +84,20 @@ export default function LawyerTransactionHistory() {
 
   const filteredTransactions = transactions.filter(t => {
     if (filter === 'confirmed') return t.payment_confirmed;
-    if (filter === 'pending') return !t.payment_confirmed && t.payment_status === 'pending';
+    if (filter === 'pending') return !t.payment_confirmed && t.payment_status === 'unpaid';
     return true;
   });
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-chambers-800"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+    <div className="min-h-screen bg-canvas p-4 md:p-6">
       <div className="w-full">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
@@ -126,8 +126,8 @@ export default function LawyerTransactionHistory() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Calendar className="w-5 h-5 text-blue-600" />
+                <div className="p-2 bg-chambers-100 rounded-lg">
+                  <Calendar className="w-5 h-5 text-chambers-700" />
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Total Appointments</p>
@@ -150,8 +150,8 @@ export default function LawyerTransactionHistory() {
 
             <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <CreditCard className="w-5 h-5 text-purple-600" />
+                <div className="p-2 bg-brass-100 rounded-lg">
+                  <CreditCard className="w-5 h-5 text-brass-700" />
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Completed Sessions</p>
@@ -175,12 +175,12 @@ export default function LawyerTransactionHistory() {
         )}
 
         {/* Note about manual payments */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+        <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-4 mb-6">
           <div className="flex gap-3">
-            <FileText className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <FileText className="w-5 h-5 text-chambers-700 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-sm text-blue-900 font-medium">Payment Information</p>
-              <p className="text-sm text-blue-800 mt-1">
+              <p className="text-sm text-chambers-900 mt-1">
                 Payments are received directly to your GCash or bank account. After a client uploads their payment receipt, 
                 you can confirm the payment from the Appointments page. This page shows your confirmed transaction history.
               </p>
@@ -202,7 +202,7 @@ export default function LawyerTransactionHistory() {
                 onClick={() => setFilter(key as typeof filter)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   filter === key
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-chambers-800 text-white'
                     : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
                 }`}
               >
@@ -225,7 +225,7 @@ export default function LawyerTransactionHistory() {
                 onClick={() => setDateFilter(key)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   dateFilter === key
-                    ? 'bg-purple-600 text-white'
+                    ? 'bg-chambers-800 text-white'
                     : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
                 }`}
               >

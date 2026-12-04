@@ -3,7 +3,7 @@ import { lawyerApi } from '../../services/lawyerApi';
 import { useSearchParams } from 'react-router-dom';
 import { cacheService } from '../../services/cacheService';
 import { notificationService } from '../../services/notificationService';
-import { STORAGE_URL } from '../../config/api.config';
+import { resolveStorageUrl } from '../../config/api.config';
 import OptimizedImage from '../../components/OptimizedImage';
 import {
   Calendar,
@@ -480,17 +480,7 @@ const LawyerAppointments: React.FC = () => {
         const data = await lawyerApi.getPaymentProof(appointment.id);
         clearTimeout(timeoutId);
         
-        // Ensure the URL is properly constructed
-        let proofUrl = data.payment_proof_url;
-        
-        // If the URL doesn't start with http, construct it properly
-        if (proofUrl && !proofUrl.startsWith('http')) {
-          if (proofUrl.startsWith('/storage')) {
-            proofUrl = STORAGE_URL + proofUrl;
-          } else {
-            proofUrl = `${STORAGE_URL}/storage/${proofUrl}`;
-          }
-        }
+        const proofUrl = resolveStorageUrl(data.payment_proof_url) || '';
         
         console.log('Payment proof loaded successfully:', proofUrl);
         
@@ -829,7 +819,7 @@ const LawyerAppointments: React.FC = () => {
       return { label: 'Fully Paid', color: 'bg-green-100 text-green-800 border border-green-300' };
     }
     if (appointment.status === 'completed') {
-      return { label: 'Completed', color: 'bg-blue-100 text-blue-800 border border-blue-300' };
+      return { label: 'Completed', color: 'bg-chambers-100 text-chambers-900 border border-chambers-300' };
     }
     if (appointment.status === 'no_show') {
       return { label: 'No Show', color: 'bg-gray-100 text-gray-800 border border-gray-300' };
@@ -855,7 +845,7 @@ const LawyerAppointments: React.FC = () => {
   const getStatusBadge = (status: string) => {
     const styles = {
       pending: 'bg-yellow-100 text-yellow-800',
-      confirmed: 'bg-blue-100 text-blue-800',
+      confirmed: 'bg-chambers-100 text-chambers-900',
       completed: 'bg-green-100 text-green-800',
       cancelled: 'bg-red-100 text-red-800',
     };
@@ -949,8 +939,8 @@ const LawyerAppointments: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-1">
-                <div className="p-2.5 bg-blue-100 rounded-xl">
-                  <Calendar className="w-6 h-6 text-blue-600" />
+                <div className="p-2.5 bg-chambers-100 rounded-xl">
+                  <Calendar className="w-6 h-6 text-chambers-700" />
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Appointments</h1>
               </div>
@@ -968,7 +958,7 @@ const LawyerAppointments: React.FC = () => {
             <button
               onClick={() => handleTabChange('all')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
-                activeTab === 'all' ? 'bg-blue-600 text-white shadow-lg shadow-blue-200/50' : 'text-gray-600 hover:bg-gray-100'
+                activeTab === 'all' ? 'bg-chambers-800 text-white shadow-lg shadow-blue-200/50' : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
               <FileText className="w-4 h-4" />
@@ -982,13 +972,13 @@ const LawyerAppointments: React.FC = () => {
             <button
               onClick={() => handleTabChange('new')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
-                activeTab === 'new' ? 'bg-blue-600 text-white shadow-lg shadow-blue-200/50' : 'text-gray-600 hover:bg-gray-100'
+                activeTab === 'new' ? 'bg-chambers-800 text-white shadow-lg shadow-blue-200/50' : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
               <Sparkles className="w-4 h-4" />
               New Booking
               <span className={`py-0.5 px-2 rounded-full text-xs ${
-                activeTab === 'new' ? 'bg-white/20' : newBookingCount > 0 ? 'bg-blue-100 text-blue-700' : 'bg-gray-100'
+                activeTab === 'new' ? 'bg-white/20' : newBookingCount > 0 ? 'bg-chambers-100 text-chambers-800' : 'bg-gray-100'
               }`}>
                 {newBookingCount}
               </span>
@@ -996,13 +986,13 @@ const LawyerAppointments: React.FC = () => {
             <button
               onClick={() => handleTabChange('upcoming')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
-                activeTab === 'upcoming' ? 'bg-purple-600 text-white shadow-lg shadow-purple-200/50' : 'text-gray-600 hover:bg-gray-100'
+                activeTab === 'upcoming' ? 'bg-chambers-800 text-white shadow-lg shadow-purple-200/50' : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
               <Zap className="w-4 h-4" />
               Upcoming
               <span className={`py-0.5 px-2 rounded-full text-xs ${
-                activeTab === 'upcoming' ? 'bg-white/20' : upcomingCount > 0 ? 'bg-purple-100 text-purple-700' : 'bg-gray-100'
+                activeTab === 'upcoming' ? 'bg-white/20' : upcomingCount > 0 ? 'bg-brass-100 text-brass-700' : 'bg-gray-100'
               }`}>
                 {upcomingCount}
               </span>
@@ -1080,8 +1070,8 @@ const LawyerAppointments: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <div className="p-2.5 bg-blue-100 rounded-xl">
-                <Calendar className="w-6 h-6 text-blue-600" />
+              <div className="p-2.5 bg-chambers-100 rounded-xl">
+                <Calendar className="w-6 h-6 text-chambers-700" />
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Appointments</h1>
             </div>
@@ -1092,7 +1082,7 @@ const LawyerAppointments: React.FC = () => {
           <button
             onClick={() => fetchAppointments(true, true)}
             disabled={loading || isRefreshing}
-            className="flex items-center gap-2 px-5 py-2.5 bg-blue-50 text-blue-700 border-2 border-blue-200 rounded-xl hover:bg-blue-100 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-5 py-2.5 bg-chambers-50 text-chambers-800 border-2 border-chambers-200 rounded-xl hover:bg-chambers-100 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
             Refresh
@@ -1107,7 +1097,7 @@ const LawyerAppointments: React.FC = () => {
             onClick={() => handleTabChange('all')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
               activeTab === 'all'
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200/50'
+                ? 'bg-chambers-800 text-white shadow-lg shadow-blue-200/50'
                 : 'text-gray-600 hover:bg-gray-100'
             }`}
           >
@@ -1123,14 +1113,14 @@ const LawyerAppointments: React.FC = () => {
             onClick={() => handleTabChange('new')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
               activeTab === 'new'
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200/50'
+                ? 'bg-chambers-800 text-white shadow-lg shadow-blue-200/50'
                 : 'text-gray-600 hover:bg-gray-100'
             }`}
           >
             <Sparkles className="w-4 h-4" />
             New Booking
             <span className={`py-0.5 px-2 rounded-full text-xs ${
-              activeTab === 'new' ? 'bg-white/20' : newBookingCount > 0 ? 'bg-blue-100 text-blue-700' : 'bg-gray-100'
+              activeTab === 'new' ? 'bg-white/20' : newBookingCount > 0 ? 'bg-chambers-100 text-chambers-800' : 'bg-gray-100'
             }`}>
               {newBookingCount}
             </span>
@@ -1139,14 +1129,14 @@ const LawyerAppointments: React.FC = () => {
             onClick={() => handleTabChange('upcoming')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
               activeTab === 'upcoming'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-200/50'
+                ? 'bg-chambers-800 text-white shadow-lg shadow-purple-200/50'
                 : 'text-gray-600 hover:bg-gray-100'
             }`}
           >
             <Zap className="w-4 h-4" />
             Upcoming
             <span className={`py-0.5 px-2 rounded-full text-xs ${
-              activeTab === 'upcoming' ? 'bg-white/20' : upcomingCount > 0 ? 'bg-purple-100 text-purple-700' : 'bg-gray-100'
+              activeTab === 'upcoming' ? 'bg-white/20' : upcomingCount > 0 ? 'bg-brass-100 text-brass-700' : 'bg-gray-100'
             }`}>
               {upcomingCount}
             </span>
@@ -1212,7 +1202,7 @@ const LawyerAppointments: React.FC = () => {
               placeholder="Search by client name..."
               value={filterClient}
               onChange={(e) => setFilterClient(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 transition-all"
             />
           </div>
         </div>
@@ -1222,7 +1212,7 @@ const LawyerAppointments: React.FC = () => {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'date' | 'booking' | 'name')}
-            className="px-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+            className="px-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 transition-all"
           >
             <option value="booking">Booking Time</option>
             <option value="date">Appointment Date</option>
@@ -1230,7 +1220,7 @@ const LawyerAppointments: React.FC = () => {
           </select>
           <button
             onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-            className="px-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm bg-white hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 flex items-center gap-2 transition-all"
+            className="px-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm bg-white hover:bg-gray-50 focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 flex items-center gap-2 transition-all"
             title={sortOrder === 'asc' ? 'Ascending (click to change)' : 'Descending (click to change)'}
           >
             <ArrowUpDown className="w-4 h-4" />
@@ -1334,7 +1324,7 @@ const LawyerAppointments: React.FC = () => {
           {filterClient && (
             <button
               onClick={() => setFilterClient('')}
-              className="mt-3 text-sm text-blue-600 hover:text-blue-700"
+              className="mt-3 text-sm text-chambers-700 hover:text-chambers-900"
             >
               Clear search
             </button>
@@ -1345,14 +1335,14 @@ const LawyerAppointments: React.FC = () => {
           {sortedAppointments.map((appointment) => (
             <div
               key={appointment.id}
-              className="bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-lg hover:border-blue-200 transition-all duration-300"
+              className="bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-lg hover:border-chambers-200 transition-all duration-300"
             >
               <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                 {/* Left Side - Appointment Details */}
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center flex-shrink-0">
+                      <div className="w-10 h-10 rounded-lg bg-chambers-800 flex items-center justify-center flex-shrink-0">
                         <span className="text-sm font-bold text-white">
                           {appointment.user.name.charAt(0).toUpperCase()}
                         </span>
@@ -1363,7 +1353,7 @@ const LawyerAppointments: React.FC = () => {
                     </div>
                     {/* Show NEW badge for appointments created within 24 hours */}
                     {isNewBooking(appointment) && (
-                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-emerald-500 to-green-500 text-white shadow-sm animate-pulse flex items-center gap-1">
+                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-700 text-white shadow-sm animate-pulse flex items-center gap-1">
                         <Sparkles className="w-3 h-3" />
                         NEW
                       </span>
@@ -1389,7 +1379,7 @@ const LawyerAppointments: React.FC = () => {
                   {/* Show selected case type / specialization OR missing notice */}
                   {(appointment.specialization || appointment.confirmed_specialization) ? (
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="text-sm text-purple-700 bg-purple-50 px-3 py-1.5 rounded-xl border border-purple-200 flex items-center gap-1.5 font-medium">
+                      <span className="text-sm text-brass-700 bg-brass-50 px-3 py-1.5 rounded-xl border border-brass-200 flex items-center gap-1.5 font-medium">
                         <FileText className="w-4 h-4" />
                         Case Type: {appointment.confirmed_specialization?.name || appointment.specialization?.name}
                         {appointment.confirmed_specialization && (
@@ -1437,17 +1427,17 @@ const LawyerAppointments: React.FC = () => {
 
                   {/* Client Notes */}
                   {appointment.client_notes && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
+                    <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-3 mb-3">
                       <p className="text-xs font-semibold text-blue-900 mb-1">Client Notes:</p>
-                      <p className="text-sm text-blue-800">{appointment.client_notes}</p>
+                      <p className="text-sm text-chambers-900">{appointment.client_notes}</p>
                     </div>
                   )}
 
                   {/* Lawyer Notes */}
                   {appointment.lawyer_notes && (
-                    <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 mb-3">
+                    <div className="bg-brass-50 border border-brass-200 rounded-lg p-3 mb-3">
                       <p className="text-xs font-semibold text-purple-900 mb-1">Your Notes:</p>
-                      <p className="text-sm text-purple-800">{appointment.lawyer_notes}</p>
+                      <p className="text-sm text-brass-700">{appointment.lawyer_notes}</p>
                     </div>
                   )}
 
@@ -1463,12 +1453,12 @@ const LawyerAppointments: React.FC = () => {
                   {appointment.reschedule_status === 'pending' && appointment.proposed_date && (
                     appointment.reschedule_requested_by === 'client' ? (
                       // Client requested reschedule - lawyer needs to respond
-                      <div className="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-3 mb-3">
+                      <div className="bg-chambers-50 border-l-4 border-chambers-700 rounded-lg p-3 mb-3">
                         <p className="text-xs font-semibold text-blue-900 mb-2">Client Reschedule Request</p>
-                        <p className="text-sm text-blue-800">
+                        <p className="text-sm text-chambers-900">
                           <strong>Requested Date:</strong> {formatDate(appointment.proposed_date)} at {formatTime(getTimeFromDateTime(appointment.proposed_date) || appointment.appointment_time)}
                         </p>
-                        <p className="text-sm text-blue-800 mt-1">
+                        <p className="text-sm text-chambers-900 mt-1">
                           <strong>Reason:</strong> {appointment.reschedule_reason}
                         </p>
                         <div className="flex gap-2 mt-3">
@@ -1477,7 +1467,7 @@ const LawyerAppointments: React.FC = () => {
                               setSelectedAppointment(appointment);
                               setShowClientRescheduleModal(true);
                             }}
-                            className="px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                            className="px-3 py-1.5 bg-chambers-800 text-white text-xs font-medium rounded-lg hover:bg-chambers-900 transition-colors"
                           >
                             Review Request
                           </button>
@@ -1546,7 +1536,7 @@ const LawyerAppointments: React.FC = () => {
                       ₱{appointment.consultation_fee ? appointment.consultation_fee.toLocaleString() : (appointment.reservation_fee || 100).toLocaleString()}
                     </p>
                     {appointment.status === 'completed' && appointment.payment_status === 'paid' ? (
-                      <p className="text-xs text-green-600 font-medium">✓ Fully Paid</p>
+                      <p className="text-xs text-emerald-700 font-medium">Fully Paid</p>
                     ) : appointment.payment_status === 'paid' ? (
                       <>
                         <p className="text-xs text-green-600 font-medium">Reservation Fee Paid</p>
@@ -1575,7 +1565,7 @@ const LawyerAppointments: React.FC = () => {
                       <button
                         onClick={() => handleCompleteClick(appointment)}
                         disabled={actionLoading}
-                        className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:from-blue-700 hover:to-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2"
+                        className="w-full bg-chambers-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-chambers-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -1586,8 +1576,8 @@ const LawyerAppointments: React.FC = () => {
 
                     {/* Show info when appointment hasn't passed yet */}
                     {appointment.status === 'confirmed' && (!appointment.reschedule_status || appointment.reschedule_status === 'accepted') && !hasAppointmentPassed(appointment) && (
-                      <div className="w-full bg-blue-50 border border-blue-200 px-4 py-2.5 rounded-xl text-xs">
-                        <p className="text-blue-800">
+                      <div className="w-full bg-chambers-50 border border-chambers-200 px-4 py-2.5 rounded-xl text-xs">
+                        <p className="text-chambers-900">
                           <Clock className="w-3.5 h-3.5 inline mr-1" />
                           Appointment can be completed after the scheduled time
                         </p>
@@ -1652,7 +1642,7 @@ const LawyerAppointments: React.FC = () => {
                         ) : appointment.status !== 'completed' ? (
                           <button
                             onClick={() => handleCaseTypeClick(appointment)}
-                            className="flex-1 bg-purple-100 text-purple-700 px-3 py-2 rounded-xl text-xs font-medium hover:bg-purple-200 transition-all border border-purple-200 flex items-center justify-center gap-1.5"
+                            className="flex-1 bg-brass-100 text-brass-700 px-3 py-2 rounded-xl text-xs font-medium hover:bg-brass-200 transition-all border border-brass-200 flex items-center justify-center gap-1.5"
                           >
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -1680,7 +1670,7 @@ const LawyerAppointments: React.FC = () => {
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
-                        {appointment.payment_confirmed === true && 'Receipt Confirmed ✓'}
+                        {appointment.payment_confirmed === true && 'Receipt Confirmed'}
                         {appointment.payment_confirmed === null && 'Review Receipt'}
                         {appointment.payment_confirmed === false && 'Receipt Rejected'}
                       </button>
@@ -1692,7 +1682,7 @@ const LawyerAppointments: React.FC = () => {
                      !appointment.refund_receipt && (
                       <button
                         onClick={() => handleRefundClick(appointment)}
-                        className="w-full px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 bg-purple-100 text-purple-700 border border-purple-200 hover:bg-purple-200 animate-pulse"
+                        className="w-full px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 bg-brass-100 text-brass-700 border border-brass-200 hover:bg-brass-200 animate-pulse"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
@@ -1707,7 +1697,7 @@ const LawyerAppointments: React.FC = () => {
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        Refund Processed ✓
+                        Refund Processed
                       </div>
                     )}
                   </div>
@@ -1730,7 +1720,7 @@ const LawyerAppointments: React.FC = () => {
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Enter consultation notes, observations, recommendations..."
               rows={6}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-chambers-800/20 text-sm"
             />
             <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 mt-4">
               <button
@@ -1742,7 +1732,7 @@ const LawyerAppointments: React.FC = () => {
               <button
                 onClick={handleNotesSave}
                 disabled={actionLoading}
-                className="w-full sm:w-auto px-4 py-2 text-sm sm:text-base bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+                className="w-full sm:w-auto px-4 py-2 text-sm sm:text-base bg-chambers-800 text-white rounded-md hover:bg-chambers-900 disabled:opacity-50"
               >
                 {actionLoading ? 'Saving...' : 'Save Notes'}
               </button>
@@ -1770,7 +1760,7 @@ const LawyerAppointments: React.FC = () => {
                     key={spec.id}
                     className={`flex items-center p-3 border rounded-lg cursor-pointer transition-colors ${
                       selectedCaseTypeId === spec.id
-                        ? 'border-purple-500 bg-purple-50'
+                        ? 'border-brass-200 bg-brass-50'
                         : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                     }`}
                   >
@@ -1780,7 +1770,7 @@ const LawyerAppointments: React.FC = () => {
                       value={spec.id}
                       checked={selectedCaseTypeId === spec.id}
                       onChange={() => setSelectedCaseTypeId(spec.id)}
-                      className="w-4 h-4 text-purple-600 border-gray-300 focus:ring-purple-500"
+                      className="w-4 h-4 text-brass-700 border-gray-300 focus:ring-chambers-800/20"
                     />
                     <span className="ml-3 text-sm font-medium text-gray-900">{spec.name}</span>
                   </label>
@@ -1805,7 +1795,7 @@ const LawyerAppointments: React.FC = () => {
               <button
                 onClick={handleCaseTypeSave}
                 disabled={actionLoading || !selectedCaseTypeId}
-                className="w-full sm:w-auto px-4 py-2 text-sm sm:text-base bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:opacity-50"
+                className="w-full sm:w-auto px-4 py-2 text-sm sm:text-base bg-chambers-800 text-white rounded-md hover:bg-chambers-800 disabled:opacity-50"
               >
                 {actionLoading ? 'Saving...' : 'Confirm Case Type'}
               </button>
@@ -1895,34 +1885,34 @@ const LawyerAppointments: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-4">
                 <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                   </svg>
                   What happens next:
                 </h4>
-                <ul className="space-y-2 text-sm text-blue-800">
+                <ul className="space-y-2 text-sm text-chambers-900">
                   <li className="flex items-start gap-2">
-                    <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-4 h-4 text-chambers-700 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                     <span>Appointment status will change to "Completed"</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-4 h-4 text-chambers-700 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                     <span>Payment will be marked as "Fully Paid"</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-4 h-4 text-chambers-700 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                     <span>Client will be able to leave a review</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-4 h-4 text-chambers-700 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                     <span>Consultation fee will be finalized in your earnings</span>
@@ -2106,8 +2096,8 @@ const LawyerAppointments: React.FC = () => {
                 />
               </div>
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <p className="text-xs text-blue-800">
+              <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-3">
+                <p className="text-xs text-chambers-900">
                   <strong>Note:</strong> All {selectedAppointmentIds.length} clients will be notified. They can individually accept the new date or decline.
                 </p>
               </div>
@@ -2152,8 +2142,8 @@ const LawyerAppointments: React.FC = () => {
             </div>
 
             {/* Proposed New Date */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-              <p className="text-xs font-semibold text-blue-700 mb-1">Proposed New Date:</p>
+            <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-3 mb-4">
+              <p className="text-xs font-semibold text-chambers-800 mb-1">Proposed New Date:</p>
               <p className="text-sm text-blue-900 font-semibold">
                 {formatDate(selectedAppointment.proposed_date || '')} at {formatTime(getTimeFromDateTime(selectedAppointment.proposed_date || '') || selectedAppointment.appointment_time)}
               </p>
@@ -2199,45 +2189,59 @@ const LawyerAppointments: React.FC = () => {
       )}
 
       {/* Success/Error Modal */}
-      {showSuccessModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-sm w-full shadow-xl">
+      {showSuccessModal && (() => {
+        const lowerMsg = successMessage.toLowerCase();
+        const isErrorMsg =
+          lowerMsg.includes('failed') ||
+          lowerMsg.includes('cannot') ||
+          lowerMsg.includes('not found') ||
+          lowerMsg.includes('error') ||
+          lowerMsg.includes('provide a reason') ||
+          lowerMsg.includes('unable');
+        const isSuccessMsg =
+          !isErrorMsg &&
+          (lowerMsg.includes('successfully') ||
+            lowerMsg.includes('saved') ||
+            lowerMsg.includes('declined') ||
+            lowerMsg.includes('completed') ||
+            lowerMsg.includes('confirmed'));
+        return (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 bg-slate-950/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl border border-line p-6 max-w-sm w-full shadow-card-hover">
             <div className="text-center">
-              <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 ${
-                successMessage.includes('successfully') || successMessage.includes('saved') || successMessage.includes('declined') || successMessage.includes('completed')
-                  ? 'bg-green-100'
-                  : successMessage.includes('Failed') || successMessage.includes('provide a reason') || successMessage.includes('failed')
-                  ? 'bg-red-100'
-                  : 'bg-yellow-100'
+              <div className={`inline-flex items-center justify-center w-12 h-12 rounded-full mb-4 ${
+                isSuccessMsg ? 'bg-emerald-50 border border-emerald-200' : isErrorMsg ? 'bg-rose-50 border border-rose-200' : 'bg-amber-50 border border-amber-200'
               }`}>
-                {successMessage.includes('successfully') || successMessage.includes('saved') || successMessage.includes('declined') || successMessage.includes('completed') ? (
-                  <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                {isSuccessMsg ? (
+                  <svg className="w-6 h-6 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                ) : successMessage.includes('Failed') || successMessage.includes('provide a reason') || successMessage.includes('failed') ? (
-                  <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                ) : isErrorMsg ? (
+                  <svg className="w-6 h-6 text-rose-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 ) : (
-                  <svg className="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-6 h-6 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
                 )}
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                {successMessage.includes('successfully') || successMessage.includes('saved') || successMessage.includes('declined') || successMessage.includes('completed') ? 'Success' : 'Notice'}
+              <h3 className="text-base font-semibold text-slate-900 mb-1.5">
+                {isSuccessMsg ? 'Success' : isErrorMsg ? 'Action Failed' : 'Notice'}
               </h3>
-              <p className="text-gray-600 mb-6">{successMessage}</p>
+              <p className="text-sm text-slate-600 mb-5">{successMessage}</p>
               <button
+                type="button"
                 onClick={() => setShowSuccessModal(false)}
-                className="w-full bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+                className="w-full bg-chambers-800 text-white px-5 py-2.5 rounded-lg hover:bg-chambers-900 transition-colors text-sm font-semibold"
               >
                 OK
               </button>
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Refund Modal */}
       {showRefundModal && selectedAppointment && (
@@ -2308,7 +2312,7 @@ const LawyerAppointments: React.FC = () => {
                   type="file"
                   accept="image/*"
                   onChange={handleRefundReceiptChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-brass-200 text-sm"
                 />
                 {refundReceipt && (
                   <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2">
@@ -2330,7 +2334,7 @@ const LawyerAppointments: React.FC = () => {
                   onChange={(e) => setRefundNotes(e.target.value)}
                   placeholder="Enter any additional notes about the refund (e.g., transaction reference, method used, etc.)..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm resize-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-brass-200 text-sm resize-none"
                 />
               </div>
 
@@ -2346,7 +2350,7 @@ const LawyerAppointments: React.FC = () => {
                 <button
                   onClick={handleRefundSubmit}
                   disabled={actionLoading || !refundReceipt}
-                  className="flex-1 px-4 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all font-semibold text-sm"
+                  className="flex-1 px-4 py-2.5 bg-chambers-800 text-white rounded-lg hover:bg-chambers-800 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all font-semibold text-sm"
                 >
                   {actionLoading ? 'Processing...' : 'Submit Refund'}
                 </button>
@@ -2414,7 +2418,7 @@ const LawyerAppointments: React.FC = () => {
             {/* Receipt Image */}
             {paymentProofLoading ? (
               <div className="mb-4 flex flex-col items-center justify-center bg-gray-50 rounded-lg p-12">
-                <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-3"></div>
+                <div className="w-12 h-12 border-4 border-chambers-200 border-t-chambers-800 rounded-full animate-spin mb-3"></div>
                 <p className="text-sm text-gray-600">Loading payment receipt...</p>
               </div>
             ) : paymentProofError ? (
@@ -2426,7 +2430,7 @@ const LawyerAppointments: React.FC = () => {
                     <p className="text-sm text-red-700 mb-3">{paymentProofError}</p>
                     {!navigator.onLine && (
                       <p className="text-xs text-red-600 mb-3">
-                        ⚠️ You appear to be offline. Please check your internet connection.
+                        You appear to be offline. Please check your internet connection.
                       </p>
                     )}
                     <button
@@ -2458,7 +2462,7 @@ const LawyerAppointments: React.FC = () => {
                   href={paymentProofData.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 mt-2"
+                  className="inline-flex items-center gap-1 text-sm text-chambers-700 hover:text-chambers-900 mt-2"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -2537,7 +2541,7 @@ const LawyerAppointments: React.FC = () => {
                 onChange={(e) => setRejectPaymentReason(e.target.value)}
                 placeholder="e.g., Receipt is unclear, Wrong amount shown, Invalid transaction details"
                 rows={4}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-chambers-800/20"
               />
             </div>
 

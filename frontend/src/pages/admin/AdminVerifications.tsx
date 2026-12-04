@@ -218,7 +218,7 @@ const AdminVerifications: React.FC = () => {
                     <div className="h-3 bg-gray-100 rounded w-48"></div>
                   </div>
                 </div>
-                <div className="h-9 bg-blue-100 rounded-lg w-20"></div>
+                <div className="h-9 bg-chambers-100 rounded-lg w-20"></div>
               </div>
             ))}
           </div>
@@ -263,7 +263,7 @@ const AdminVerifications: React.FC = () => {
               placeholder="Search by name, email, IBP number, or license..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-all"
+              className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent focus:bg-white transition-all"
             />
           </div>
         </div>
@@ -309,7 +309,7 @@ const AdminVerifications: React.FC = () => {
                     <tr key={lawyer.id} className="hover:bg-gray-50 transition">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                          <div className="w-10 h-10 bg-chambers-800 rounded-full flex items-center justify-center">
                             <span className="text-white font-bold text-sm">
                               {lawyer.first_name.charAt(0)}{lawyer.last_name.charAt(0)}
                             </span>
@@ -337,7 +337,7 @@ const AdminVerifications: React.FC = () => {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <button
                           onClick={() => viewLawyerDetails(lawyer)}
-                          className="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition"
+                          className="px-4 py-2 text-sm font-medium text-chambers-700 bg-chambers-50 rounded-lg hover:bg-chambers-100 transition"
                         >
                           Review
                         </button>
@@ -371,7 +371,7 @@ const AdminVerifications: React.FC = () => {
             filteredLawyers.map((lawyer) => (
               <div key={lawyer.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
                 <div className="flex items-start gap-3 mb-3">
-                  <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-12 h-12 bg-chambers-800 rounded-full flex items-center justify-center flex-shrink-0">
                     <span className="text-white font-bold text-lg">
                       {lawyer.first_name.charAt(0)}{lawyer.last_name.charAt(0)}
                     </span>
@@ -414,7 +414,7 @@ const AdminVerifications: React.FC = () => {
                 <div className="pt-3 border-t border-gray-100">
                   <button
                     onClick={() => viewLawyerDetails(lawyer)}
-                    className="w-full px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg font-medium transition text-sm"
+                    className="w-full px-4 py-2 bg-chambers-800 text-white hover:bg-chambers-900 rounded-lg font-medium transition text-sm"
                   >
                     Review Application
                   </button>
@@ -457,9 +457,9 @@ const AdminVerifications: React.FC = () => {
               {/* Modal Content */}
               <div className="p-6 space-y-6">
                 {/* Personal Information */}
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-5 border border-blue-100">
+                <div className="bg-slate-50 rounded-xl p-5 border border-chambers-300">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-chambers-800 flex items-center justify-center">
                       <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                       </svg>
@@ -491,9 +491,9 @@ const AdminVerifications: React.FC = () => {
                 </div>
 
                 {/* Professional Credentials */}
-                <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-5 border border-purple-100">
+                <div className="bg-canvas rounded-xl p-5 border border-line">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-8 h-8 rounded-lg bg-purple-600 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-chambers-800 flex items-center justify-center">
                       <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
                       </svg>
@@ -525,7 +525,7 @@ const AdminVerifications: React.FC = () => {
                       <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Specializations</label>
                       <div className="flex flex-wrap gap-2 mt-2">
                         {selectedLawyer.specializations?.map((s) => (
-                          <span key={s.id} className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
+                          <span key={s.id} className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-brass-100 text-brass-700">
                             {s.name}
                           </span>
                         )) || <span className="text-gray-500">N/A</span>}
@@ -535,7 +535,7 @@ const AdminVerifications: React.FC = () => {
                 </div>
 
                 {/* Verification Documents */}
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-5 border border-green-100">
+                <div className="bg-emerald-50 rounded-xl p-5 border border-green-100">
                   <div className="flex items-center gap-2 mb-4">
                     <div className="w-8 h-8 rounded-lg bg-green-600 flex items-center justify-center">
                       <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -566,10 +566,11 @@ const AdminVerifications: React.FC = () => {
                           <button
                             onClick={async () => {
                               try {
-                                const token = sessionStorage.getItem('admin_token');
+                                const token = sessionStorage.getItem('admin_token') || localStorage.getItem('token');
                                 const response = await fetch(documentUrls[docType], {
                                   headers: {
-                                    'Authorization': `Bearer ${token}`
+                                    'Authorization': `Bearer ${token}`,
+                                    'Accept': 'application/json'
                                   }
                                 });
 
@@ -593,10 +594,10 @@ const AdminVerifications: React.FC = () => {
                                   throw new Error('Pop-up blocked. Please allow pop-ups for this site.');
                                 }
 
-                                // Clean up after window loads
+                                // Keep blob URL alive long enough for large PDFs/images to load in the new tab
                                 setTimeout(() => {
                                   window.URL.revokeObjectURL(url);
-                                }, 100);
+                                }, 60000);
                               } catch (error: any) {
                                 console.error('Error viewing document:', error);
                                 alert(error.message || 'Failed to view document. Please try again.');
@@ -625,7 +626,7 @@ const AdminVerifications: React.FC = () => {
 
                 {/* Action Buttons */}
                 {selectedLawyer.verification_status === 'pending' && (
-                  <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-xl p-5 border border-gray-200 space-y-4">
+                  <div className="bg-canvas rounded-xl p-5 border border-gray-200 space-y-4">
                     <div className="flex items-center gap-2 mb-2">
                       <div className="w-8 h-8 rounded-lg bg-gray-700 flex items-center justify-center">
                         <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -671,7 +672,7 @@ const AdminVerifications: React.FC = () => {
                       <button
                         onClick={handleApproveLawyer}
                         disabled={actionLoading}
-                        className="flex items-center justify-center gap-2 px-6 py-4 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex items-center justify-center gap-2 px-6 py-4 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -681,7 +682,7 @@ const AdminVerifications: React.FC = () => {
                       <button
                         onClick={handleRejectLawyer}
                         disabled={actionLoading}
-                        className="flex items-center justify-center gap-2 px-6 py-4 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex items-center justify-center gap-2 px-6 py-4 bg-rose-700 hover:bg-rose-800 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
