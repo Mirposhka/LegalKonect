@@ -3,6 +3,7 @@ import React, { createContext, useState, useContext, useEffect, ReactNode } from
 import axios from 'axios';
 import api from '../services/api';
 import { cacheService } from '../services/cacheService';
+import { clearAdminCache } from '../services/adminApi';
 
 interface Lawyer {
   id: number;
@@ -47,6 +48,7 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, password: string) => Promise<string>;
   register: (userData: RegisterData) => Promise<void>;
+  setSession: (token: string, user: User) => string;
   logout: () => void;
   updateUser: (userData: Partial<User>) => void;
 }
@@ -275,18 +277,54 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const setSession = (newToken: string, newUser: User): string => {
+    cacheService.clear();
+    clearAdminCache();
+
+    if (newUser.role === 'admin' || newUser.role === 'super_admin') {
+      sessionStorage.setItem('admin_token', newToken);
+      sessionStorage.setItem('admin', JSON.stringify({
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+      }));
+    }
+
+    localStorage.setItem('token', newToken);
+    localStorage.setItem('user', JSON.stringify(newUser));
+    setToken(newToken);
+    setUser(newUser);
+    api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+
+    if (newUser.role === 'admin' || newUser.role === 'super_admin') {
+      return '/admin';
+    }
+    if (newUser.lawyer) {
+      if (newUser.lawyer.verification_status === 'rejected') return '/verification-rejected';
+      if (newUser.lawyer.status === 'pending') return '/pending-approval';
+      return '/lawyer/dashboard';
+    }
+    return '/lawyers';
+  };
+
   const logout = () => {
-    console.log('Logging out user...');
-    // Clear storage and API header first
+    const activeToken = localStorage.getItem('token');
+    if (activeToken) {
+      api.post('/auth/logout').catch(() => {});
+    }
+
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    sessionStorage.removeItem('admin_token');
+    sessionStorage.removeItem('admin');
+    cacheService.clear();
+    clearAdminCache();
     delete api.defaults.headers.common['Authorization'];
-    
-    // Clean up any page styles that might interfere with navigation
+
     document.body.style.opacity = '1';
     document.body.style.transition = '';
-    
-    // Redirect immediately BEFORE React state updates to avoid ProtectedRoute redirect
+
     window.location.href = '/';
   };
 
@@ -304,6 +342,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         loading,
         login,
         register,
+        setSession,
         logout,
         updateUser,
       }}
