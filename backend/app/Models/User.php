@@ -129,18 +129,18 @@ class User extends Authenticatable
         if (!$this->profile_picture) {
             return null;
         }
-        
-        $disk = env('FILESYSTEM_DISK', 'public');
-        
-        // For R2 storage, use backend proxy to avoid CORS issues
-        if ($disk === 'r2' || $disk === 'r2-private') {
-            $apiUrl = env('APP_URL', 'http://localhost:8000');
-            $apiUrl = rtrim($apiUrl, '/');
-            $path = ltrim($this->profile_picture, '/');
-            return $apiUrl . '/api/storage/' . $path;
+
+        if (str_starts_with($this->profile_picture, 'http://') || str_starts_with($this->profile_picture, 'https://')) {
+            return $this->profile_picture;
         }
-        
-        // Fallback to Storage::url for local/public disk
-        return Storage::disk($disk)->url($this->profile_picture);
+
+        $disk = config('filesystems.default', 'public');
+        $path = ltrim($this->profile_picture, '/');
+
+        if ($disk === 'r2' || $disk === 'r2-private') {
+            return rtrim((string) config('app.url', 'http://localhost:8000'), '/') . '/api/storage/' . $path;
+        }
+
+        return Storage::disk($disk)->url($path);
     }
 }

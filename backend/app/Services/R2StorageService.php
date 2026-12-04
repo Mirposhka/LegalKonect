@@ -11,9 +11,9 @@ class R2StorageService
     /**
      * Upload file to R2 with retry logic
      */
-    public function uploadFile(UploadedFile $file, string $path, string $disk = null, int $maxRetries = 3): ?string
+    public function uploadFile(UploadedFile $file, string $path, ?string $disk = null, int $maxRetries = 3): ?string
     {
-        $disk = $disk ?? env('FILESYSTEM_DISK', 'public');
+        $disk = $disk ?? config('filesystems.default', 'public');
         $lastException = null;
 
         for ($attempt = 1; $attempt <= $maxRetries; $attempt++) {
@@ -63,9 +63,9 @@ class R2StorageService
     /**
      * Upload file content to R2 with retry logic
      */
-    public function uploadContent(string $content, string $path, string $disk = null, int $maxRetries = 3): ?string
+    public function uploadContent(string $content, string $path, ?string $disk = null, int $maxRetries = 3): ?string
     {
-        $disk = $disk ?? env('FILESYSTEM_DISK', 'public');
+        $disk = $disk ?? config('filesystems.default', 'public');
         $lastException = null;
 
         for ($attempt = 1; $attempt <= $maxRetries; $attempt++) {
@@ -110,13 +110,13 @@ class R2StorageService
     /**
      * Delete file from R2 with retry logic
      */
-    public function deleteFile(string $path, string $disk = null, int $maxRetries = 3): bool
+    public function deleteFile(string $path, ?string $disk = null, int $maxRetries = 3): bool
     {
         if (empty($path)) {
             return false;
         }
 
-        $disk = $disk ?? env('FILESYSTEM_DISK', 'public');
+        $disk = $disk ?? config('filesystems.default', 'public');
         $lastException = null;
 
         for ($attempt = 1; $attempt <= $maxRetries; $attempt++) {
@@ -160,14 +160,14 @@ class R2StorageService
     /**
      * Get file URL with fallback
      */
-    public function getUrl(string $path, string $disk = null): ?string
+    public function getUrl(string $path, ?string $disk = null): ?string
     {
         if (empty($path)) {
             return null;
         }
 
         try {
-            $disk = $disk ?? env('FILESYSTEM_DISK', 'public');
+            $disk = $disk ?? config('filesystems.default', 'public');
 
             // If it's already a full URL, return as is
             if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
@@ -192,14 +192,14 @@ class R2StorageService
     /**
      * Check if file exists in R2
      */
-    public function exists(string $path, string $disk = null): bool
+    public function exists(string $path, ?string $disk = null): bool
     {
         if (empty($path)) {
             return false;
         }
 
         try {
-            $disk = $disk ?? env('FILESYSTEM_DISK', 'public');
+            $disk = $disk ?? config('filesystems.default', 'public');
             return Storage::disk($disk)->exists($path);
         } catch (\Exception $e) {
             Log::warning('Failed to check R2 file existence', [
@@ -213,10 +213,10 @@ class R2StorageService
     /**
      * Get file size
      */
-    public function getSize(string $path, string $disk = null): ?int
+    public function getSize(string $path, ?string $disk = null): ?int
     {
         try {
-            $disk = $disk ?? env('FILESYSTEM_DISK', 'public');
+            $disk = $disk ?? config('filesystems.default', 'public');
             return Storage::disk($disk)->size($path);
         } catch (\Exception $e) {
             Log::warning('Failed to get R2 file size', [
@@ -230,10 +230,10 @@ class R2StorageService
     /**
      * Copy file within R2
      */
-    public function copy(string $from, string $to, string $disk = null): bool
+    public function copy(string $from, string $to, ?string $disk = null): bool
     {
         try {
-            $disk = $disk ?? env('FILESYSTEM_DISK', 'public');
+            $disk = $disk ?? config('filesystems.default', 'public');
             return Storage::disk($disk)->copy($from, $to);
         } catch (\Exception $e) {
             Log::error('Failed to copy R2 file', [
@@ -248,10 +248,10 @@ class R2StorageService
     /**
      * Move file within R2
      */
-    public function move(string $from, string $to, string $disk = null): bool
+    public function move(string $from, string $to, ?string $disk = null): bool
     {
         try {
-            $disk = $disk ?? env('FILESYSTEM_DISK', 'public');
+            $disk = $disk ?? config('filesystems.default', 'public');
             return Storage::disk($disk)->move($from, $to);
         } catch (\Exception $e) {
             Log::error('Failed to move R2 file', [
