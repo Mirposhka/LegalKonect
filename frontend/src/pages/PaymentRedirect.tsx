@@ -70,8 +70,8 @@ const PaymentRedirect: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-chambers-800"></div>
       </div>
     );
   }
@@ -104,7 +104,7 @@ const PaymentRedirect: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 sm:px-6 lg:px-8 pt-16">
+    <div className="min-h-screen bg-canvas px-4 sm:px-6 lg:px-8 pt-16">
       <div className="max-w-3xl mx-auto">
         {/* Success Icon */}
         <div className="text-center mb-8">
@@ -128,7 +128,7 @@ const PaymentRedirect: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-start">
               <div className="flex-shrink-0">
-                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-6 h-6 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
               </div>
@@ -145,7 +145,7 @@ const PaymentRedirect: React.FC = () => {
 
             <div className="flex items-start">
               <div className="flex-shrink-0">
-                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-6 h-6 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
@@ -162,7 +162,7 @@ const PaymentRedirect: React.FC = () => {
 
             <div className="flex items-start">
               <div className="flex-shrink-0">
-                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-6 h-6 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
@@ -190,13 +190,13 @@ const PaymentRedirect: React.FC = () => {
                   Payment Required
                 </h3>
                 <p className="text-yellow-800 mb-4">
-                  Please complete your payment to confirm your appointment. Your slot will be reserved for 24 hours.
+                  Please pay the reservation fee and upload your receipt to confirm your slot.
                 </p>
                 <button
                   onClick={handlePayNow}
-                  className="w-full sm:w-auto bg-green-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors shadow-lg hover:shadow-xl"
+                  className="w-full sm:w-auto bg-chambers-800 text-white px-7 py-2.5 rounded-lg font-semibold hover:bg-chambers-900 transition-colors"
                 >
-                  Pay Now - ₱{formatFee(appointment.consultation_fee)}
+                  Pay Reservation Fee - ₱{formatFee((appointment.lawyer as any)?.reservation_fee || 100)}
                 </button>
               </div>
             </div>
@@ -208,13 +208,13 @@ const PaymentRedirect: React.FC = () => {
           <div className="flex flex-col sm:flex-row gap-4">
             <button
               onClick={handleViewAppointments}
-              className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+              className="flex-1 bg-chambers-800 text-white px-6 py-3 rounded-lg font-semibold hover:bg-chambers-900 transition-colors"
             >
               View My Appointments
             </button>
             <button
               onClick={() => navigate('/lawyers')}
-              className="flex-1 bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold border-2 border-blue-600 hover:bg-blue-50 transition-colors"
+              className="flex-1 bg-white text-chambers-700 px-6 py-3 rounded-lg font-semibold border-2 border-chambers-800 hover:bg-chambers-50 transition-colors"
             >
               Book Another Appointment
             </button>
@@ -223,25 +223,25 @@ const PaymentRedirect: React.FC = () => {
           {/* Auto-redirect countdown */}
           <div className="mt-4 text-center">
             <p className="text-sm text-gray-500">
-              Redirecting to appointments in <span className="font-semibold text-blue-600">{countdown}</span> seconds...
+              Redirecting to appointments in <span className="font-semibold text-chambers-700">{countdown}</span> seconds...
             </p>
           </div>
         </div>
 
         {/* Next Steps */}
-        <div className="mt-8 bg-blue-50 rounded-2xl p-6">
+        <div className="mt-8 bg-chambers-50 rounded-2xl p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">What's Next?</h3>
           <ol className="space-y-3">
             <li className="flex items-start">
-              <span className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">1</span>
+              <span className="flex-shrink-0 w-6 h-6 bg-chambers-800 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">1</span>
               <span className="text-gray-700">Complete your payment to confirm the appointment</span>
             </li>
             <li className="flex items-start">
-              <span className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">2</span>
+              <span className="flex-shrink-0 w-6 h-6 bg-chambers-800 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">2</span>
               <span className="text-gray-700">You'll receive a confirmation email with meeting details</span>
             </li>
             <li className="flex items-start">
-              <span className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">3</span>
+              <span className="flex-shrink-0 w-6 h-6 bg-chambers-800 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">3</span>
               <span className="text-gray-700">Join the consultation at the scheduled time</span>
             </li>
           </ol>

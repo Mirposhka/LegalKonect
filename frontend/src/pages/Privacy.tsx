@@ -5,7 +5,7 @@ import { Scale, ArrowLeft } from 'lucide-react';
 
 const Privacy: React.FC = () => {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-canvas">
       {/* Header */}
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-4xl mx-auto px-6 py-6">
@@ -159,7 +159,7 @@ const Privacy: React.FC = () => {
               <h2 className="text-xl font-semibold text-gray-900 mb-3">6. Security</h2>
               <p className="text-gray-700 leading-relaxed">
                 We implement administrative, physical, and technical safeguards, including encryption, access controls, monitoring, and secure authentication. While we strive to protect your data, no system is fully secure. Report any suspected incidents to{' '}
-                <a href="mailto:privacy@legalkonect.com" className="text-blue-600 hover:text-blue-700 font-medium">privacy@legalkonect.com</a>.
+                <a href="mailto:privacy@legalkonect.com" className="text-chambers-700 hover:text-chambers-900 font-medium">privacy@legalkonect.com</a>.
               </p>
             </section>
 
@@ -175,7 +175,7 @@ const Privacy: React.FC = () => {
               </ul>
               <p className="text-gray-700 leading-relaxed mt-3">
                 For jurisdiction-specific rights, contact us at{' '}
-                <a href="mailto:privacy@legalkonect.com" className="text-blue-600 hover:text-blue-700 font-medium">privacy@legalkonect.com</a>.
+                <a href="mailto:privacy@legalkonect.com" className="text-chambers-700 hover:text-chambers-900 font-medium">privacy@legalkonect.com</a>.
               </p>
             </section>
 
@@ -207,7 +207,7 @@ const Privacy: React.FC = () => {
             <section className="border-t border-gray-200 pt-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-3">11. Contact Information</h2>
               <p className="text-gray-700">
-                Email: <a href="mailto:privacy@legalkonect.com" className="text-blue-600 hover:text-blue-700 font-medium">privacy@legalkonect.com</a>
+                Email: <a href="mailto:privacy@legalkonect.com" className="text-chambers-700 hover:text-chambers-900 font-medium">privacy@legalkonect.com</a>
               </p>
             </section>
           </div>

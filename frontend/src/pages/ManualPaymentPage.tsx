@@ -1,15 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import {
+  Calendar,
+  CreditCard,
+  Smartphone,
+  Landmark,
+  Upload,
+  CheckCircle2,
+  AlertTriangle,
+  AlertCircle,
+  Clock,
+  ArrowLeft,
+} from 'lucide-react';
 import api from '../services/api';
-import { STORAGE_URL } from '../config/api.config';
-
-// Helper to get full image URL
-const getImageUrl = (path: string | null | undefined): string | null => {
-  if (!path) return null;
-  if (path.startsWith('http')) return path;
-  if (path.startsWith('/storage')) return STORAGE_URL + path;
-  return STORAGE_URL + '/storage/' + path;
-};
+import { resolveStorageUrl } from '../config/api.config';
 
 interface PaymentMethod {
   gcash?: {
@@ -38,8 +42,6 @@ interface Appointment {
     last_name: string;
     reservation_fee?: number;
     payment_methods?: PaymentMethod;
-    preferred_payment_method?: string;
-    has_payment_info?: boolean;
   };
 }
 
@@ -59,52 +61,46 @@ const ManualPaymentPage: React.FC = () => {
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
-    fetchAppointmentAndPaymentInfo();
-  }, [appointmentId]);
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const appointmentRes = await api.get(`/appointments/${appointmentId}`);
+        const apt = appointmentRes.data.appointment;
+        setAppointment(apt);
 
-  const fetchAppointmentAndPaymentInfo = async () => {
-    try {
-      setLoading(true);
-      
-      // Fetch appointment details
-      const appointmentRes = await api.get(`/appointments/${appointmentId}`);
-      const apt = appointmentRes.data.appointment;
-      setAppointment(apt);
+        const paymentInfoRes = await api.get(`/lawyers/${apt.lawyer.id}/payment-info`);
+        const methods: PaymentMethod = paymentInfoRes.data.payment_methods || {};
+        setPaymentMethods(methods);
 
-      // Fetch lawyer's payment info
-      const paymentInfoRes = await api.get(`/lawyers/${apt.lawyer.id}/payment-info`);
-      setPaymentMethods(paymentInfoRes.data.payment_methods);
-      
-      // Set default payment method based on what's available
-      if (paymentInfoRes.data.payment_methods.gcash) {
-        setSelectedMethod('gcash');
-      } else if (paymentInfoRes.data.payment_methods.bank) {
-        setSelectedMethod('bank');
+        if (methods.gcash) {
+          setSelectedMethod('gcash');
+        } else if (methods.bank) {
+          setSelectedMethod('bank');
+        }
+      } catch {
+        setError('Failed to load appointment payment details.');
+      } finally {
+        setLoading(false);
       }
-    } catch (err: any) {
-      console.error('Error fetching data:', err);
-      setError('Failed to load appointment details');
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+    fetchData();
+  }, [appointmentId]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        setError('File size must be less than 5MB');
-        return;
-      }
-      setProofFile(file);
-      setProofPreview(URL.createObjectURL(file));
-      setError('');
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setError('File size must be less than 5MB.');
+      return;
     }
+    setProofFile(file);
+    setProofPreview(URL.createObjectURL(file));
+    setError('');
   };
 
   const handleUploadProof = async () => {
     if (!proofFile) {
-      setError('Please select a payment proof image');
+      setError('Please select a payment receipt image.');
       return;
     }
 
@@ -117,20 +113,17 @@ const ManualPaymentPage: React.FC = () => {
       formData.append('payment_method_used', selectedMethod);
 
       await api.post(`/appointments/${appointmentId}/upload-payment-proof`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
 
       setSuccess(true);
       setTimeout(() => {
         navigate('/appointments', {
-          state: { message: 'Payment proof uploaded! Waiting for lawyer confirmation.' }
+          state: { message: 'Payment proof uploaded. Waiting for lawyer confirmation.' },
         });
-      }, 2000);
+      }, 1800);
     } catch (err: any) {
-      console.error('Upload error:', err);
-      setError(err.response?.data?.message || 'Failed to upload payment proof');
+      setError(err.response?.data?.message || 'Failed to upload payment proof.');
     } finally {
       setUploading(false);
     }
@@ -138,10 +131,10 @@ const ManualPaymentPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-[70vh] flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading payment details...</p>
+          <div className="w-7 h-7 border-2 border-slate-300 border-t-chambers-800 rounded-full animate-spin mx-auto" />
+          <p className="mt-3 text-sm text-slate-600">Loading payment details...</p>
         </div>
       </div>
     );
@@ -149,17 +142,17 @@ const ManualPaymentPage: React.FC = () => {
 
   if (!appointment) {
     return (
-      <div className="min-h-screen bg-gray-50 pt-20">
-        <div className="max-w-2xl mx-auto px-4">
-          <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-            <p className="text-red-800 font-medium">{error || 'Appointment not found'}</p>
-            <button
-              onClick={() => navigate('/appointments')}
-              className="mt-4 text-red-600 hover:underline"
-            >
-              Go back to appointments
-            </button>
-          </div>
+      <div className="max-w-xl mx-auto px-4 py-12">
+        <div className="bg-white border border-rose-200 rounded-xl p-6 text-center">
+          <AlertCircle className="w-8 h-8 text-rose-600 mx-auto mb-3" />
+          <p className="text-sm font-medium text-slate-900">{error || 'Appointment not found.'}</p>
+          <button
+            type="button"
+            onClick={() => navigate('/appointments')}
+            className="mt-4 px-4 py-2 bg-chambers-800 text-white rounded-lg text-sm font-medium hover:bg-chambers-900"
+          >
+            Back to Appointments
+          </button>
         </div>
       </div>
     );
@@ -167,354 +160,278 @@ const ManualPaymentPage: React.FC = () => {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-xl p-10 max-w-md text-center">
-          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
+      <div className="min-h-[70vh] flex items-center justify-center px-4">
+        <div className="bg-white border border-line rounded-xl shadow-soft p-8 max-w-md w-full text-center">
+          <div className="w-12 h-12 bg-emerald-50 border border-emerald-200 rounded-full flex items-center justify-center mx-auto mb-4">
+            <CheckCircle2 className="w-6 h-6 text-emerald-700" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Payment Proof Uploaded!</h2>
-          <p className="text-gray-600 mb-6">
-            Your payment is being verified by the lawyer. You'll receive a notification once confirmed.
+          <h2 className="font-display text-2xl font-medium text-slate-900 mb-2">
+            Receipt Submitted
+          </h2>
+          <p className="text-sm text-slate-600 mb-4">
+            Your payment proof has been sent to the attorney for confirmation. You&apos;ll be notified once verified.
           </p>
-          <p className="text-sm text-gray-500">Redirecting to appointments...</p>
+          <p className="text-xs text-slate-400">Redirecting to your appointments...</p>
         </div>
       </div>
     );
   }
 
-  const hasGcash = paymentMethods?.gcash;
-  const hasBank = paymentMethods?.bank;
+  const hasGcash = !!paymentMethods?.gcash;
+  const hasBank = !!paymentMethods?.bank;
   const noPaymentMethods = !hasGcash && !hasBank;
+  const reservationFee = appointment.lawyer.reservation_fee || 100;
+  const balanceDue = Math.max(0, appointment.consultation_fee - reservationFee);
+
+  const AppointmentCard = (
+    <div className="bg-white border border-line rounded-xl p-6">
+      <h2 className="text-sm font-semibold text-slate-900 mb-4 flex items-center gap-2">
+        <Calendar className="w-4 h-4 text-slate-500" />
+        Appointment Summary
+      </h2>
+      <div className="space-y-3 text-sm">
+        <div className="flex justify-between">
+          <span className="text-slate-500">Attorney</span>
+          <span className="font-semibold text-slate-900">
+            Atty. {appointment.lawyer.first_name} {appointment.lawyer.last_name}
+          </span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-slate-500">Date &amp; Time</span>
+          <span className="font-medium text-slate-900 tabular-nums">
+            {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+            })}{' '}
+            · {appointment.appointment_time}
+          </span>
+        </div>
+        <div className="pt-3 border-t border-slate-100 flex justify-between">
+          <span className="text-slate-500">Total Consultation Fee</span>
+          <span className="font-semibold text-slate-900 tabular-nums">
+            ₱{appointment.consultation_fee.toLocaleString()}
+          </span>
+        </div>
+        <div className="bg-emerald-50/70 border border-emerald-200 rounded-lg p-3.5 flex items-center justify-between">
+          <div>
+            <p className="font-semibold text-slate-900 text-sm">Reservation Fee Due</p>
+            <p className="text-xs text-slate-600 tabular-nums">
+              ₱{balanceDue.toLocaleString()} balance due at consultation
+            </p>
+          </div>
+          <span className="text-lg font-bold text-emerald-700 tabular-nums">
+            ₱{reservationFee.toLocaleString()}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 pt-20 pb-10">
-      <div className="max-w-5xl mx-auto px-4">
-        {/* Header */}
-        <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Complete Your Payment</h1>
-          <p className="text-gray-600">
-            Pay directly to the lawyer's account and upload your receipt
-          </p>
-        </div>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <button
+        type="button"
+        onClick={() => navigate('/appointments')}
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 mb-5"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Back to Appointments
+      </button>
 
-        {/* Conditional Layout: Single column when no payment methods, Two columns otherwise */}
-        {noPaymentMethods ? (
-          /* Centered Single Column for No Payment Methods */
-          <div className="max-w-2xl mx-auto space-y-6">
-            {/* Appointment Summary Card */}
-            <div className="bg-white rounded-2xl shadow-lg p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="text-2xl">📅</span> Appointment Details
+      <div className="mb-7">
+        <h1 className="font-display text-3xl font-medium text-slate-900">
+          Complete Reservation Payment
+        </h1>
+        <p className="text-sm text-slate-600 mt-1">
+          Transfer the reservation fee directly to your attorney and upload your receipt for verification.
+        </p>
+      </div>
+
+      {noPaymentMethods ? (
+        <div className="max-w-xl space-y-5">
+          {AppointmentCard}
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 text-center">
+            <AlertTriangle className="w-7 h-7 text-amber-700 mx-auto mb-2.5" />
+            <h3 className="text-base font-semibold text-slate-900 mb-1">
+              Payment Account Not Yet Configured
+            </h3>
+            <p className="text-sm text-slate-700 mb-4">
+              This attorney hasn&apos;t added GCash or bank details yet. Please check back or contact them directly.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('/appointments')}
+              className="px-5 py-2 bg-chambers-800 text-white rounded-lg text-sm font-semibold hover:bg-chambers-900"
+            >
+              Return to Appointments
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="space-y-5">
+            {AppointmentCard}
+
+            <div className="bg-white border border-line rounded-xl p-6">
+              <h2 className="text-sm font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-slate-500" />
+                Payment Channel
               </h2>
-              <div className="space-y-3">
-                <div>
-                  <p className="text-sm text-gray-500">Lawyer</p>
-                  <p className="font-medium text-gray-900">
-                    Atty. {appointment.lawyer.first_name} {appointment.lawyer.last_name}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Date & Time</p>
-                  <p className="font-medium text-gray-900">
-                    {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
-                      month: 'long',
-                      day: 'numeric',
-                      year: 'numeric'
-                    })}
-                    <span className="text-gray-600 ml-2">{appointment.appointment_time}</span>
-                  </p>
-                </div>
+
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                {hasGcash && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMethod('gcash')}
+                    className={`p-3 rounded-lg border text-sm font-semibold transition-colors flex items-center justify-center gap-2 ${
+                      selectedMethod === 'gcash'
+                        ? 'border-chambers-800 bg-chambers-800 text-white'
+                        : 'border-line bg-white text-slate-700 hover:border-slate-400'
+                    }`}
+                  >
+                    <Smartphone className="w-4 h-4" />
+                    GCash
+                  </button>
+                )}
+                {hasBank && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMethod('bank')}
+                    className={`p-3 rounded-lg border text-sm font-semibold transition-colors flex items-center justify-center gap-2 ${
+                      selectedMethod === 'bank'
+                        ? 'border-chambers-800 bg-chambers-800 text-white'
+                        : 'border-line bg-white text-slate-700 hover:border-slate-400'
+                    }`}
+                  >
+                    <Landmark className="w-4 h-4" />
+                    Bank Transfer
+                  </button>
+                )}
               </div>
 
-              {/* Fee Summary */}
-              <div className="mt-4 pt-4 border-t border-gray-200">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-gray-600 text-sm">Total Fee</span>
-                  <span className="font-semibold">₱{appointment.consultation_fee.toLocaleString()}</span>
-                </div>
-                <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-3">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <p className="font-semibold text-gray-900 text-sm">Pay Now</p>
-                      <p className="text-xs text-gray-600">₱{(appointment.consultation_fee - (appointment.lawyer.reservation_fee || 100)).toLocaleString()} due at office</p>
+              <div className="bg-canvas border border-line rounded-lg p-4 space-y-2.5 text-sm">
+                {selectedMethod === 'gcash' && paymentMethods?.gcash && (
+                  <>
+                    {paymentMethods.gcash.qr_code && (
+                      <div className="mb-3 text-center">
+                        <img
+                          src={resolveStorageUrl(paymentMethods.gcash.qr_code) || ''}
+                          alt="GCash QR Code"
+                          className="w-44 h-44 mx-auto rounded-lg border border-line bg-white object-contain"
+                        />
+                        <p className="text-xs text-slate-500 mt-1.5">Scan with GCash app</p>
+                      </div>
+                    )}
+                    <div className="flex justify-between p-2.5 bg-white rounded-md border border-line/70">
+                      <span className="text-slate-500">GCash Number</span>
+                      <span className="font-mono font-semibold text-slate-900">{paymentMethods.gcash.number}</span>
                     </div>
-                    <span className="text-xl font-bold text-green-600">
-                      ₱{(appointment.lawyer.reservation_fee || 100).toLocaleString()}
-                    </span>
-                  </div>
+                    <div className="flex justify-between p-2.5 bg-white rounded-md border border-line/70">
+                      <span className="text-slate-500">Account Name</span>
+                      <span className="font-semibold text-slate-900">{paymentMethods.gcash.account_name}</span>
+                    </div>
+                  </>
+                )}
+
+                {selectedMethod === 'bank' && paymentMethods?.bank && (
+                  <>
+                    <div className="flex justify-between p-2.5 bg-white rounded-md border border-line/70">
+                      <span className="text-slate-500">Bank</span>
+                      <span className="font-semibold text-slate-900">{paymentMethods.bank.bank_name}</span>
+                    </div>
+                    <div className="flex justify-between p-2.5 bg-white rounded-md border border-line/70">
+                      <span className="text-slate-500">Account Number</span>
+                      <span className="font-mono font-semibold text-slate-900">{paymentMethods.bank.account_number}</span>
+                    </div>
+                    <div className="flex justify-between p-2.5 bg-white rounded-md border border-line/70">
+                      <span className="text-slate-500">Account Name</span>
+                      <span className="font-semibold text-slate-900">{paymentMethods.bank.account_name}</span>
+                    </div>
+                  </>
+                )}
+
+                <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-md text-xs text-amber-900">
+                  <strong>Exact amount to send:</strong> ₱{reservationFee.toLocaleString()}
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Payment Info Not Available */}
-            <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-center">
-              <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <svg className="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
+          <div className="bg-white border border-line rounded-xl p-6 h-fit">
+            <h2 className="text-sm font-semibold text-slate-900 mb-1 flex items-center gap-2">
+              <Upload className="w-4 h-4 text-slate-500" />
+              Upload Payment Proof
+            </h2>
+            <p className="text-xs text-slate-500 mb-4">
+              Attach a clear screenshot or photo of your completed transfer receipt.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className={`w-full border border-dashed rounded-xl p-6 text-center transition-colors ${
+                proofPreview
+                  ? 'border-emerald-300 bg-emerald-50/40'
+                  : 'border-slate-300 hover:border-slate-500 bg-canvas'
+              }`}
+            >
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              {proofPreview ? (
+                <div>
+                  <img
+                    src={proofPreview}
+                    alt="Selected payment receipt preview"
+                    className="max-h-52 mx-auto rounded-lg border border-line mb-3"
+                  />
+                  <p className="text-xs font-semibold text-emerald-700">
+                    Receipt selected — click Submit Payment Proof below
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Click to choose a different image</p>
+                </div>
+              ) : (
+                <div>
+                  <Upload className="w-7 h-7 text-slate-400 mx-auto mb-2.5" />
+                  <p className="text-sm font-medium text-slate-800">Choose receipt image</p>
+                  <p className="text-xs text-slate-500 mt-0.5">PNG or JPG, up to 5MB</p>
+                </div>
+              )}
+            </button>
+
+            {error && (
+              <div role="alert" className="mt-4 bg-rose-50 border border-rose-200 rounded-lg p-3 text-xs text-rose-800 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                {error}
               </div>
-              <h3 className="text-lg font-semibold text-amber-800 mb-2">Payment Info Not Available</h3>
-              <p className="text-amber-700 text-sm mb-4">
-                The lawyer hasn't set up payment accounts yet.
-              </p>
+            )}
+
+            <div className="mt-5 space-y-2.5">
               <button
-                onClick={() => navigate('/appointments')}
-                className="px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition text-sm"
+                type="button"
+                onClick={handleUploadProof}
+                disabled={!proofFile || uploading}
+                className="w-full py-2.5 px-4 bg-chambers-800 text-white rounded-lg text-sm font-semibold hover:bg-chambers-900 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors"
               >
-                Go Back
+                {uploading ? 'Submitting Receipt...' : 'Submit Payment Proof'}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/appointments')}
+                className="w-full py-2.5 px-4 border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors inline-flex items-center justify-center gap-1.5"
+              >
+                <Clock className="w-4 h-4" />
+                Pay Later
               </button>
             </div>
           </div>
-        ) : (
-          /* Two Column Layout when payment methods exist */
-          <div className="grid lg:grid-cols-2 gap-6">
-            {/* LEFT COLUMN - Appointment & Payment Method */}
-            <div className="space-y-6">
-              {/* Appointment Summary Card */}
-              <div className="bg-white rounded-2xl shadow-lg p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <span className="text-2xl">📅</span> Appointment Details
-                </h2>
-                <div className="space-y-3">
-                  <div>
-                    <p className="text-sm text-gray-500">Lawyer</p>
-                    <p className="font-medium text-gray-900">
-                      Atty. {appointment.lawyer.first_name} {appointment.lawyer.last_name}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500">Date & Time</p>
-                    <p className="font-medium text-gray-900">
-                      {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
-                        month: 'long',
-                        day: 'numeric',
-                        year: 'numeric'
-                      })}
-                      <span className="text-gray-600 ml-2">{appointment.appointment_time}</span>
-                    </p>
-                  </div>
-                </div>
-
-                {/* Fee Summary */}
-                <div className="mt-4 pt-4 border-t border-gray-200">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-gray-600 text-sm">Total Fee</span>
-                    <span className="font-semibold">₱{appointment.consultation_fee.toLocaleString()}</span>
-                  </div>
-                  <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-3">
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <p className="font-semibold text-gray-900 text-sm">Pay Now</p>
-                        <p className="text-xs text-gray-600">₱{(appointment.consultation_fee - (appointment.lawyer.reservation_fee || 100)).toLocaleString()} due at office</p>
-                      </div>
-                      <span className="text-xl font-bold text-green-600">
-                        ₱{(appointment.lawyer.reservation_fee || 100).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Payment Method Selection */}
-              <div className="bg-white rounded-2xl shadow-lg p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <span className="text-2xl">💳</span> Payment Method
-                </h2>
-
-                <div className="grid grid-cols-2 gap-3 mb-4">
-                  {hasGcash && (
-                    <button
-                      onClick={() => setSelectedMethod('gcash')}
-                      className={`p-3 rounded-xl border-2 transition-all ${
-                        selectedMethod === 'gcash'
-                          ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-200'
-                          : 'border-gray-200 hover:border-blue-300'
-                      }`}
-                    >
-                      <div className="text-2xl mb-1">📱</div>
-                      <p className="font-semibold text-gray-900 text-sm">GCash</p>
-                    </button>
-                  )}
-                  {hasBank && (
-                    <button
-                      onClick={() => setSelectedMethod('bank')}
-                      className={`p-3 rounded-xl border-2 transition-all ${
-                        selectedMethod === 'bank'
-                          ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-200'
-                          : 'border-gray-200 hover:border-blue-300'
-                      }`}
-                    >
-                      <div className="text-2xl mb-1">🏦</div>
-                      <p className="font-semibold text-gray-900 text-sm">Bank</p>
-                    </button>
-                  )}
-                </div>
-
-                {/* Payment Details */}
-                <div className="bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl p-4 border border-gray-200">
-                  {selectedMethod === 'gcash' && paymentMethods?.gcash && (
-                    <div>
-                      {paymentMethods.gcash.qr_code && (
-                        <div className="mb-3 text-center">
-                          <img
-                            src={getImageUrl(paymentMethods.gcash.qr_code) || ""}
-                            alt="GCash QR Code"
-                            className="w-48 h-48 mx-auto rounded-lg border-2 border-blue-300 shadow-md bg-white"
-                            style={{ objectFit: 'cover', objectPosition: 'center 25%' }}
-                          />
-                          <p className="text-xs text-gray-500 mt-2">Scan with GCash app</p>
-                        </div>
-                      )}
-
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center p-2 bg-white rounded-lg">
-                          <span className="text-gray-600 text-sm">Number</span>
-                          <span className="font-mono font-semibold text-sm">{paymentMethods.gcash.number}</span>
-                        </div>
-                        <div className="flex justify-between items-center p-2 bg-white rounded-lg">
-                          <span className="text-gray-600 text-sm">Name</span>
-                          <span className="font-semibold text-sm">{paymentMethods.gcash.account_name}</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {selectedMethod === 'bank' && paymentMethods?.bank && (
-                    <div className="space-y-2">
-                      <div className="flex justify-between items-center p-2 bg-white rounded-lg">
-                        <span className="text-gray-600 text-sm">Bank</span>
-                        <span className="font-semibold text-sm">{paymentMethods.bank.bank_name}</span>
-                      </div>
-                      <div className="flex justify-between items-center p-2 bg-white rounded-lg">
-                        <span className="text-gray-600 text-sm">Account #</span>
-                        <span className="font-mono font-semibold text-sm">{paymentMethods.bank.account_number}</span>
-                      </div>
-                      <div className="flex justify-between items-center p-2 bg-white rounded-lg">
-                        <span className="text-gray-600 text-sm">Name</span>
-                        <span className="font-semibold text-sm">{paymentMethods.bank.account_name}</span>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="mt-3 p-2 bg-amber-50 border border-amber-200 rounded-lg">
-                    <p className="text-xs text-amber-800">
-                      <strong>Send:</strong> ₱{(appointment.lawyer.reservation_fee || 100).toLocaleString()}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* RIGHT COLUMN - Upload & Actions */}
-            <div className="space-y-6">
-              {/* Upload Payment Proof */}
-              <div className="bg-white rounded-2xl shadow-lg p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <span className="text-2xl">📤</span> Upload Payment Proof
-                </h2>
-                <p className="text-gray-600 text-sm mb-4">
-                  After payment, upload a screenshot of your receipt.
-                </p>
-
-                <div
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
-                    proofPreview
-                      ? 'border-green-300 bg-green-50'
-                      : 'border-gray-300 hover:border-blue-400 hover:bg-blue-50'
-                  }`}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
-
-                  {proofPreview ? (
-                    <div>
-                      <img
-                        src={proofPreview}
-                        alt="Payment proof preview"
-                        className="max-h-48 mx-auto rounded-lg shadow-md mb-3"
-                      />
-                      <p className="text-green-600 font-medium text-sm">✓ Receipt uploaded</p>
-                      <p className="text-xs text-gray-500 mt-1">Click to change</p>
-                    </div>
-                  ) : (
-                    <div>
-                      <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                      </div>
-                      <p className="text-gray-600 font-medium text-sm">Click to upload receipt</p>
-                      <p className="text-xs text-gray-400 mt-1">PNG, JPG up to 5MB</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Error Message */}
-                {error && (
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-3 mt-4">
-                    <p className="text-red-700 text-sm flex items-center gap-2">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      {error}
-                    </p>
-                  </div>
-                )}
-
-                {/* Action Buttons */}
-                <div className="flex flex-col gap-3 mt-6">
-                  <button
-                    onClick={handleUploadProof}
-                    disabled={!proofFile || uploading}
-                    className="w-full px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
-                  >
-                    {uploading ? (
-                      <>
-                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                        Uploading...
-                      </>
-                    ) : (
-                      <>
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                        Submit Payment Proof
-                      </>
-                    )}
-                  </button>
-                  <button
-                    onClick={() => navigate('/appointments')}
-                    className="w-full px-6 py-3 border-2 border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition flex items-center justify-center gap-2"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Pay Later
-                  </button>
-                </div>
-
-                {/* Help Text */}
-                <div className="mt-4 text-center">
-                  <p className="text-xs text-gray-500">
-                    Need help?{' '}
-                    <a href="mailto:support@legalkonect.com" className="text-blue-600 hover:underline">
-                      support@legalkonect.com
-                    </a>
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

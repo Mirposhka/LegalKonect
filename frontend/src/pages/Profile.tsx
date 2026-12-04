@@ -37,6 +37,17 @@ const Profile: React.FC = () => {
     phone: user?.phone || '',
   });
 
+  // Keep form in sync when AuthContext refreshes profile data asynchronously
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        name: user.name || '',
+        email: user.email || '',
+        phone: user.phone || '',
+      });
+    }
+  }, [user]);
+
   // Temporary location state (not saved until "Done" is clicked)
   const [tempLocation, setTempLocation] = useState<{
     lat: number;
@@ -61,10 +72,14 @@ const Profile: React.FC = () => {
     setSuccess('');
 
     try {
-      // Extract city and province from address (basic extraction)
-      const addressParts = tempLocation.address.split(',');
-      const city = addressParts.length > 1 ? addressParts[addressParts.length - 3]?.trim() || 'Unknown' : 'Unknown';
-      const province = addressParts.length > 1 ? addressParts[addressParts.length - 2]?.trim() || 'Unknown' : 'Unknown';
+      // Extract city and province safely regardless of address segment count
+      const addressParts = tempLocation.address.split(',').map((s) => s.trim()).filter(Boolean);
+      const city = addressParts.length >= 3
+        ? addressParts[addressParts.length - 3]
+        : (addressParts[0] || 'Unknown');
+      const province = addressParts.length >= 2
+        ? addressParts[addressParts.length - 2]
+        : 'Unknown';
 
       const response = await api.post('/auth/location', {
         latitude: tempLocation.lat,
@@ -179,26 +194,26 @@ const Profile: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50/30 animate-fadeIn pt-16">
+    <div className="min-h-screen bg-canvas animate-fadeIn pt-16">
       <div className="max-w-screen-2xl mx-auto px-6 lg:px-12 py-8">
         {/* Header - upper left with gradient accent */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg">
+            <div className="w-10 h-10 rounded-xl bg-chambers-800 flex items-center justify-center shadow-lg">
               <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
             </div>
             <h1 className="text-3xl font-bold text-gray-900">Profile Settings</h1>
           </div>
-          <p className="text-base text-gray-500 ml-13">Manage your account information and location</p>
+          <p className="text-base text-gray-500">Manage your account information and location</p>
         </div>
 
         {/* Content wrapper - full width */}
         <div>
           {/* Success Message */}
           {success && (
-            <div className="mb-6 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl p-4 shadow-sm animate-slideDown">
+            <div className="mb-6 bg-emerald-50 border border-green-200 rounded-xl p-4 shadow-sm animate-slideDown">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
                   <svg className="h-5 w-5 text-green-600" viewBox="0 0 20 20" fill="currentColor">
@@ -212,7 +227,7 @@ const Profile: React.FC = () => {
 
           {/* Error Message */}
           {error && (
-            <div className="mb-6 bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-xl p-4 shadow-sm animate-shake">
+            <div className="mb-6 bg-rose-50 border border-red-200 rounded-xl p-4 shadow-sm animate-shake">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
@@ -234,7 +249,7 @@ const Profile: React.FC = () => {
         {/* Main Card */}
         <div className="bg-white border border-gray-200/80 rounded-2xl shadow-soft overflow-hidden">
           {/* Profile Header Section */}
-          <div className="p-4 sm:p-8 border-b border-gray-100 bg-gradient-to-r from-blue-50/50 via-indigo-50/30 to-purple-50/20">
+          <div className="p-5 sm:p-7 border-b border-line bg-white">
             <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
               <ProfilePictureUpload
                 currentPicture={user?.profile_picture_url || user?.profile_picture}
@@ -246,7 +261,7 @@ const Profile: React.FC = () => {
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900 break-words">{user?.name || 'Your Name'}</h2>
                 <p className="text-sm sm:text-base text-gray-500 mt-1 break-all">{user?.email}</p>
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3 mt-3 sm:mt-4">
-                  <span className="inline-flex items-center px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-sm">
+                  <span className="inline-flex items-center px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-chambers-800 text-white shadow-sm">
                     <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
@@ -275,7 +290,7 @@ const Profile: React.FC = () => {
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg className="w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 text-gray-400 group-focus-within:text-chambers-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                   </div>
@@ -285,7 +300,7 @@ const Profile: React.FC = () => {
                     type="text"
                     value={formData.name}
                     onChange={handleChange}
-                    className="w-full pl-12 pr-4 py-3.5 text-base border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-200 hover:border-gray-300"
+                    className="w-full pl-12 pr-4 py-3.5 text-base border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-chambers-800/20/10 focus:border-chambers-700 transition-all duration-200 hover:border-gray-300"
                     placeholder="Enter your full name"
                   />
                 </div>
@@ -298,7 +313,7 @@ const Profile: React.FC = () => {
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg className="w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 text-gray-400 group-focus-within:text-chambers-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                   </div>
@@ -308,7 +323,7 @@ const Profile: React.FC = () => {
                     type="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full pl-12 pr-4 py-3.5 text-base border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-200 hover:border-gray-300"
+                    className="w-full pl-12 pr-4 py-3.5 text-base border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-chambers-800/20/10 focus:border-chambers-700 transition-all duration-200 hover:border-gray-300"
                     placeholder="your.email@example.com"
                   />
                 </div>
@@ -321,7 +336,7 @@ const Profile: React.FC = () => {
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg className="w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 text-gray-400 group-focus-within:text-chambers-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                     </svg>
                   </div>
@@ -331,7 +346,7 @@ const Profile: React.FC = () => {
                     type="tel"
                     value={formData.phone}
                     onChange={handleChange}
-                    className="w-full pl-12 pr-4 py-3.5 text-base border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-200 hover:border-gray-300"
+                    className="w-full pl-12 pr-4 py-3.5 text-base border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-chambers-800/20/10 focus:border-chambers-700 transition-all duration-200 hover:border-gray-300"
                     placeholder="+63 912 345 6789"
                   />
                 </div>
@@ -357,10 +372,10 @@ const Profile: React.FC = () => {
 
             {/* Map Section - Always Visible */}
             <div className="mt-8">
-              <div className="p-6 bg-gradient-to-br from-gray-50 to-blue-50/30 border-2 border-gray-200 rounded-2xl">
+              <div className="p-5 bg-canvas border border-line rounded-xl">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
-                    <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-8 h-8 rounded-lg bg-chambers-100 flex items-center justify-center">
+                    <svg className="w-4 h-4 text-chambers-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                     </svg>
                   </div>
@@ -377,7 +392,7 @@ const Profile: React.FC = () => {
                     type="button"
                     onClick={handleSaveLocation}
                     disabled={loading}
-                    className="px-6 py-2.5 text-base bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-blue-800 disabled:from-gray-300 disabled:to-gray-400 shadow-md hover:shadow-lg disabled:shadow-none transition-all duration-200 flex items-center gap-2"
+                    className="px-6 py-2.5 text-base bg-chambers-800 text-white font-semibold rounded-xl hover:bg-chambers-900 disabled:from-gray-300 disabled:to-gray-400 shadow-md hover:shadow-lg disabled:shadow-none transition-all duration-200 flex items-center gap-2"
                   >
                     {loading ? (
                       <>
@@ -405,7 +420,7 @@ const Profile: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="px-8 py-3.5 text-base bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed shadow-button hover:shadow-button-hover transition-all duration-200 flex items-center gap-2"
+                className="px-8 py-3.5 text-base bg-chambers-800 text-white font-semibold rounded-xl hover:bg-chambers-900 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed hover: transition-all duration-200 flex items-center gap-2"
               >
                 {loading ? (
                   <>

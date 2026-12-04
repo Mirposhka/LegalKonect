@@ -336,6 +336,7 @@ const LawyerRegister = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept': 'application/json',
         },
         body: JSON.stringify({
           name: `${formData.first_name} ${formData.last_name}`,
@@ -475,10 +476,10 @@ const LawyerRegister = () => {
           if (cleanupResponse.ok) {
             console.log('✅ Orphaned user account cleaned up successfully - you can try again with the same email');
           } else {
-            console.error('⚠️ Failed to cleanup orphaned user account - email may be locked');
+            console.error('Failed to cleanup orphaned user account - email may be locked');
           }
         } catch (cleanupError) {
-          console.error('❌ Cleanup request failed:', cleanupError);
+          console.error('Cleanup request failed:', cleanupError);
           // Continue with error handling even if cleanup fails
         }
 
@@ -501,12 +502,12 @@ const LawyerRegister = () => {
           // Set error banner with specific message
           const errorMessage = validationErrors[firstErrorKey];
           if (firstErrorKey === 'license_number' && errorMessage.includes('already')) {
-            setErrorBanner('⚠️ This license number is already registered in our system. Please verify your license number or contact support if you believe this is an error.');
+            setErrorBanner('This license number is already registered in our system. Please verify your license number or contact support if you believe this is an error.');
           } else if (firstErrorKey === 'ibp_number' && errorMessage.includes('already')) {
-            setErrorBanner('⚠️ This IBP number is already registered in our system. Please verify your IBP number or contact support if you believe this is an error.');
+            setErrorBanner('This IBP number is already registered in our system. Please verify your IBP number or contact support if you believe this is an error.');
           } else {
             const fieldName = firstErrorKey.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-            setErrorBanner(`⚠️ ${fieldName}: ${errorMessage}`);
+            setErrorBanner(`${fieldName}: ${errorMessage}`);
           }
 
           return; // Don't throw, just return to show errors
@@ -518,7 +519,7 @@ const LawyerRegister = () => {
       setSuccess(true);
 
     } catch (error: any) {
-      setErrorBanner(`❌ Registration failed: ${error.message || 'Please try again.'}`);
+      setErrorBanner(`Registration failed: ${error.message || 'Please try again.'}`);
       setErrors({ submit: error.message || 'Registration failed. Please try again.' });
     } finally {
       setLoading(false);
@@ -527,7 +528,7 @@ const LawyerRegister = () => {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-8 max-w-md w-full text-center">
           <div className="w-20 h-20 bg-green-50 border border-green-200 rounded-lg flex items-center justify-center mx-auto mb-6">
             <Award className="w-10 h-10 text-green-600" />
@@ -539,7 +540,7 @@ const LawyerRegister = () => {
           </p>
           <a
             href="/login"
-            className="inline-block bg-blue-600 text-white px-8 py-3 rounded-md font-medium hover:bg-blue-700 transition-colors"
+            className="inline-block bg-chambers-800 text-white px-8 py-3 rounded-md font-medium hover:bg-chambers-900 transition-colors"
           >
             Go to Login
           </a>
@@ -580,8 +581,8 @@ const LawyerRegister = () => {
           color: #1f2937;
         }
       `}</style>
-      <div className="min-h-screen bg-gray-50 py-12 px-4 animate-in fade-in duration-500">
-      <div className="max-w-3xl mx-auto animate-in slide-in-from-bottom-4 duration-700">
+      <div className="min-h-screen bg-canvas py-12 px-4 animate-fade-in">
+      <div className="max-w-3xl mx-auto">
         {/* Smart Back Button */}
         <button
           onClick={handleBack}
@@ -616,7 +617,7 @@ const LawyerRegister = () => {
               <React.Fragment key={num}>
                 <div className="flex flex-col items-center gap-2">
                   <div className={`w-10 h-10 rounded-full flex items-center justify-center font-medium text-sm transition-colors ${
-                    step >= num ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
+                    step >= num ? 'bg-chambers-800 text-white' : 'bg-gray-200 text-gray-600'
                   }`}>
                     {num}
                   </div>
@@ -628,7 +629,7 @@ const LawyerRegister = () => {
                 </div>
                 {index < 4 && (
                   <div className={`flex-1 h-0.5 mx-2 transition-colors ${
-                    step > num ? 'bg-blue-600' : 'bg-gray-200'
+                    step > num ? 'bg-chambers-800' : 'bg-gray-200'
                   }`} />
                 )}
               </React.Fragment>
@@ -674,7 +675,7 @@ const LawyerRegister = () => {
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                     placeholder="your.email@example.com"
                   />
                 </div>
@@ -692,7 +693,7 @@ const LawyerRegister = () => {
                     name="password"
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                     placeholder="Min. 8 characters"
                   />
                   <button
@@ -724,7 +725,7 @@ const LawyerRegister = () => {
                     name="password_confirmation"
                     value={formData.password_confirmation}
                     onChange={handleInputChange}
-                    className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                     placeholder="Re-enter password"
                   />
                   <button
@@ -753,7 +754,7 @@ const LawyerRegister = () => {
                     name="phone"
                     value={formData.phone}
                     onChange={handleInputChange}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                     placeholder="+63 912 345 6789"
                   />
                 </div>
@@ -769,17 +770,17 @@ const LawyerRegister = () => {
                     type="checkbox"
                     checked={agreedToTerms}
                     onChange={(e) => setAgreedToTerms(e.target.checked)}
-                    className="w-4 h-4 text-blue-600 rounded focus:ring-blue-600 border-gray-300 cursor-pointer"
+                    className="w-4 h-4 text-chambers-700 rounded focus:ring-chambers-800/20 border-gray-300 cursor-pointer"
                   />
                 </div>
                 <div className="ml-3">
                   <label htmlFor="terms" className="text-sm text-gray-700 cursor-pointer">
                     I agree to the{' '}
-                    <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-blue-600 hover:text-blue-700 transition-colors">
+                    <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-chambers-700 hover:text-chambers-900 transition-colors">
                       Terms and Conditions
                     </a>
                     {' '}and{' '}
-                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-blue-600 hover:text-blue-700 transition-colors">
+                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-chambers-700 hover:text-chambers-900 transition-colors">
                       Privacy Policy
                     </a>
                   </label>
@@ -805,7 +806,7 @@ const LawyerRegister = () => {
                       name="first_name"
                       value={formData.first_name}
                       onChange={handleInputChange}
-                      className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                      className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                       placeholder="Juan"
                     />
                   </div>
@@ -821,7 +822,7 @@ const LawyerRegister = () => {
                     name="last_name"
                     value={formData.last_name}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                     placeholder="Dela Cruz"
                   />
                   {errors.last_name && <p className="mt-1 text-sm text-red-600">{errors.last_name}</p>}
@@ -839,7 +840,7 @@ const LawyerRegister = () => {
                     value={formData.bio}
                     onChange={handleInputChange}
                     rows={5}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent resize-none"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent resize-none"
                     placeholder="Tell clients about your experience, expertise, and what makes you unique... (minimum 50 characters if provided)"
                   />
                 </div>
@@ -867,7 +868,7 @@ const LawyerRegister = () => {
                     className={`w-full pl-10 pr-4 py-3 border rounded-md focus:ring-2 focus:border-transparent ${
                       errors.license_number
                         ? 'border-red-500 focus:ring-red-500 bg-red-50'
-                        : 'border-gray-300 focus:ring-blue-600'
+                        : 'border-gray-300 focus:ring-chambers-800/20'
                     }`}
                     placeholder="e.g., 1234567"
                   />
@@ -892,7 +893,7 @@ const LawyerRegister = () => {
                       name="years_experience"
                       value={formData.years_experience}
                       onChange={handleInputChange}
-                      className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                      className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                       placeholder="5"
                       min="0"
                     />
@@ -911,7 +912,7 @@ const LawyerRegister = () => {
                       name="hourly_rate"
                       value={formData.hourly_rate}
                       onChange={handleInputChange}
-                      className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                      className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                       placeholder="1000"
                       min="0"
                       step="100"
@@ -931,7 +932,7 @@ const LawyerRegister = () => {
                       key={spec.id}
                       className={`flex items-center p-4 border-2 rounded-lg cursor-pointer transition ${
                         formData.specialization_ids.includes(spec.id)
-                          ? 'border-blue-600 bg-blue-50'
+                          ? 'border-chambers-800 bg-chambers-50'
                           : 'border-gray-200 hover:border-gray-300'
                       }`}
                     >
@@ -939,7 +940,7 @@ const LawyerRegister = () => {
                         type="checkbox"
                         checked={formData.specialization_ids.includes(spec.id)}
                         onChange={() => handleSpecializationToggle(spec.id)}
-                        className="w-4 h-4 text-blue-600 rounded focus:ring-blue-600"
+                        className="w-4 h-4 text-chambers-700 rounded focus:ring-chambers-800/20"
                       />
                       <span className="ml-3 text-sm font-medium text-gray-900">{spec.name}</span>
                     </label>
@@ -966,7 +967,7 @@ const LawyerRegister = () => {
                     name="office_address"
                     value={formData.office_address}
                     onChange={handleInputChange}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                     placeholder="Start typing your office address..."
                     autoComplete="off"
                   />
@@ -986,7 +987,7 @@ const LawyerRegister = () => {
                     name="office_phone"
                     value={formData.office_phone}
                     onChange={handleInputChange}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                     placeholder="+63 88 123 4567"
                   />
                 </div>
@@ -999,8 +1000,8 @@ const LawyerRegister = () => {
             <div className="space-y-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-6">Verification Documents</h2>
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                <p className="text-sm text-blue-800">
+              <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-4 mb-6">
+                <p className="text-sm text-chambers-900">
                   <strong>Required:</strong> Please provide your Roll of Attorneys credentials and upload verification documents.
                   All documents will be securely reviewed by our admin team.
                 </p>
@@ -1020,7 +1021,7 @@ const LawyerRegister = () => {
                     className={`w-full pl-10 pr-4 py-3 border rounded-md focus:ring-2 focus:border-transparent ${
                       errors.ibp_number
                         ? 'border-red-500 focus:ring-red-500 bg-red-50'
-                        : 'border-gray-300 focus:ring-blue-600'
+                        : 'border-gray-300 focus:ring-chambers-800/20'
                     }`}
                     placeholder="e.g., 1234567"
                   />
@@ -1042,7 +1043,7 @@ const LawyerRegister = () => {
                   name="prc_license_number"
                   value={formData.prc_license_number}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
                   placeholder="e.g., 1234567"
                 />
               </div>
@@ -1056,7 +1057,7 @@ const LawyerRegister = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     IBP Card * (Front and Back)
                   </label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-md p-4 hover:border-blue-600 transition-colors">
+                  <div className="border-2 border-dashed border-gray-300 rounded-md p-4 hover:border-chambers-800 transition-colors">
                     <input
                       type="file"
                       id="ibp_card"
@@ -1089,7 +1090,7 @@ const LawyerRegister = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Valid Government ID *
                   </label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-md p-4 hover:border-blue-600 transition-colors">
+                  <div className="border-2 border-dashed border-gray-300 rounded-md p-4 hover:border-chambers-800 transition-colors">
                     <input
                       type="file"
                       id="government_id"
@@ -1122,7 +1123,7 @@ const LawyerRegister = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     PRC License (Optional)
                   </label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-md p-4 hover:border-blue-600 transition-colors">
+                  <div className="border-2 border-dashed border-gray-300 rounded-md p-4 hover:border-chambers-800 transition-colors">
                     <input
                       type="file"
                       id="prc_license"
@@ -1155,7 +1156,7 @@ const LawyerRegister = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Certificate of Good Standing (Optional)
                   </label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-md p-4 hover:border-blue-600 transition-colors">
+                  <div className="border-2 border-dashed border-gray-300 rounded-md p-4 hover:border-chambers-800 transition-colors">
                     <input
                       type="file"
                       id="good_standing_cert"
@@ -1213,7 +1214,7 @@ const LawyerRegister = () => {
               <button
                 type="button"
                 onClick={handleNext}
-                className="ml-auto px-6 py-3 bg-blue-600 text-white rounded-md font-medium hover:bg-blue-700 transition-colors"
+                className="ml-auto px-6 py-3 bg-chambers-800 text-white rounded-md font-medium hover:bg-chambers-900 transition-colors"
               >
                 Next
               </button>
@@ -1222,7 +1223,7 @@ const LawyerRegister = () => {
                 type="button"
                 onClick={handleSubmit}
                 disabled={loading}
-                className="ml-auto px-6 py-3 bg-blue-600 text-white rounded-md font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="ml-auto px-6 py-3 bg-chambers-800 text-white rounded-md font-medium hover:bg-chambers-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? 'Submitting...' : 'Submit Registration'}
               </button>
@@ -1233,7 +1234,7 @@ const LawyerRegister = () => {
         <div className="text-center mt-6">
           <p className="text-gray-600">
             Already have an account?{' '}
-            <a href="/login" className="text-blue-600 font-semibold hover:underline">
+            <a href="/login" className="text-chambers-700 font-semibold hover:underline">
               Login here
             </a>
           </p>
