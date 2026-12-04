@@ -53,20 +53,29 @@ class GoogleCalendarController extends Controller
             $code = $request->query('code');
             $state = $request->query('state');
 
+            $frontendUrl = rtrim(config('app.frontend_url', 'http://localhost:3000'), '/');
+
             if (!$code) {
-                return redirect(config('app.frontend_url', 'http://localhost:5173') . '/lawyer/calendar?error=no_code');
+                return redirect($frontendUrl . '/lawyer/calendar?error=no_code');
             }
 
-            // Decode state parameter to get user ID
+            // Verify HMAC-signed state parameter (expires after 15 minutes)
             $userId = null;
-            if ($state) {
-                $stateData = json_decode(base64_decode($state), true);
-                $userId = $stateData['user_id'] ?? null;
+            if ($state && str_contains($state, '.')) {
+                [$payload, $sig] = explode('.', $state, 2);
+                $expectedSig = hash_hmac('sha256', $payload, (string) config('app.key'));
+                if (hash_equals($expectedSig, $sig)) {
+                    $stateData = json_decode(base64_decode($payload), true);
+                    $ts = $stateData['timestamp'] ?? 0;
+                    if (is_array($stateData) && abs(time() - $ts) <= 900) {
+                        $userId = $stateData['user_id'] ?? null;
+                    }
+                }
             }
 
             if (!$userId) {
-                Log::error('Google Calendar callback: No user ID in state');
-                return redirect(config('app.frontend_url', 'http://localhost:5173') . '/lawyer/calendar?error=invalid_state');
+                Log::error('Google Calendar callback: Invalid or expired OAuth state');
+                return redirect($frontendUrl . '/lawyer/calendar?error=invalid_state');
             }
 
             // Find the user
@@ -74,7 +83,7 @@ class GoogleCalendarController extends Controller
 
             if (!$user || !$user->lawyer) {
                 Log::error('Google Calendar callback: User not found or not a lawyer', ['user_id' => $userId]);
-                return redirect(config('app.frontend_url', 'http://localhost:5173') . '/lawyer/calendar?error=not_lawyer');
+                return redirect($frontendUrl . '/lawyer/calendar?error=not_lawyer');
             }
 
             // Exchange code for token
@@ -97,12 +106,12 @@ class GoogleCalendarController extends Controller
             Log::info('Google Calendar connected successfully', ['lawyer_id' => $lawyer->id, 'user_id' => $userId]);
 
             // Redirect back to frontend
-            return redirect(config('app.frontend_url', 'http://localhost:5173') . '/lawyer/calendar?success=true');
+            return redirect($frontendUrl . '/lawyer/calendar?success=true');
 
         } catch (\Exception $e) {
             Log::error('Google Calendar callback failed', ['error' => $e->getMessage()]);
 
-            return redirect(config('app.frontend_url', 'http://localhost:5173') . '/lawyer/calendar?error=callback_failed');
+            return redirect(rtrim(config('app.frontend_url', 'http://localhost:3000'), '/') . '/lawyer/calendar?error=callback_failed');
         }
     }
 

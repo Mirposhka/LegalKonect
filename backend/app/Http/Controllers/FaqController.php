@@ -326,13 +326,15 @@ public function searchAnalytics(Request $request)
         ->limit(20)
         ->get();
     
-    // Search trends (daily) - FIXED FOR SQL SERVER
+    // Search trends (daily) - portable across SQLite/MySQL/Postgres
     $trends = \DB::table('faq_searches')
-        ->select(\DB::raw('CAST(created_at AS DATE) as date'), \DB::raw('COUNT(*) as count'))
         ->where('created_at', '>=', now()->subDays($days))
-        ->groupBy(\DB::raw('CAST(created_at AS DATE)'))
-        ->orderBy('date', 'asc')
-        ->get();
+        ->pluck('created_at')
+        ->map(fn ($ts) => substr((string) $ts, 0, 10))
+        ->countBy()
+        ->sortKeys()
+        ->map(fn ($count, $date) => (object) ['date' => $date, 'count' => $count])
+        ->values();
     
     return response()->json([
         'top_searches' => $topSearches,

@@ -76,7 +76,7 @@ class LawyerDashboardController extends Controller
         // Get today's appointments
         $todayAppointments = $lawyer->appointments()
             ->with('user:id,name,email,phone,profile_picture')
-            ->where('appointment_date', now()->toDateString())
+            ->whereDate('appointment_date', now()->toDateString())
             ->whereIn('status', ['confirmed', 'pending'])
             ->orderBy('appointment_time', 'asc')
             ->get()
@@ -115,9 +115,9 @@ class LawyerDashboardController extends Controller
                     'status' => $apt->status,
                     'appointment_date' => $apt->appointment_date,
                     'created_at' => $apt->created_at->diffForHumans(),
-                    'amount' => $apt->status === 'completed' 
-                        ? ($apt->consultation_fee ?? 0) 
-                        : ($apt->reservation_fee ?? 0),
+                    'amount' => $apt->status === 'completed'
+                        ? ($apt->consultation_fee ?? 0)
+                        : ($lawyer->reservation_fee ?? 100),
                 ];
             });
 
@@ -277,21 +277,10 @@ class LawyerDashboardController extends Controller
 
         // Check if appointment date/time has passed
         try {
-            // Parse appointment datetime
-            $appointmentDateTime = \Carbon\Carbon::parse(
-                $appointment->appointment_date . ' ' . $appointment->appointment_time
-            );
-            
-            $now = \Carbon\Carbon::now();
-            
-            // Log for debugging
-            \Log::info('Appointment completion check', [
-                'appointment_id' => $appointmentId,
-                'appointment_datetime' => $appointmentDateTime->toDateTimeString(),
-                'current_datetime' => $now->toDateTimeString(),
-                'is_future' => $appointmentDateTime->isFuture()
-            ]);
-            
+            $dateOnly = \Carbon\Carbon::parse($appointment->appointment_date)->format('Y-m-d');
+            $timeOnly = substr((string) $appointment->appointment_time, 0, 5);
+            $appointmentDateTime = \Carbon\Carbon::parse($dateOnly . ' ' . $timeOnly, 'Asia/Manila');
+
             if ($appointmentDateTime->isFuture()) {
                 return response()->json([
                     'error' => 'Cannot complete an appointment that hasn\'t occurred yet'
@@ -303,11 +292,11 @@ class LawyerDashboardController extends Controller
                 'date' => $appointment->appointment_date,
                 'time' => $appointment->appointment_time,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
             ]);
-            
-            // Allow completion if datetime parsing fails (fallback)
-            \Log::warning('Allowing completion due to datetime parse error');
+
+            return response()->json([
+                'error' => 'Unable to verify appointment schedule time'
+            ], 422);
         }
 
         $appointment->status = 'completed';
@@ -545,13 +534,12 @@ class LawyerDashboardController extends Controller
 
         // Handle profile photo upload
         if ($request->hasFile('profile_photo')) {
-            // Delete old profile photo if exists
+            $disk = config('filesystems.default', 'public');
             if ($lawyer->profile_photo) {
-                Storage::disk(env('FILESYSTEM_DISK', 'public'))->delete($lawyer->profile_photo);
+                Storage::disk($disk)->delete($lawyer->profile_photo);
             }
 
-            // Store new profile photo
-            $path = $request->file('profile_photo')->store('lawyers/' . $lawyer->id, env('FILESYSTEM_DISK', 'public'));
+            $path = $request->file('profile_photo')->store('lawyers/' . $lawyer->id, $disk);
             $lawyer->profile_photo = $path;
         }
 
@@ -571,6 +559,8 @@ class LawyerDashboardController extends Controller
             'office_hours' => $validated['office_hours'] ?? null,
             'is_available' => $validated['is_available'] ?? true,
         ]);
+
+        \Illuminate\Support\Facades\Cache::forget('lawyers_list_v1');
 
         // Also sync the name on the linked user record so admin / users list shows the updated name
         try {
@@ -808,8 +798,8 @@ class LawyerDashboardController extends Controller
         // Get appointments within the date range (include cancelled)
         $appointments = $lawyer->appointments()
             ->with('user')
-            ->where('appointment_date', '>=', $request->start_date)
-            ->where('appointment_date', '<=', $request->end_date)
+            ->whereDate('appointment_date', '>=', $request->start_date)
+            ->whereDate('appointment_date', '<=', $request->end_date)
             ->whereIn('status', ['pending', 'confirmed', 'completed', 'cancelled'])
             ->orderBy('appointment_date')
             ->orderBy('appointment_time')
@@ -937,14 +927,15 @@ class LawyerDashboardController extends Controller
             ]);
 
             // Delete old QR if exists
+            $disk = config('filesystems.default', 'public');
             if ($lawyer->gcash_qr_code) {
-                Storage::disk(env('FILESYSTEM_DISK', 'public'))->delete($lawyer->gcash_qr_code);
+                Storage::disk($disk)->delete($lawyer->gcash_qr_code);
             }
 
             // Store new QR
             $file = $request->file('gcash_qr');
             $filename = 'gcash_qr_' . $lawyer->id . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('gcash_qr_codes', $filename, env('FILESYSTEM_DISK', 'public'));
+            $path = $file->storeAs('gcash_qr_codes', $filename, $disk);
 
             $lawyer->update(['gcash_qr_code' => $path]);
 
@@ -976,7 +967,7 @@ class LawyerDashboardController extends Controller
             }
 
             if ($lawyer->gcash_qr_code) {
-                Storage::disk(env('FILESYSTEM_DISK', 'public'))->delete($lawyer->gcash_qr_code);
+                Storage::disk(config('filesystems.default', 'public'))->delete($lawyer->gcash_qr_code);
                 $lawyer->update(['gcash_qr_code' => null]);
             }
 
@@ -1065,7 +1056,8 @@ class LawyerDashboardController extends Controller
                 'total_completed' => $lawyer->appointments()->where('status', 'completed')->count(),
                 'pending_confirmation' => $lawyer->appointments()
                     ->whereNotNull('payment_proof')
-                    ->where('payment_confirmed', false)
+                    ->whereNull('payment_confirmed')
+                    ->where('payment_status', '!=', 'paid')
                     ->whereIn('status', ['pending', 'confirmed'])
                     ->count(),
             ];
