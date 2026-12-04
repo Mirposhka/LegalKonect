@@ -8,7 +8,19 @@ interface GoogleSignInButtonProps {
   onError: (error: string) => void;
 }
 
-const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({ onSuccess, onError }) => {
+const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = (props) => {
+  if (!process.env.REACT_APP_GOOGLE_CLIENT_ID?.trim()) {
+    return (
+      <GoogleButton
+        onClick={() => props.onError('Google sign-in requires REACT_APP_GOOGLE_CLIENT_ID in frontend/.env.')}
+      />
+    );
+  }
+
+  return <ConfiguredGoogleSignInButton {...props} />;
+};
+
+const ConfiguredGoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({ onSuccess, onError }) => {
   const login = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
       try {
@@ -34,10 +46,13 @@ const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({ onSuccess, onEr
     },
   });
 
-  return (
+  return <GoogleButton onClick={() => login()} />;
+};
+
+const GoogleButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
     <button
       type="button"
-      onClick={() => login()}
+      onClick={onClick}
       className="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-gray-300 rounded-md bg-white hover:bg-gray-50 transition-colors text-gray-700 font-medium"
     >
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -48,7 +63,6 @@ const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({ onSuccess, onEr
       </svg>
       Continue with Google
     </button>
-  );
-};
+);
 
 export default GoogleSignInButton;

@@ -80,10 +80,10 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
         };
       case 'info':
         return {
-          icon: 'text-blue-400',
-          iconBg: 'bg-blue-500/20',
-          button: 'bg-blue-500 hover:bg-blue-600 focus:ring-blue-500',
-          buttonDisabled: 'bg-blue-500/50 cursor-not-allowed'
+          icon: 'text-chambers-600',
+          iconBg: 'bg-chambers-700/20',
+          button: 'bg-chambers-700 hover:bg-chambers-800 focus:ring-chambers-800/20',
+          buttonDisabled: 'bg-chambers-700/50 cursor-not-allowed'
         };
     }
   };
@@ -100,7 +100,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
       {/* Modal */}
       <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative bg-white rounded-2xl shadow-2xl max-w-md w-full border border-gray-200 transform transition-all animate-in zoom-in-95 duration-200">
+        <div className="relative bg-white rounded-2xl shadow-2xl max-w-md w-full border border-gray-200 transform transition-all animate-scale-in">
           {/* Icon */}
           <div className="flex items-center justify-center pt-8">
             <div className={`w-16 h-16 rounded-full ${colors.iconBg} flex items-center justify-center relative`}>
@@ -168,8 +168,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
               <div className="mb-4 p-4 bg-gray-50 rounded-xl border border-gray-200">
                 <div className="flex items-center gap-4">
                   {/* Avatar */}
-                  <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span className="text-white font-bold text-lg">
+                  <div className="w-12 h-12 bg-chambers-800 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <span className="text-white font-semibold text-base">
                       {userDetails.name?.charAt(0) || 'U'}
                     </span>
                   </div>
@@ -186,15 +186,15 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
                       {userDetails.type && (
                         <span className={`px-2 py-1 rounded text-xs font-medium ${
                           userDetails.type === 'Lawyer'
-                            ? 'bg-purple-100 text-purple-700'
-                            : 'bg-blue-100 text-blue-700'
+                            ? 'bg-brass-100 text-brass-700'
+                            : 'bg-chambers-100 text-chambers-800'
                         }`}>
                           {userDetails.type}
                         </span>
                       )}
                       {userDetails.appointments !== undefined && (
-                        <span className="text-xs text-gray-600">
-                          📅 {userDetails.appointments} appointment{userDetails.appointments !== 1 ? 's' : ''}
+                        <span className="text-xs text-slate-600 tabular-nums">
+                          {userDetails.appointments} appointment{userDetails.appointments !== 1 ? 's' : ''}
                         </span>
                       )}
                     </div>
@@ -209,17 +209,17 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             
             {/* Countdown Notice */}
             {requireCountdown && countdown > 0 && (
-              <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-yellow-700 text-sm font-medium">
-                  ⏱️ Please wait {countdown} second{countdown !== 1 ? 's' : ''} before confirming
+              <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                <p className="text-amber-800 text-sm font-medium tabular-nums">
+                  Please wait {countdown} second{countdown !== 1 ? 's' : ''} before confirming.
                 </p>
               </div>
             )}
 
             {requireCountdown && countdown === 0 && (
-              <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                <p className="text-green-700 text-sm font-medium">
-                  ✓ You can now proceed with this action
+              <div className="mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+                <p className="text-emerald-800 text-sm font-medium">
+                  You can now proceed with this action.
                 </p>
               </div>
             )}
@@ -238,7 +238,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
               disabled={!isEnabled}
               className={`flex-1 px-6 py-3 text-white rounded-lg font-medium transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 ${
                 isEnabled
-                  ? `${colors.button} transform hover:scale-[1.02]`
+                  ? `${colors.button} transform`
                   : colors.buttonDisabled
               }`}
             >

@@ -283,7 +283,7 @@ const LawyerCalendarView: React.FC<LawyerCalendarViewProps> = ({ onError, refres
 
   const getStatusBadge = (event: CalendarEvent): string | null => {
     if (event.status === 'cancelled') return '✗ Cancelled';
-    if (event.status === 'completed') return '✓ Completed';
+    if (event.status === 'completed') return 'Completed';
     if (event.payment_status === 'unpaid') return '⏳ Unpaid';
     return null;
   };
@@ -333,7 +333,7 @@ const LawyerCalendarView: React.FC<LawyerCalendarViewProps> = ({ onError, refres
             onClick={() => setView('week')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
               view === 'week'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-chambers-800 text-white'
                 : 'text-gray-600 bg-white border border-gray-300 hover:bg-gray-50'
             }`}
           >
@@ -343,7 +343,7 @@ const LawyerCalendarView: React.FC<LawyerCalendarViewProps> = ({ onError, refres
             onClick={() => setView('day')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
               view === 'day'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-chambers-800 text-white'
                 : 'text-gray-600 bg-white border border-gray-300 hover:bg-gray-50'
             }`}
           >
@@ -366,12 +366,12 @@ const LawyerCalendarView: React.FC<LawyerCalendarViewProps> = ({ onError, refres
                 <div
                   key={index}
                   className={`p-2 text-center border-r border-gray-200 ${
-                    formatDate(date) === formatDate(new Date()) ? 'bg-blue-50' : ''
+                    formatDate(date) === formatDate(new Date()) ? 'bg-chambers-50' : ''
                   }`}
                 >
                   <div className="text-xs font-medium text-gray-500">{days[date.getDay()].slice(0, 3)}</div>
                   <div className={`text-sm font-semibold ${
-                    formatDate(date) === formatDate(new Date()) ? 'text-blue-600' : 'text-gray-900'
+                    formatDate(date) === formatDate(new Date()) ? 'text-chambers-700' : 'text-gray-900'
                   }`}>
                     {date.getDate()}
                   </div>
@@ -392,7 +392,7 @@ const LawyerCalendarView: React.FC<LawyerCalendarViewProps> = ({ onError, refres
                       <div
                         key={dayIndex}
                         className={`p-1 min-h-[50px] border-r border-gray-200 ${
-                          formatDate(date) === formatDate(new Date()) ? 'bg-blue-50/30' : ''
+                          formatDate(date) === formatDate(new Date()) ? 'bg-chambers-50/30' : ''
                         }`}
                       >
                         {dayEvents.map(event => {
@@ -484,7 +484,7 @@ const LawyerCalendarView: React.FC<LawyerCalendarViewProps> = ({ onError, refres
               >
                 <div className={`text-sm font-medium ${getEventTextStyle(event)}`}>{event.summary}</div>
                 {event.status === 'completed' && (
-                  <div className="text-xs mt-0.5 font-medium text-green-700">✓ Completed</div>
+                  <div className="text-xs mt-0.5 font-medium text-emerald-700">Completed</div>
                 )}
                 {event.description && (
                   <div className="text-xs mt-1 text-gray-600">{event.description}</div>

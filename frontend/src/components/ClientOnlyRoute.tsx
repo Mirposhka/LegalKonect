@@ -1,58 +1,41 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { API_BASE_URL } from '../config/api.config';
+import React from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 interface ClientOnlyRouteProps {
   children: React.ReactNode;
 }
 
 const ClientOnlyRoute: React.FC<ClientOnlyRouteProps> = ({ children }) => {
-  const navigate = useNavigate();
-  const [isChecking, setIsChecking] = useState(true);
-  const [isClient, setIsClient] = useState(false);
+  const { user, loading } = useAuth();
 
-  useEffect(() => {
-    const checkUserType = async () => {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        setIsChecking(false);
-        return;
-      }
-
-      try {
-        const response = await axios.get(`${API_BASE_URL}/user`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-
-        // If user is a lawyer, redirect to lawyer dashboard immediately
-        if (response.data.lawyer) {
-          navigate('/lawyer/dashboard', { replace: true });
-        } else {
-          // User is a client, allow rendering
-          setIsClient(true);
-          setIsChecking(false);
-        }
-      } catch (err) {
-        console.error('Error checking user type:', err);
-        setIsChecking(false);
-      }
-    };
-
-    checkUserType();
-  }, [navigate]);
-
-  // Show loading state while checking
-  if (isChecking) {
+  if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-xl">Loading...</div>
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-chambers-800" />
       </div>
     );
   }
 
-  // Only render children if user is confirmed to be a client
-  return isClient ? <>{children}</> : null;
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (user.role === 'admin' || user.role === 'super_admin') {
+    return <Navigate to="/admin" replace />;
+  }
+
+  if (user.lawyer) {
+    if (user.lawyer.verification_status === 'rejected') {
+      return <Navigate to="/verification-rejected" replace />;
+    }
+    if (user.lawyer.status === 'pending') {
+      return <Navigate to="/pending-approval" replace />;
+    }
+    return <Navigate to="/lawyer/dashboard" replace />;
+  }
+
+  return <>{children}</>;
 };
 
 export default ClientOnlyRoute;
