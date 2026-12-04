@@ -1,11 +1,12 @@
 // src/App.tsx
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
 import { LawyersProvider } from './context/LawyersContext';
 import Navigation from './components/Navigation';
 import ProtectedRoute from './components/ProtectedRoute';
+import ClientOnlyRoute from './components/ClientOnlyRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -20,7 +21,6 @@ import Appointments from './pages/Appointments';
 import ManualPaymentPage from './pages/ManualPaymentPage';
 import PaymentRedirect from './pages/PaymentRedirect';
 import Cases from './pages/Cases';
-import ClientOnlyRoute from './components/ClientOnlyRoute';
 import FAQChatbot from './components/FAQChatbot';
 import LawyerRegister from './pages/LawyerRegister';
 import PendingApproval from './pages/PendingApproval';
@@ -49,133 +49,179 @@ import AdminFaqs from './pages/admin/AdminFaqs';
 import AdminVerifications from './pages/admin/AdminVerifications';
 import AdminManagement from './pages/admin/AdminManagement';
 
+function SuperAdminOnly({ children }: { children: React.ReactNode }) {
+  const adminRaw = sessionStorage.getItem('admin') || localStorage.getItem('user');
+  let role = '';
+  try {
+    role = adminRaw ? JSON.parse(adminRaw).role : '';
+  } catch {
+    role = '';
+  }
+  if (role !== 'super_admin') {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+  return <>{children}</>;
+}
+
 function AppContent() {
   const location = useLocation();
-  const isLawyerRoute = location.pathname.startsWith('/lawyer/');
-  const isAdminRoute = location.pathname.startsWith('/admin');
-  const isAuthRoute = location.pathname === '/login' ||
-                      location.pathname === '/register' ||
-                      location.pathname === '/forgot-password' ||
-                      location.pathname === '/reset-password' ||
-                      location.pathname === '/lawyer/register' ||
-                      location.pathname === '/pending-approval' ||
-                      location.pathname === '/verification-rejected' ||
-                      location.pathname === '/terms' ||
-                      location.pathname === '/privacy';
+  const isLawyerRegister = location.pathname === '/lawyer/register';
+  const isLawyerRoute =
+    !isLawyerRegister &&
+    (location.pathname === '/lawyer' || location.pathname.startsWith('/lawyer/'));
+  const isAdminRoute =
+    location.pathname === '/admin' || location.pathname.startsWith('/admin/');
+  const isAuthRoute =
+    location.pathname === '/login' ||
+    location.pathname === '/register' ||
+    location.pathname === '/forgot-password' ||
+    location.pathname === '/reset-password' ||
+    isLawyerRegister ||
+    location.pathname === '/pending-approval' ||
+    location.pathname === '/verification-rejected' ||
+    location.pathname === '/terms' ||
+    location.pathname === '/privacy';
 
   const showNavigation = !isLawyerRoute && !isAdminRoute && !isAuthRoute;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-canvas text-ink">
       {showNavigation && <Navigation />}
       <div className={showNavigation ? 'pt-16' : ''}>
         <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/lawyer/register" element={<LawyerRegister />} />
-        <Route path="/pending-approval" element={<PendingApproval />} />
-        <Route path="/verification-rejected" element={<VerificationRejected />} />
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <Profile />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/lawyers"
-          element={
-            <ProtectedRoute>
-              <LawyerSearch />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/lawyers/:id"
-          element={
-            <ProtectedRoute>
-              <LawyerDetail />
-            </ProtectedRoute>
-          }
-        />
-        <Route 
-          path="/appointments" 
-          element={
-            <ProtectedRoute>
-              <Appointments />
-            </ProtectedRoute>
-          } 
-        />
-        <Route
-          path="/appointments/:appointmentId/payment"
-          element={
-            <ProtectedRoute>
-              <ManualPaymentPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/appointments/:appointmentId/success"
-          element={
-            <ProtectedRoute>
-              <PaymentRedirect />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/cases"
-          element={
-            <ProtectedRoute>
-              <Cases />
-            </ProtectedRoute>
-          }
-        />
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/lawyer/register" element={<LawyerRegister />} />
+          <Route path="/pending-approval" element={<PendingApproval />} />
+          <Route path="/verification-rejected" element={<VerificationRejected />} />
 
-        {/* Protected Lawyer Dashboard Routes */}
-        <Route
-          path="/lawyer"
-          element={
-            <ProtectedRoute>
-              <LawyerLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route path="dashboard" element={<LawyerDashboard />} />
-          <Route path="appointments" element={<LawyerAppointments />} />
-          <Route path="cases" element={<LawyerCases />} />
-          <Route path="calendar" element={<LawyerGoogleCalendar />} />
-          <Route path="schedule" element={<LawyerWeeklySchedule />} />
-          <Route path="earnings" element={<LawyerTransactions />} />
-          <Route path="transactions" element={<LawyerTransactions />} />
-          <Route path="profile" element={<LawyerProfileSettings />} />
-        </Route>
+          {/* Client Routes */}
+          <Route
+            path="/profile"
+            element={
+              <ClientOnlyRoute>
+                <Profile />
+              </ClientOnlyRoute>
+            }
+          />
+          <Route
+            path="/lawyers"
+            element={
+              <ClientOnlyRoute>
+                <LawyerSearch />
+              </ClientOnlyRoute>
+            }
+          />
+          <Route
+            path="/lawyers/:id"
+            element={
+              <ClientOnlyRoute>
+                <LawyerDetail />
+              </ClientOnlyRoute>
+            }
+          />
+          <Route
+            path="/appointments"
+            element={
+              <ClientOnlyRoute>
+                <Appointments />
+              </ClientOnlyRoute>
+            }
+          />
+          <Route
+            path="/appointments/:appointmentId/payment"
+            element={
+              <ClientOnlyRoute>
+                <ManualPaymentPage />
+              </ClientOnlyRoute>
+            }
+          />
+          <Route
+            path="/appointments/:appointmentId/success"
+            element={
+              <ClientOnlyRoute>
+                <PaymentRedirect />
+              </ClientOnlyRoute>
+            }
+          />
+          <Route
+            path="/cases"
+            element={
+              <ClientOnlyRoute>
+                <Cases />
+              </ClientOnlyRoute>
+            }
+          />
 
-        {/* Admin Routes */}
-        <Route path="/admin" element={<AdminDashboard />}>
-          <Route index element={<AdminOverview />} />
-          <Route path="dashboard" element={<AdminOverview />} />
-          <Route path="lawyers" element={<AdminLawyers />} />
-          <Route path="verifications" element={<AdminVerifications />} />
-          <Route path="appointments" element={<AdminAppointments />} />
-          <Route path="users" element={<AdminUsers />} />
-          <Route path="payments" element={<AdminTransactions />} />
-          <Route path="analytics" element={<AdminAnalytics />} />
-          <Route path="faqs" element={<AdminFaqs />} />
-          <Route path="admins" element={<AdminManagement />} />
-        </Route>
-      </Routes>
+          {/* Protected Lawyer Dashboard Routes */}
+          <Route
+            path="/lawyer"
+            element={
+              <ProtectedRoute>
+                <LawyerLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<LawyerDashboard />} />
+            <Route path="appointments" element={<LawyerAppointments />} />
+            <Route path="cases" element={<LawyerCases />} />
+            <Route path="calendar" element={<LawyerGoogleCalendar />} />
+            <Route path="schedule" element={<LawyerWeeklySchedule />} />
+            <Route path="earnings" element={<LawyerTransactions />} />
+            <Route path="transactions" element={<LawyerTransactions />} />
+            <Route path="profile" element={<LawyerProfileSettings />} />
+          </Route>
 
-      {/* FAQ Chatbot - Only show for clients (not on lawyer or admin routes) */}
-      {!isLawyerRoute && !isAdminRoute && <FAQChatbot />}
-      
-      {/* Real-time Toast Notifications */}
-      <ToastNotification />
+          {/* Admin Routes */}
+          <Route path="/admin" element={<AdminDashboard />}>
+            <Route index element={<AdminOverview />} />
+            <Route path="dashboard" element={<AdminOverview />} />
+            <Route path="lawyers" element={<AdminLawyers />} />
+            <Route path="verifications" element={<AdminVerifications />} />
+            <Route path="appointments" element={<AdminAppointments />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="payments" element={<AdminTransactions />} />
+            <Route
+              path="analytics"
+              element={
+                <SuperAdminOnly>
+                  <AdminAnalytics />
+                </SuperAdminOnly>
+              }
+            />
+            <Route
+              path="faqs"
+              element={
+                <SuperAdminOnly>
+                  <AdminFaqs />
+                </SuperAdminOnly>
+              }
+            />
+            <Route
+              path="admins"
+              element={
+                <SuperAdminOnly>
+                  <AdminManagement />
+                </SuperAdminOnly>
+              }
+            />
+          </Route>
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+
+        {/* FAQ Chatbot - Only on public landing and client pages */}
+        {showNavigation && <FAQChatbot />}
+
+        {/* Real-time Toast Notifications */}
+        <ToastNotification />
       </div>
     </div>
   );

@@ -108,7 +108,7 @@ exit
    - **Email**: testlawyer@example.com
    - **Password**: password123
    - **Phone**: 09171234567
-   - **Office Address**: 123 Legal St, Manila
+   - **Office Address**: Matina, Davao City
    - **Specializations**: Family Law, Corporate Law
    - **Years of Experience**: 5
    - **Bar Number**: 12345
