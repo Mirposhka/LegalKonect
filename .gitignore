@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Local environment files; only allow reviewed templates
+.env*
+!.env.example
+!backend/.env.render.example
+!frontend/.env.vercel.example
+
+# Logs and local machine settings
+*.log
+.claude/settings.local.json
+.idea/laravel-idea-personal.xml
+.DS_Store
+Thumbs.db
