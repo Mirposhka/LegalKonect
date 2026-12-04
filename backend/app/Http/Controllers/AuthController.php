@@ -28,11 +28,11 @@ class AuthController extends Controller
                 'regex:/[a-z]/',      // must contain at least one lowercase letter
                 'regex:/[A-Z]/',      // must contain at least one uppercase letter
                 'regex:/[0-9]/',      // must contain at least one digit
-                'regex:/[@$!%*#?&]/', // must contain at least one special character
+                'regex:/[^A-Za-z0-9]/', // must contain at least one special character
             ],
             'phone' => 'nullable|string|max:20',
         ], [
-            'password.regex' => 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*#?&).',
+            'password.regex' => 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.',
         ]);
 
         if ($validator->fails()) {
@@ -424,21 +424,14 @@ public function updateProfile(Request $request)
         ]);
 
         try {
-            // Always use access token to get user info (more reliable than verifyIdToken)
-            $ch = curl_init('https://www.googleapis.com/oauth2/v3/userinfo');
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'Authorization: Bearer ' . $request->id_token
-            ]);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // For local development
-            $response = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+            // Verify token via Google userinfo endpoint using Laravel HTTP client (SSL verified)
+            $googleResp = \Illuminate\Support\Facades\Http::timeout(10)
+                ->withToken($request->id_token)
+                ->get('https://www.googleapis.com/oauth2/v3/userinfo');
 
-            if ($httpCode !== 200) {
+            if (!$googleResp->successful()) {
                 Log::error('Google token validation failed', [
-                    'http_code' => $httpCode,
-                    'response' => $response
+                    'http_code' => $googleResp->status(),
                 ]);
 
                 return response()->json([
@@ -446,7 +439,7 @@ public function updateProfile(Request $request)
                 ], 401);
             }
 
-            $googleUser = json_decode($response, true);
+            $googleUser = $googleResp->json();
 
             if (!isset($googleUser['sub']) || !isset($googleUser['email'])) {
                 Log::error('Invalid Google user data', ['data' => $googleUser]);
@@ -492,8 +485,20 @@ public function updateProfile(Request $request)
                 }
             }
 
+            if (($user->status ?? 'active') === 'suspended') {
+                return response()->json([
+                    'message' => 'Your account has been suspended. Please contact support.'
+                ], 403);
+            }
+
             // Load lawyer relationship
             $user->load('lawyer');
+
+            if ($user->lawyer && $user->lawyer->status === 'suspended') {
+                return response()->json([
+                    'message' => 'Your lawyer account has been suspended.'
+                ], 403);
+            }
 
             // Create token
             $token = $user->createToken('auth_token')->plainTextToken;
@@ -504,6 +509,7 @@ public function updateProfile(Request $request)
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'role' => $user->role ?? 'client',
                     'phone' => $user->phone,
                     'address' => $user->address,
                     'city' => $user->city,
@@ -511,11 +517,13 @@ public function updateProfile(Request $request)
                     'latitude' => $user->latitude,
                     'longitude' => $user->longitude,
                     'profile_picture' => $user->profile_picture,
+                    'profile_picture_url' => $user->profile_picture_url,
                     'lawyer' => $user->lawyer ? [
                         'id' => $user->lawyer->id,
                         'first_name' => $user->lawyer->first_name,
                         'last_name' => $user->lawyer->last_name,
                         'status' => $user->lawyer->status,
+                        'verification_status' => $user->lawyer->verification_status,
                     ] : null
                 ],
                 'token' => $token

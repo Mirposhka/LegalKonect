@@ -23,17 +23,18 @@ class AdminDashboardController extends Controller
         $totalAppointments = Appointment::where('created_at', '>=', $startDate)->count();
         $pendingAppointments = Appointment::where('created_at', '>=', $startDate)->where('status', 'pending')->count();
 
-        // Calculate revenue based on reservation fees from lawyers
+        // Calculate revenue based on reservation fees from lawyers (excluding cancelled/refunded)
         $totalRevenue = Appointment::join('lawyers', 'appointments.lawyer_id', '=', 'lawyers.id')
             ->where('appointments.payment_status', 'paid')
+            ->where('appointments.status', '!=', 'cancelled')
             ->where('appointments.created_at', '>=', $startDate)
             ->selectRaw('SUM(COALESCE(lawyers.reservation_fee, 100)) as total')
             ->value('total') ?? 0;
 
         $monthlyRevenue = Appointment::join('lawyers', 'appointments.lawyer_id', '=', 'lawyers.id')
             ->where('appointments.payment_status', 'paid')
-            ->whereMonth('appointments.created_at', now()->month)
-            ->whereYear('appointments.created_at', now()->year)
+            ->where('appointments.status', '!=', 'cancelled')
+            ->whereBetween('appointments.created_at', [now()->startOfMonth(), now()->endOfMonth()])
             ->selectRaw('SUM(COALESCE(lawyers.reservation_fee, 100)) as total')
             ->value('total') ?? 0;
 
@@ -137,7 +138,7 @@ class AdminDashboardController extends Controller
                 'time_slot' => $appointment->appointment_time,
                 'status' => $appointment->status,
                 'payment_status' => $appointment->payment_status,
-                'payment_method' => $appointment->payment_method,
+                'payment_method' => $appointment->payment_method_used ?? $appointment->payment_method,
                 'consultation_fee' => $appointment->consultation_fee,
                 'meeting_type' => $appointment->meeting_type,
                 'created_at' => $appointment->created_at,
@@ -220,15 +221,17 @@ class AdminDashboardController extends Controller
             ->selectRaw('SUM(COALESCE(lawyers.reservation_fee, 100)) as total')
             ->value('total') ?? 0;
         
-        // Count paid amounts
+        // Count paid amounts (excluding cancelled/refunded)
         $paidAmount = Appointment::join('lawyers', 'appointments.lawyer_id', '=', 'lawyers.id')
             ->where('appointments.payment_status', 'paid')
+            ->where('appointments.status', '!=', 'cancelled')
             ->selectRaw('SUM(COALESCE(lawyers.reservation_fee, 100)) as total')
             ->value('total') ?? 0;
-            
-        // Count unpaid amounts
+
+        // Count unpaid amounts (active bookings only)
         $pendingAmount = Appointment::join('lawyers', 'appointments.lawyer_id', '=', 'lawyers.id')
             ->where('appointments.payment_status', 'unpaid')
+            ->whereIn('appointments.status', ['pending', 'confirmed'])
             ->selectRaw('SUM(COALESCE(lawyers.reservation_fee, 100)) as total')
             ->value('total') ?? 0;
 
@@ -311,12 +314,11 @@ class AdminDashboardController extends Controller
             ')
             ->first();
 
-        // User statistics - single aggregated query
-        $userStats = User::selectRaw('
-                COUNT(*) as total,
-                SUM(CASE WHEN MONTH(created_at) = ? AND YEAR(created_at) = ? THEN 1 ELSE 0 END) as new_this_month
-            ', [now()->month, now()->year])
-            ->first();
+        // User statistics - driver-portable across SQLite/MySQL/Postgres
+        $userStats = (object) [
+            'total' => User::count(),
+            'new_this_month' => User::whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])->count(),
+        ];
 
         // Total revenue (period)
         $totalRevenue = Appointment::where('payment_status', 'paid')
@@ -368,12 +370,14 @@ class AdminDashboardController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:pending,approved,suspended,rejected'
+            'status' => 'required|in:pending,approved,suspended'
         ]);
 
         $lawyer = Lawyer::findOrFail($id);
         $lawyer->status = $request->status;
         $lawyer->save();
+
+        \Cache::forget('lawyers_list_v1');
 
         return response()->json([
             'message' => 'Status updated successfully',
@@ -384,16 +388,29 @@ class AdminDashboardController extends Controller
     public function deleteLawyer($id)
     {
         $lawyer = Lawyer::findOrFail($id);
+
+        if ($lawyer->appointments()->exists() || $lawyer->cases()->exists()) {
+            return response()->json([
+                'message' => 'Cannot delete lawyer with existing appointments or cases. Suspend the account instead.'
+            ], 409);
+        }
+
         $lawyer->delete();
+        \Cache::forget('lawyers_list_v1');
 
         return response()->json([
             'message' => 'Lawyer deleted successfully'
         ]);
     }
 
-    public function suspendUser($id)
+    public function suspendUser(Request $request, $id)
     {
         $user = User::findOrFail($id);
+
+        if ($user->role === 'super_admin' && !$request->user()->isSuperAdmin()) {
+            return response()->json(['message' => 'Unauthorized to suspend a super admin account'], 403);
+        }
+
         $user->status = 'suspended';
         $user->save();
 
@@ -415,9 +432,20 @@ class AdminDashboardController extends Controller
         ]);
     }
 
-    public function deleteUser($id)
+    public function deleteUser(Request $request, $id)
     {
         $user = User::findOrFail($id);
+
+        if ($user->role === 'super_admin' && !$request->user()->isSuperAdmin()) {
+            return response()->json(['message' => 'Unauthorized to delete a super admin account'], 403);
+        }
+
+        if ($user->appointments()->exists() || $user->cases()->exists() || $user->lawyer()->exists()) {
+            return response()->json([
+                'message' => 'Cannot delete user with existing appointments, cases, or lawyer profile. Suspend the account instead.'
+            ], 409);
+        }
+
         $user->delete();
 
         return response()->json([
@@ -484,20 +512,18 @@ class AdminDashboardController extends Controller
                 $appointmentTrends = collect([]);
             }
             
-            // Peak hours - based on appointment_time (PostgreSQL compatible - use EXTRACT)
+            // Peak hours - driver-portable across SQLite/MySQL/Postgres
             try {
                 $peakHours = DB::table('appointments')
-                    ->select(
-                        DB::raw('EXTRACT(HOUR FROM appointment_time::time) as hour'),
-                        DB::raw('COUNT(*) as count')
-                    )
                     ->where('created_at', '>=', $startDate)
                     ->whereNotNull('appointment_time')
-                    ->groupBy(DB::raw('EXTRACT(HOUR FROM appointment_time::time)'))
-                    ->orderBy('count', 'desc')
-                    ->limit(5)
-                    ->get();
-                \Log::info('Peak hours query success', ['count' => $peakHours->count(), 'data' => $peakHours]);
+                    ->pluck('appointment_time')
+                    ->map(fn ($t) => (int) substr((string) $t, 0, 2))
+                    ->countBy()
+                    ->sortDesc()
+                    ->take(5)
+                    ->map(fn ($count, $hour) => (object) ['hour' => $hour, 'count' => $count])
+                    ->values();
             } catch (\Exception $e) {
                 \Log::error('Peak hours query failed: ' . $e->getMessage());
                 $peakHours = collect([]);
@@ -608,15 +634,18 @@ class AdminDashboardController extends Controller
                 $cancellationReasons = collect([]);
             }
             
-            // Average response time (PostgreSQL compatible)
+            // Average response time - driver-portable across SQLite/MySQL/Postgres
             try {
-                $avgResponseTime = DB::table('appointments')
-                    ->whereIn('status', ['confirmed', 'declined'])
+                $deltas = DB::table('appointments')
+                    ->whereIn('status', ['confirmed', 'cancelled'])
                     ->where('created_at', '>=', $startDate)
                     ->whereNotNull('updated_at')
-                    ->select(DB::raw('AVG(EXTRACT(EPOCH FROM (updated_at - created_at)) / 60) as avg_minutes'))
-                    ->first();
-                \Log::info('Avg response time query success', ['minutes' => $avgResponseTime->avg_minutes ?? 0]);
+                    ->get(['created_at', 'updated_at'])
+                    ->map(fn ($row) => \Carbon\Carbon::parse($row->created_at)->diffInMinutes(\Carbon\Carbon::parse($row->updated_at)));
+
+                $avgResponseTime = (object) [
+                    'avg_minutes' => $deltas->isNotEmpty() ? round($deltas->avg(), 1) : 0,
+                ];
             } catch (\Exception $e) {
                 \Log::error('Avg response time query failed: ' . $e->getMessage());
                 $avgResponseTime = (object)['avg_minutes' => 0];

@@ -5,57 +5,86 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class GoogleAuthController extends Controller
 {
     /**
-     * Handle Google OAuth authentication
+     * Handle Google OAuth authentication after server-side token verification
      */
     public function handleGoogleAuth(Request $request)
     {
         $request->validate([
             'access_token' => 'required|string',
-            'email' => 'required|email',
-            'name' => 'required|string',
-            'picture' => 'nullable|string',
         ]);
 
         try {
-            // Find or create user
-            $user = User::where('email', $request->email)->first();
+            // Verify the access token directly with Google's userinfo endpoint
+            $googleResponse = Http::timeout(10)
+                ->withToken($request->access_token)
+                ->get('https://www.googleapis.com/oauth2/v3/userinfo');
+
+            if (!$googleResponse->successful()) {
+                return response()->json([
+                    'message' => 'Invalid or expired Google access token',
+                ], 401);
+            }
+
+            $googleUser = $googleResponse->json();
+            $email = $googleUser['email'] ?? null;
+            $googleSub = $googleUser['sub'] ?? null;
+            $name = $googleUser['name'] ?? ($email ? explode('@', $email)[0] : 'User');
+            $picture = $googleUser['picture'] ?? null;
+
+            if (!$email || !$googleSub || empty($googleUser['email_verified'])) {
+                return response()->json([
+                    'message' => 'Google account email is not verified',
+                ], 401);
+            }
+
+            $user = User::where('google_id', $googleSub)
+                ->orWhere('email', $email)
+                ->first();
 
             if (!$user) {
-                // Create new user with Google account
                 $user = User::create([
-                    'name' => $request->name,
-                    'email' => $request->email,
-                    'password' => Hash::make(Str::random(32)), // Random password for Google users
-                    'email_verified_at' => now(), // Auto-verify Google emails
-                    'google_id' => $request->access_token,
+                    'name' => $name,
+                    'email' => $email,
+                    'password' => Hash::make(Str::random(32)),
+                    'email_verified_at' => now(),
+                    'google_id' => $googleSub,
+                    'auth_provider' => 'google',
+                    'profile_picture' => $picture,
                 ]);
-
-                // Save profile picture if provided
-                if ($request->picture) {
-                    $user->profile_picture = $request->picture;
-                    $user->save();
-                }
             } else {
-                // Update existing user's Google info
-                $user->update([
-                    'google_id' => $request->access_token,
-                    'email_verified_at' => $user->email_verified_at ?? now(),
-                ]);
+                if (($user->status ?? 'active') === 'suspended') {
+                    return response()->json([
+                        'message' => 'Your account has been suspended. Please contact support.',
+                    ], 403);
+                }
 
-                if ($request->picture && !$user->profile_picture) {
-                    $user->profile_picture = $request->picture;
-                    $user->save();
+                $updates = [
+                    'google_id' => $googleSub,
+                    'email_verified_at' => $user->email_verified_at ?? now(),
+                ];
+                if ($picture && !$user->profile_picture) {
+                    $updates['profile_picture'] = $picture;
+                }
+                $user->update($updates);
+            }
+
+            $user->load('lawyer');
+
+            if ($user->lawyer) {
+                if ($user->lawyer->status === 'suspended') {
+                    return response()->json([
+                        'message' => 'Your lawyer account has been suspended.',
+                    ], 403);
                 }
             }
 
-            // Generate API token
             $token = $user->createToken('auth-token')->plainTextToken;
 
             return response()->json([
@@ -63,11 +92,9 @@ class GoogleAuthController extends Controller
                 'user' => $user,
                 'message' => 'Successfully authenticated with Google',
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Google authentication failed',
-                'error' => $e->getMessage(),
             ], 500);
         }
     }

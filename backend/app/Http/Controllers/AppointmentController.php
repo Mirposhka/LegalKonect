@@ -104,17 +104,16 @@ class AppointmentController extends Controller
 
         $dailyLimit = $scheduleWithLimit->daily_appointment_limit ?? null;
 
-        // Get existing appointments for this date (get raw time strings)
+        // Get existing appointments for this date (portable across SQLite/MySQL/Postgres)
         $existingAppointments = Appointment::where('lawyer_id', $lawyerId)
-            ->where('appointment_date', $date->format('Y-m-d'))
+            ->whereDate('appointment_date', $date->format('Y-m-d'))
             ->whereIn('status', ['pending', 'confirmed'])
             ->pluck('appointment_time')
             ->map(function($time) {
-                // Convert time to H:i format if needed
                 if ($time instanceof \Carbon\Carbon) {
                     return $time->format('H:i');
                 }
-                return substr($time, 0, 5); // Get H:i from H:i:s
+                return substr((string) $time, 0, 5);
             })
             ->toArray();
 
@@ -151,7 +150,7 @@ class AppointmentController extends Controller
                 'end_time_parsed' => $endTime->format('Y-m-d H:i:s')
             ]);
 
-            while ($startTime->lt($endTime)) {
+            while ($startTime->copy()->addHour()->lte($endTime)) {
                 $slotTime = $startTime->format('H:i');
 
                 // Check if this slot is already booked
@@ -227,18 +226,70 @@ class AppointmentController extends Controller
         'specialization_id' => 'nullable|exists:specializations,id',
     ]);
 
-    $lawyer = Lawyer::findOrFail($request->lawyer_id);
+    $lawyer = Lawyer::with('user')->findOrFail($request->lawyer_id);
     $user = auth()->user();
+
+    if ($lawyer->status !== 'approved' || !$lawyer->is_available) {
+        return response()->json([
+            'message' => 'This lawyer is currently unavailable for bookings.'
+        ], 422);
+    }
+
+    if ($lawyer->user_id === $user->id) {
+        return response()->json([
+            'message' => 'You cannot book an appointment with yourself.'
+        ], 422);
+    }
+
+    $requestedDate = Carbon::parse($request->appointment_date);
+    $requestedDateStr = $requestedDate->format('Y-m-d');
+
+    if ($requestedDate->isToday() && Carbon::parse($requestedDateStr . ' ' . $request->appointment_time)->lt(now())) {
+        return response()->json([
+            'message' => 'Cannot book a time slot in the past.'
+        ], 422);
+    }
+
+    // Reject unavailable dates
+    $isUnavailable = DB::table('lawyer_unavailable_dates')
+        ->where('lawyer_id', $lawyer->id)
+        ->whereDate('unavailable_date', $requestedDateStr)
+        ->exists();
+
+    if ($isUnavailable) {
+        return response()->json([
+            'message' => 'The lawyer is unavailable on the selected date.'
+        ], 422);
+    }
 
     // Use database transaction with locking to prevent race conditions
     try {
-        $appointment = DB::transaction(function () use ($request, $lawyer, $user) {
-            // Verify the slot is still available with row locking
+        $appointment = DB::transaction(function () use ($request, $lawyer, $user, $requestedDate, $requestedDateStr) {
+            // Check daily limit if configured
+            $dailyLimit = DB::table('lawyer_schedules')
+                ->where('lawyer_id', $lawyer->id)
+                ->where('day_of_week', $requestedDate->format('l'))
+                ->where('is_active', true)
+                ->whereNotNull('daily_appointment_limit')
+                ->value('daily_appointment_limit');
+
+            if ($dailyLimit !== null) {
+                $bookedCount = Appointment::where('lawyer_id', $lawyer->id)
+                    ->whereDate('appointment_date', $requestedDateStr)
+                    ->whereIn('status', ['pending', 'confirmed'])
+                    ->count();
+
+                if ($bookedCount >= $dailyLimit) {
+                    throw new \Exception('Daily appointment limit reached for this date.');
+                }
+            }
+
+            // Verify the slot is still available (portable date + HH:MM time match)
             $existingAppointment = Appointment::where('lawyer_id', $request->lawyer_id)
-                ->where('appointment_date', $request->appointment_date)
-                ->where('appointment_time', $request->appointment_time)
+                ->whereDate('appointment_date', $requestedDateStr)
+                ->whereIn('appointment_time', [$request->appointment_time, $request->appointment_time . ':00'])
                 ->whereIn('status', ['pending', 'confirmed'])
-                ->lockForUpdate() // Locks the rows for update, preventing concurrent bookings
+                ->lockForUpdate()
                 ->exists();
 
             if ($existingAppointment) {
@@ -248,8 +299,8 @@ class AppointmentController extends Controller
             // Check if user already has an appointment with this lawyer at this time
             $userDuplicateBooking = Appointment::where('user_id', $user->id)
                 ->where('lawyer_id', $request->lawyer_id)
-                ->where('appointment_date', $request->appointment_date)
-                ->where('appointment_time', $request->appointment_time)
+                ->whereDate('appointment_date', $requestedDateStr)
+                ->whereIn('appointment_time', [$request->appointment_time, $request->appointment_time . ':00'])
                 ->whereIn('status', ['pending', 'confirmed'])
                 ->exists();
 
@@ -307,7 +358,9 @@ class AppointmentController extends Controller
 
         // Send email notification to lawyer about new booking
         try {
-            Mail::to($lawyer->email)->send(new NewAppointmentForLawyer($appointment));
+            if ($lawyer->user && $lawyer->user->email) {
+                Mail::to($lawyer->user->email)->send(new NewAppointmentForLawyer($appointment));
+            }
         } catch (\Exception $e) {
             \Log::error('Failed to send lawyer new appointment email: ' . $e->getMessage());
         }
@@ -617,7 +670,7 @@ class AppointmentController extends Controller
     public function requestReschedule(Request $request, $appointmentId)
     {
         $validated = $request->validate([
-            'proposed_date' => 'required|date',
+            'proposed_date' => 'required|date|after_or_equal:today',
             'proposed_time' => 'required',
             'reason' => 'required|string|max:500',
         ]);
@@ -707,23 +760,39 @@ class AppointmentController extends Controller
         $appointment = Appointment::where('id', $appointmentId)
             ->where('user_id', $user->id)
             ->where('reschedule_status', 'pending')
+            ->where('reschedule_requested_by', 'lawyer')
             ->first();
 
         if (!$appointment) {
             return response()->json(['message' => 'Reschedule request not found'], 404);
         }
 
-        // Update appointment fields
-        $appointment->appointment_date = $appointment->proposed_date;
-        $appointment->reschedule_status = 'accepted';
-        $appointment->reschedule_responded_at = now();
-        $updated = $appointment->save();
+        $proposedDateTime = Carbon::parse($appointment->proposed_date);
+        $newDate = $proposedDateTime->format('Y-m-d');
+        $newTime = $proposedDateTime->format('H:i');
 
-        if (!$updated) {
-            Log::error('Failed to save reschedule acceptance', [
-                'appointment_id' => $appointment->id,
-            ]);
-            return response()->json(['message' => 'Failed to accept reschedule'], 500);
+        try {
+            DB::transaction(function () use ($appointment, $newDate, $newTime) {
+                $conflict = Appointment::where('lawyer_id', $appointment->lawyer_id)
+                    ->where('id', '!=', $appointment->id)
+                    ->whereDate('appointment_date', $newDate)
+                    ->whereIn('appointment_time', [$newTime, $newTime . ':00'])
+                    ->whereIn('status', ['pending', 'confirmed'])
+                    ->lockForUpdate()
+                    ->exists();
+
+                if ($conflict) {
+                    throw new \RuntimeException('The proposed time slot is no longer available.');
+                }
+
+                $appointment->appointment_date = $newDate;
+                $appointment->appointment_time = $newTime;
+                $appointment->reschedule_status = 'accepted';
+                $appointment->reschedule_responded_at = now();
+                $appointment->save();
+            });
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 409);
         }
 
         // Refresh to get the saved data
@@ -773,7 +842,7 @@ class AppointmentController extends Controller
     public function clientRequestReschedule(Request $request, $appointmentId)
     {
         $validated = $request->validate([
-            'proposed_date' => 'required|date',
+            'proposed_date' => 'required|date|after_or_equal:today',
             'proposed_time' => 'required',
             'reason' => 'required|string|max:500',
         ]);
@@ -880,14 +949,33 @@ class AppointmentController extends Controller
         }
 
         if ($validated['response'] === 'accept') {
-            // Accept the reschedule - update appointment date/time
             $proposedDateTime = Carbon::parse($appointment->proposed_date);
-            
-            $appointment->appointment_date = $proposedDateTime->format('Y-m-d');
-            $appointment->appointment_time = $proposedDateTime->format('H:i:s');
-            $appointment->reschedule_status = 'accepted';
-            $appointment->reschedule_responded_at = now();
-            $appointment->save();
+            $newDate = $proposedDateTime->format('Y-m-d');
+            $newTime = $proposedDateTime->format('H:i');
+
+            try {
+                DB::transaction(function () use ($appointment, $newDate, $newTime) {
+                    $conflict = Appointment::where('lawyer_id', $appointment->lawyer_id)
+                        ->where('id', '!=', $appointment->id)
+                        ->whereDate('appointment_date', $newDate)
+                        ->whereIn('appointment_time', [$newTime, $newTime . ':00'])
+                        ->whereIn('status', ['pending', 'confirmed'])
+                        ->lockForUpdate()
+                        ->exists();
+
+                    if ($conflict) {
+                        throw new \RuntimeException('This proposed time slot is already booked.');
+                    }
+
+                    $appointment->appointment_date = $newDate;
+                    $appointment->appointment_time = $newTime;
+                    $appointment->reschedule_status = 'accepted';
+                    $appointment->reschedule_responded_at = now();
+                    $appointment->save();
+                });
+            } catch (\RuntimeException $e) {
+                return response()->json(['message' => $e->getMessage()], 409);
+            }
 
             // Update Google Calendar if synced
             if ($lawyer->google_calendar_connected && $appointment->google_event_id) {
@@ -950,6 +1038,7 @@ class AppointmentController extends Controller
         $appointment = Appointment::where('id', $appointmentId)
             ->where('user_id', $user->id)
             ->where('reschedule_status', 'pending')
+            ->where('reschedule_requested_by', 'lawyer')
             ->first();
 
         if (!$appointment) {
@@ -960,6 +1049,9 @@ class AppointmentController extends Controller
         $appointment->reschedule_status = 'declined';
         $appointment->reschedule_responded_at = now();
         $appointment->status = 'cancelled';
+        $appointment->cancelled_at = now();
+        $appointment->cancelled_by = $user->id;
+        $appointment->cancellation_reason = 'Client declined reschedule request';
         $updated = $appointment->save();
 
         if (!$updated) {
@@ -998,7 +1090,7 @@ class AppointmentController extends Controller
     {
         $validated = $request->validate([
             'original_date' => 'required|date',
-            'proposed_date' => 'required|date',
+            'proposed_date' => 'required|date|after_or_equal:today',
             'proposed_time' => 'required',
             'reason' => 'required|string|max:500',
             'appointment_ids' => 'required|array|min:1',
@@ -1024,11 +1116,12 @@ class AppointmentController extends Controller
 
         $rescheduledCount = 0;
         $failedAppointments = [];
+        $baseProposed = Carbon::parse($validated['proposed_date'] . ' ' . $validated['proposed_time']);
 
-        foreach ($appointments as $appointment) {
+        foreach ($appointments->values() as $idx => $appointment) {
             try {
-                // Combine proposed date and time into a proper datetime
-                $proposedDateTime = Carbon::parse($validated['proposed_date'] . ' ' . $validated['proposed_time'])->format('Y-m-d H:i:s');
+                // Stagger hourly slots when multiple appointments are moved together to prevent double-booking
+                $proposedDateTime = $baseProposed->copy()->addHours($idx)->format('Y-m-d H:i:s');
 
                 // Build update data
                 $updateData = [

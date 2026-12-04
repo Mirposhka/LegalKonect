@@ -118,9 +118,9 @@ class AdminVerificationController extends Controller
                 'notes' => 'nullable|string|max:1000'
             ]);
 
-            // Get the admin's user ID from the users table (for foreign key constraint)
+            // Get the admin's user ID from the users table (null if admin exists only in admins table)
             $adminUser = \App\Models\User::where('email', $admin->email)->first();
-            $verifiedById = $adminUser ? $adminUser->id : $admin->id;
+            $verifiedById = $adminUser?->id;
 
             $success = $this->verificationService->updateVerificationStatus(
                 $lawyer,
@@ -132,6 +132,7 @@ class AdminVerificationController extends Controller
             if ($success) {
                 // Also update the lawyer's status to 'approved'
                 $lawyer->update(['status' => 'approved']);
+                \Illuminate\Support\Facades\Cache::forget('lawyers_list_v1');
 
                 // Send email notification to lawyer
                 try {
@@ -188,9 +189,9 @@ class AdminVerificationController extends Controller
                 'notes' => 'required|string|min:10|max:1000'
             ]);
 
-            // Get the admin's user ID from the users table (for foreign key constraint)
+            // Get the admin's user ID from the users table (null if admin exists only in admins table)
             $adminUser = \App\Models\User::where('email', $admin->email)->first();
-            $verifiedById = $adminUser ? $adminUser->id : $admin->id;
+            $verifiedById = $adminUser?->id;
 
             $success = $this->verificationService->updateVerificationStatus(
                 $lawyer,
@@ -200,6 +201,7 @@ class AdminVerificationController extends Controller
             );
 
             if ($success) {
+                \Illuminate\Support\Facades\Cache::forget('lawyers_list_v1');
                 // Keep the lawyer status as 'pending' - verification_status is what tracks rejection
                 // The 'status' enum doesn't have 'rejected' as a valid value
                 

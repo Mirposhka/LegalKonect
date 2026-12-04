@@ -72,7 +72,9 @@ class AdminAuthController extends Controller
         $user = $request->user();
 
         // Handle both Admin model (admins table) and User model (users table with admin role)
-        $isActive = property_exists($user, 'is_active') ? $user->is_active : ($user->status === 'active');
+        $isActive = $user instanceof Admin
+            ? (bool) $user->is_active
+            : (($user->status ?? 'active') !== 'suspended');
         
         return response()->json([
             'admin' => [
