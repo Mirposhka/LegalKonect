@@ -161,7 +161,7 @@ const Register: React.FC = () => {
               <img 
                 src="/legalkonect.png" 
                 alt="LegalKonect" 
-                className="w-16 h-16 rounded-full shadow-lg hover:shadow-xl transition-all object-cover"
+                className="w-16 h-16 object-contain"
                 onError={() => setLogoError(true)}
               />
             ) : (

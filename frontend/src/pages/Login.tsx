@@ -74,7 +74,7 @@ const Login: React.FC = () => {
               <img
                 src="/legalkonect.png"
                 alt="LegalKonect"
-                className="w-9 h-9 rounded-md object-cover"
+                className="w-10 h-10 object-contain"
                 onError={() => setLogoError(true)}
               />
             ) : (
