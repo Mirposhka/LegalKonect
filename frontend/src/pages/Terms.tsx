@@ -14,7 +14,7 @@ const Terms: React.FC = () => {
               <img 
                 src="/legalkonect.png" 
                 alt="LegalKonect" 
-                className="w-10 h-10 rounded-full object-cover"
+                className="w-10 h-10 object-contain"
               />
               <span className="text-xl font-bold text-gray-900">LegalKonect</span>
             </Link>

@@ -597,7 +597,7 @@ const LawyerRegister = () => {
             <img 
               src="/legalkonect.png" 
               alt="LegalKonect" 
-              className="h-16 w-16 rounded-full shadow-lg object-cover"
+              className="h-16 w-16 object-contain"
             />
           </div>
           <h1 className="text-3xl font-bold text-gray-900">Join LegalKonect</h1>

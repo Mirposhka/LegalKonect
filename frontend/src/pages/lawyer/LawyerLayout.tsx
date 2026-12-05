@@ -285,7 +285,7 @@ const LawyerLayout: React.FC = () => {
                 <img 
                   src="/legalkonect.png" 
                   alt="LegalKonect" 
-                  className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                  className="w-9 h-9 object-contain flex-shrink-0"
                 />
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-base sm:text-lg font-semibold text-gray-900 whitespace-nowrap">LegalKonect</span>

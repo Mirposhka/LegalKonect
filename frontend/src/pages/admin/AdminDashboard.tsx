@@ -136,7 +136,7 @@ const AdminDashboard: React.FC = () => {
               <img 
                 src="/legalkonect.png" 
                 alt="LegalKonect" 
-                className="w-8 h-8 rounded-md object-cover border border-line"
+                className="w-9 h-9 object-contain"
               />
               <div>
                 <h1 className="text-base font-semibold text-chambers-900 tracking-tight leading-tight">LegalKonect Admin</h1>
