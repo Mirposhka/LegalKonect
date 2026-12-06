@@ -255,23 +255,25 @@ const LawyerSchedule: React.FC = () => {
       `}</style>
 
       <div className="max-w-full overflow-x-hidden animate-fadeIn">
-        {/* Header - Clean transparent style */}
-        <div className="mb-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        {/* Header */}
+        <div className="mb-6 pb-5 border-b border-line">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
             <div>
-              <div className="flex items-center gap-3 mb-1">
-                <div className="p-2.5 bg-brass-100 rounded-xl">
-                  <Calendar className="w-6 h-6 text-chambers-800" />
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Weekly Schedule</h1>
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="h-px w-6 bg-brass-500" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+                  Availability Windows
+                </span>
               </div>
-              <p className="text-gray-500 ml-14">Manage your available consultation hours</p>
+              <h1 className="font-display text-2xl sm:text-3xl font-medium text-ink tracking-tight">Weekly Schedule</h1>
+              <p className="text-sm text-ink-muted mt-1">Configure your recurring weekly consultation hours and daily booking caps.</p>
             </div>
             <button
+              type="button"
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 px-5 py-2.5 bg-chambers-800 text-white rounded-xl hover:bg-chambers-900 transition-all font-semibold shadow-lg shadow-indigo-200"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 transition-colors text-sm font-semibold"
             >
-              <Plus className="w-5 h-5" />
+              <Plus className="w-4 h-4 text-brass-300" />
               Add Time Slot
             </button>
           </div>

@@ -442,15 +442,16 @@ const LawyerProfile: React.FC = () => {
 
   return (
     <div className="max-w-full overflow-x-hidden animate-fadeIn">
-      {/* Header - Clean transparent style */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-1">
-          <div className="p-2.5 bg-slate-100 rounded-xl">
-            <User className="w-6 h-6 text-slate-600" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Profile Settings</h1>
+      {/* Header */}
+      <div className="mb-6 pb-5 border-b border-line">
+        <div className="flex items-center gap-2 mb-1.5">
+          <span className="h-px w-6 bg-brass-500" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+            Practitioner Settings
+          </span>
         </div>
-        <p className="text-gray-500 ml-14">Manage your professional information</p>
+        <h1 className="font-display text-2xl sm:text-3xl font-medium text-ink tracking-tight">Chambers Profile</h1>
+        <p className="text-sm text-ink-muted mt-1">Manage your public biography, consultation fees, and direct payout accounts.</p>
       </div>
 
       {/* Alerts - Enhanced */}
@@ -828,19 +829,19 @@ const LawyerProfile: React.FC = () => {
           </div>
         </div>
 
-        {/* Actions - Enhanced */}
-        <div className="mt-6 bg-white rounded-2xl border-2 border-gray-100 p-5 flex justify-start gap-3">
+        {/* Actions */}
+        <div className="mt-6 bg-white rounded-xl border border-line p-5 flex justify-end gap-3">
           <button
             type="button"
             onClick={fetchProfile}
-            className="px-6 py-2.5 border-2 border-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-100 transition-all"
+            className="px-5 py-2.5 border border-line bg-white text-ink rounded-lg text-sm font-semibold hover:bg-canvas transition-colors"
           >
             Reset
           </button>
           <button
             type="submit"
             disabled={saving || formData.specialization_ids.length === 0}
-            className="px-6 py-2.5 bg-chambers-800 text-white rounded-xl font-semibold hover:bg-chambers-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 shadow-lg shadow-blue-200/50"
+            className="px-6 py-2.5 bg-chambers-800 text-white rounded-lg text-sm font-semibold hover:bg-chambers-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-2"
           >
             {saving ? (
               <span className="flex items-center">

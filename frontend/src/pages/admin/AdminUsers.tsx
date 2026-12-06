@@ -294,9 +294,15 @@ const AdminUsers: React.FC = () => {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Users Management</h1>
-        <p className="text-gray-600">Manage all platform users and clients</p>
+      <div className="pb-5 border-b border-line">
+        <div className="flex items-center gap-2 mb-1.5">
+          <span className="h-px w-6 bg-brass-500" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+            Account Directory
+          </span>
+        </div>
+        <h1 className="font-display text-2xl sm:text-3xl font-medium text-ink tracking-tight">Clients &amp; Users</h1>
+        <p className="text-sm text-ink-muted mt-1">Manage registered client accounts and platform access status.</p>
       </div>
 
       {/* Stats Summary */}

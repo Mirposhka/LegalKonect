@@ -97,92 +97,82 @@ export default function LawyerTransactionHistory() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas p-4 md:p-6">
+    <div className="w-full space-y-6 animate-fade-in">
       <div className="w-full">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-line mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Transaction History</h1>
-            <p className="text-gray-600 mt-1">View your completed consultations and payments</p>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="h-px w-6 bg-brass-500" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+                Practice Ledger
+              </span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-medium text-ink tracking-tight">Transaction History</h1>
+            <p className="text-sm text-ink-muted mt-1">Completed consultations and direct client payment confirmations.</p>
           </div>
           <button
+            type="button"
             onClick={() => fetchTransactions(true)}
-            className="mt-3 md:mt-0 flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-line rounded-lg hover:border-chambers-700 text-xs sm:text-sm font-semibold text-ink transition-colors self-start sm:self-auto"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className="w-3.5 h-3.5 text-brass-600" />
             Refresh
           </button>
         </div>
 
         {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600" />
-            <span className="text-red-800">{error}</span>
+          <div className="mb-6 bg-oxblood-50 border border-oxblood-100 rounded-xl p-4 flex items-center gap-3">
+            <AlertCircle className="w-4 h-4 text-oxblood-600" />
+            <span className="text-sm text-oxblood-700">{error}</span>
           </div>
         )}
 
         {/* Summary Cards */}
         {summary && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-chambers-100 rounded-lg">
-                  <Calendar className="w-5 h-5 text-chambers-700" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Total Appointments</p>
-                  <p className="text-xl font-bold text-gray-900">{summary.total_appointments ?? 0}</p>
-                </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
+            <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">Appointments</p>
+                <Calendar className="w-4 h-4 text-chambers-700" />
               </div>
+              <p className="text-2xl sm:text-3xl font-bold text-ink tabular-nums">{summary.total_appointments ?? 0}</p>
             </div>
 
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <CheckCircle className="w-5 h-5 text-green-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Confirmed Payments</p>
-                  <p className="text-xl font-bold text-gray-900">{summary.confirmed_payments ?? 0}</p>
-                </div>
+            <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">Confirmed Paid</p>
+                <CheckCircle className="w-4 h-4 text-chambers-800" />
               </div>
+              <p className="text-2xl sm:text-3xl font-bold text-ink tabular-nums">{summary.confirmed_payments ?? 0}</p>
             </div>
 
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-brass-100 rounded-lg">
-                  <CreditCard className="w-5 h-5 text-brass-700" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Completed Sessions</p>
-                  <p className="text-xl font-bold text-gray-900">{summary.total_completed ?? 0}</p>
-                </div>
+            <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">Completed</p>
+                <CreditCard className="w-4 h-4 text-brass-600" />
               </div>
+              <p className="text-2xl sm:text-3xl font-bold text-ink tabular-nums">{summary.total_completed ?? 0}</p>
             </div>
 
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-orange-100 rounded-lg">
-                  <Clock className="w-5 h-5 text-orange-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Pending Confirmation</p>
-                  <p className="text-xl font-bold text-gray-900">{summary.pending_confirmation ?? 0}</p>
-                </div>
+            <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">Awaiting Action</p>
+                <Clock className="w-4 h-4 text-brass-600" />
               </div>
+              <p className="text-2xl sm:text-3xl font-bold text-ink tabular-nums">{summary.pending_confirmation ?? 0}</p>
             </div>
           </div>
         )}
 
         {/* Note about manual payments */}
-        <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-4 mb-6">
+        <div className="bg-chambers-50/70 border border-chambers-200 rounded-xl p-4 mb-6">
           <div className="flex gap-3">
-            <FileText className="w-5 h-5 text-chambers-700 flex-shrink-0 mt-0.5" />
+            <FileText className="w-4 h-4 text-chambers-800 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm text-blue-900 font-medium">Payment Information</p>
-              <p className="text-sm text-chambers-900 mt-1">
-                Payments are received directly to your GCash or bank account. After a client uploads their payment receipt, 
-                you can confirm the payment from the Appointments page. This page shows your confirmed transaction history.
+              <p className="text-xs font-semibold uppercase tracking-wider text-chambers-900">Direct Settlement Policy</p>
+              <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+                Payments are remitted directly to your designated GCash or bank account. Verify uploaded client receipts on the Appointments page to mark sessions paid.
               </p>
             </div>
           </div>
