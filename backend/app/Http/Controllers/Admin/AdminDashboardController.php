@@ -521,7 +521,6 @@ class AdminDashboardController extends Controller
                     ->map(fn ($t) => (int) substr((string) $t, 0, 2))
                     ->countBy()
                     ->sortDesc()
-                    ->take(5)
                     ->map(fn ($count, $hour) => (object) ['hour' => $hour, 'count' => $count])
                     ->values();
             } catch (\Exception $e) {
@@ -539,11 +538,13 @@ class AdminDashboardController extends Controller
                         'lawyers.last_name',
                         'lawyers.rating',
                         DB::raw('COUNT(*) as total_appointments'),
-                        DB::raw("SUM(CASE WHEN appointments.status = 'completed' THEN 1 ELSE 0 END) as completed_appointments")
+                        DB::raw("SUM(CASE WHEN appointments.status = 'completed' THEN 1 ELSE 0 END) as completed_appointments"),
+                        DB::raw("SUM(CASE WHEN appointments.payment_status = 'paid' THEN COALESCE(appointments.consultation_fee, 0) ELSE 0 END) as revenue")
                     )
                     ->where('appointments.created_at', '>=', $startDate)
                     ->groupBy('lawyers.id', 'lawyers.first_name', 'lawyers.last_name', 'lawyers.rating')
                     ->orderBy('completed_appointments', 'desc')
+                    ->orderBy('total_appointments', 'desc')
                     ->limit(10)
                     ->get();
                 \Log::info('Top lawyers query success', ['count' => $topLawyers->count()]);
@@ -651,21 +652,39 @@ class AdminDashboardController extends Controller
                 $avgResponseTime = (object)['avg_minutes' => 0];
             }
             
-            // Counts
+            // Counts & specialization supply
             try {
                 $totalAppointments = DB::table('appointments')->where('created_at', '>=', $startDate)->count();
                 $totalLawyers = DB::table('lawyers')->where('status', 'approved')->count();
+                $specializationSupply = DB::table('specializations')
+                    ->leftJoin('lawyer_specializations', 'specializations.id', '=', 'lawyer_specializations.specialization_id')
+                    ->leftJoin('lawyers', function ($join) {
+                        $join->on('lawyer_specializations.lawyer_id', '=', 'lawyers.id')
+                             ->where('lawyers.status', '=', 'approved');
+                    })
+                    ->select(
+                        'specializations.id',
+                        'specializations.name',
+                        DB::raw('COUNT(lawyers.id) as lawyer_count'),
+                        DB::raw('AVG(lawyers.hourly_rate) as avg_hourly_rate')
+                    )
+                    ->groupBy('specializations.id', 'specializations.name')
+                    ->orderByDesc('lawyer_count')
+                    ->orderBy('specializations.name')
+                    ->get();
                 \Log::info('Counts query success', ['appointments' => $totalAppointments, 'lawyers' => $totalLawyers]);
             } catch (\Exception $e) {
                 \Log::error('Counts query failed: ' . $e->getMessage());
                 $totalAppointments = 0;
                 $totalLawyers = 0;
+                $specializationSupply = collect([]);
             }
             
             \Log::info('Descriptive analytics completed successfully');
             
             return response()->json([
                 'top_specializations' => $topSpecializations,
+                'specialization_supply' => $specializationSupply,
                 'appointment_trends' => $appointmentTrends,
                 'peak_hours' => $peakHours,
                 'top_lawyers' => $topLawyers,
