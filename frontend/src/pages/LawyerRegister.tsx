@@ -2,13 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Briefcase, Scale, MapPin, Phone, Mail, Lock, User, FileText, Clock, Award, Upload, CheckCircle, XCircle, Eye, EyeOff, AlertCircle, ArrowLeft } from 'lucide-react';
 import { API_BASE_URL } from '../config/api.config';
-
-// Extend Window interface for Google Maps
-declare global {
-  interface Window {
-    google: typeof google;
-  }
-}
+import { MapboxPlace, searchMapboxPlaces } from '../services/mapbox';
 
 interface Specialization {
   id: number;
@@ -62,7 +56,8 @@ const LawyerRegister = () => {
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const errorBannerRef = useRef<HTMLDivElement>(null);
   const addressInputRef = useRef<HTMLInputElement>(null);
-  const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
+  const [addressSuggestions, setAddressSuggestions] = useState<MapboxPlace[]>([]);
+  const [showAddressSuggestions, setShowAddressSuggestions] = useState(false);
 
   // Reset page opacity on load for smooth transition
   useEffect(() => {
@@ -100,66 +95,46 @@ const LawyerRegister = () => {
     }
   }, [errorBanner]);
 
-  // Initialize Google Places Autocomplete
+  // Mapbox Places Autocomplete for Step 4 Office Address
   useEffect(() => {
-    const initAutocomplete = () => {
-      if (!addressInputRef.current || !window.google) return;
-
-      autocompleteRef.current = new window.google.maps.places.Autocomplete(
-        addressInputRef.current,
-        {
-          componentRestrictions: { country: 'ph' }, // Restrict to Philippines
-          fields: ['formatted_address', 'geometry', 'name'],
-          types: ['address']
-        }
-      );
-
-      autocompleteRef.current.addListener('place_changed', () => {
-        const place = autocompleteRef.current?.getPlace();
-
-        if (place && place.formatted_address) {
-          const lat = place.geometry?.location?.lat();
-          const lng = place.geometry?.location?.lng();
-
-          setFormData(prev => ({
-            ...prev,
-            office_address: place.formatted_address || '',
-            office_latitude: lat ? lat.toString() : null,
-            office_longitude: lng ? lng.toString() : null
-          }));
-
-          // Clear error if exists
-          if (errors.office_address) {
-            setErrors(prev => {
-              const newErrors = { ...prev };
-              delete newErrors.office_address;
-              return newErrors;
-            });
-          }
-        }
-      });
-    };
-
-    // Check if Google Maps API is already loaded
-    if (window.google && window.google.maps && window.google.maps.places) {
-      initAutocomplete();
-    } else {
-      // Load Google Maps API script
-      const script = document.createElement('script');
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${process.env.REACT_APP_GOOGLE_MAPS_API_KEY}&libraries=places`;
-      script.async = true;
-      script.defer = true;
-      script.onload = initAutocomplete;
-      document.head.appendChild(script);
+    if (step !== 4 || !showAddressSuggestions || formData.office_address.trim().length < 2) {
+      setAddressSuggestions([]);
+      return;
     }
 
-    return () => {
-      // Cleanup: remove listener
-      if (autocompleteRef.current) {
-        google.maps.event.clearInstanceListeners(autocompleteRef.current);
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const results = await searchMapboxPlaces(formData.office_address, controller.signal);
+        setAddressSuggestions(results);
+      } catch {
+        // Ignore abort errors
       }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
     };
-  }, [step]);
+  }, [step, formData.office_address, showAddressSuggestions]);
+
+  const handleSelectAddressSuggestion = (place: MapboxPlace) => {
+    setFormData((prev) => ({
+      ...prev,
+      office_address: place.place_name,
+      office_latitude: place.lat.toString(),
+      office_longitude: place.lng.toString(),
+    }));
+    setAddressSuggestions([]);
+    setShowAddressSuggestions(false);
+    if (errors.office_address) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next.office_address;
+        return next;
+      });
+    }
+  };
 
  const fetchSpecializations = async () => {
   try {
@@ -551,89 +526,88 @@ const LawyerRegister = () => {
 
   return (
     <>
-      {/* Google Places Autocomplete Styles */}
-      <style>{`
-        .pac-container {
-          font-family: inherit;
-          border-radius: 8px;
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-          border: 1px solid #e5e7eb;
-          margin-top: 4px;
-          z-index: 9999;
-        }
-        .pac-item {
-          padding: 10px 14px;
-          cursor: pointer;
-          font-size: 14px;
-          border-top: none;
-        }
-        .pac-item:hover {
-          background-color: #f3f4f6;
-        }
-        .pac-item-selected {
-          background-color: #eff6ff;
-        }
-        .pac-icon {
-          margin-right: 8px;
-        }
-        .pac-item-query {
-          font-size: 14px;
-          color: #1f2937;
-        }
-      `}</style>
-      <div className="min-h-screen bg-canvas py-12 px-4 animate-fade-in">
+      <div className="min-h-screen bg-canvas text-ink py-10 sm:py-12 px-4 sm:px-6 animate-fade-in">
       <div className="max-w-3xl mx-auto">
-        {/* Smart Back Button */}
-        <button
-          onClick={handleBack}
-          className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors group mb-6"
-        >
-          <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-          <span className="font-medium">Back</span>
-        </button>
-
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-4">
-            <img 
-              src="/legalkonect.png" 
-              alt="LegalKonect" 
-              className="h-16 w-16 object-contain"
-            />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900">Join LegalKonect</h1>
-          <p className="text-gray-600 mt-2">Register as a legal professional and connect with clients</p>
+        {/* Top Bar */}
+        <div className="flex items-center justify-between mb-6">
+          <button
+            type="button"
+            onClick={handleBack}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
+          </button>
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brass-600 tabular-nums">
+            Step {step} of 5
+          </span>
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-lg p-6 mb-6">
-          {/* Step Indicator */}
-          <div className="flex items-center justify-between mb-4">
+        <div className="mb-7">
+          <div className="flex items-center gap-3 mb-3">
+            <img
+              src="/legalkonect.png"
+              alt="LegalKonect"
+              className="h-11 w-11 object-contain shrink-0"
+            />
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+                Counsel Credential Onboarding
+              </p>
+              <h1 className="font-display text-2xl sm:text-3xl font-medium text-ink tracking-tight">
+                Apply as Verified Legal Counsel
+              </h1>
+            </div>
+          </div>
+          <p className="text-sm text-ink-muted">
+            Submit your practice details and IBP credentials for manual directory verification.
+          </p>
+        </div>
+
+        <div className="bg-white border border-line rounded-xl p-4 sm:p-5 mb-6">
+          {/* Responsive 5-Step Indicator */}
+          <div className="flex items-center justify-between">
             {[
               { num: 1, label: 'Account' },
-              { num: 2, label: 'Personal' },
-              { num: 3, label: 'Professional' },
-              { num: 4, label: 'Office' },
-              { num: 5, label: 'Verification' }
-            ].map(({ num, label }, index) => (
-              <React.Fragment key={num}>
-                <div className="flex flex-col items-center gap-2">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-medium text-sm transition-colors ${
-                    step >= num ? 'bg-chambers-800 text-white' : 'bg-gray-200 text-gray-600'
-                  }`}>
-                    {num}
+              { num: 2, label: 'Profile' },
+              { num: 3, label: 'Practice' },
+              { num: 4, label: 'Chambers' },
+              { num: 5, label: 'Credentials' }
+            ].map(({ num, label }, index) => {
+              const completed = step > num;
+              const current = step === num;
+              return (
+                <React.Fragment key={num}>
+                  <div className="flex flex-col items-center gap-1.5">
+                    <div
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-semibold text-xs transition-colors tabular-nums ${
+                        completed
+                          ? 'bg-chambers-800 text-white'
+                          : current
+                            ? 'bg-chambers-800 text-white ring-2 ring-brass-400 ring-offset-2 ring-offset-white'
+                            : 'bg-canvas text-ink-subtle border border-line'
+                      }`}
+                    >
+                      {completed ? <CheckCircle className="w-4 h-4 text-brass-300" /> : num}
+                    </div>
+                    <span
+                      className={`text-[11px] sm:text-xs font-medium whitespace-nowrap ${
+                        step >= num ? 'text-ink font-semibold' : 'text-ink-subtle'
+                      }`}
+                    >
+                      {label}
+                    </span>
                   </div>
-                  <span className={`text-xs font-medium whitespace-nowrap ${
-                    step >= num ? 'text-gray-900' : 'text-gray-600'
-                  }`}>
-                    {label}
-                  </span>
-                </div>
-                {index < 4 && (
-                  <div className={`flex-1 h-0.5 mx-2 transition-colors ${
-                    step > num ? 'bg-chambers-800' : 'bg-gray-200'
-                  }`} />
-                )}
-              </React.Fragment>
-            ))}
+                  {index < 4 && (
+                    <div
+                      className={`flex-1 h-0.5 mx-1.5 sm:mx-3 mb-4 transition-colors ${
+                        step > num ? 'bg-chambers-800' : 'bg-line'
+                      }`}
+                    />
+                  )}
+                </React.Fragment>
+              );
+            })}
           </div>
         </div>
 
@@ -659,7 +633,7 @@ const LawyerRegister = () => {
           </div>
         )}
 
-        <div className="bg-white border border-gray-200 rounded-lg p-8">
+        <div className="bg-white border border-line rounded-xl shadow-soft p-6 sm:p-8">
           {step === 1 && (
             <div className="space-y-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-6">Account Information</h2>
@@ -794,7 +768,7 @@ const LawyerRegister = () => {
             <div className="space-y-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-6">Personal Information</h2>
               
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     First Name
@@ -881,7 +855,7 @@ const LawyerRegister = () => {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Years of Experience
@@ -926,7 +900,7 @@ const LawyerRegister = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-3">
                   Areas of Specialization
                 </label>
-                <div className="grid grid-cols-2 gap-3 max-h-60 overflow-y-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto">
                   {specializations.map((spec) => (
                     <label
                       key={spec.id}
@@ -960,17 +934,39 @@ const LawyerRegister = () => {
                   Office Address
                 </label>
                 <div className="relative">
-                  <MapPin className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+                  <MapPin className="absolute left-3 top-3 w-5 h-5 text-ink-subtle" />
                   <input
                     ref={addressInputRef}
                     type="text"
                     name="office_address"
                     value={formData.office_address}
-                    onChange={handleInputChange}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
+                    onChange={(e) => {
+                      handleInputChange(e);
+                      setShowAddressSuggestions(true);
+                    }}
+                    onFocus={() => setShowAddressSuggestions(true)}
+                    onBlur={() => setTimeout(() => setShowAddressSuggestions(false), 180)}
+                    className="w-full pl-10 pr-4 py-3 border border-line rounded-lg text-ink focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800"
                     placeholder="Start typing your office address..."
                     autoComplete="off"
                   />
+                  {showAddressSuggestions && addressSuggestions.length > 0 && (
+                    <ul className="absolute left-0 right-0 mt-1 bg-white border border-line rounded-lg shadow-card z-30 divide-y divide-line max-h-56 overflow-y-auto">
+                      {addressSuggestions.map((place) => (
+                        <li key={place.id}>
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => handleSelectAddressSuggestion(place)}
+                            className="w-full text-left px-3.5 py-2.5 text-sm text-ink hover:bg-canvas transition-colors flex items-start gap-2"
+                          >
+                            <MapPin className="w-4 h-4 text-chambers-800 shrink-0 mt-0.5" />
+                            <span>{place.place_name}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
                 <p className="mt-1 text-xs text-gray-500">Type your address and select from the suggestions</p>
                 {errors.office_address && <p className="mt-1 text-sm text-red-600">{errors.office_address}</p>}
@@ -1199,14 +1195,14 @@ const LawyerRegister = () => {
             </div>
           )}
 
-          <div className="flex justify-between mt-8">
+          <div className="flex items-center justify-between pt-6 mt-8 border-t border-line">
             {step > 1 && (
               <button
                 type="button"
                 onClick={handlePreviousStep}
-                className="px-6 py-3 border border-gray-300 rounded-md text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+                className="px-5 py-2.5 border border-line bg-white rounded-lg text-ink text-sm font-semibold hover:bg-canvas transition-colors"
               >
-                Back
+                Previous
               </button>
             )}
             
@@ -1214,28 +1210,28 @@ const LawyerRegister = () => {
               <button
                 type="button"
                 onClick={handleNext}
-                className="ml-auto px-6 py-3 bg-chambers-800 text-white rounded-md font-medium hover:bg-chambers-900 transition-colors"
+                className="ml-auto px-6 py-2.5 bg-chambers-800 text-white rounded-lg text-sm font-semibold hover:bg-chambers-900 transition-colors"
               >
-                Next
+                Continue
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleSubmit}
                 disabled={loading}
-                className="ml-auto px-6 py-3 bg-chambers-800 text-white rounded-md font-medium hover:bg-chambers-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="ml-auto px-6 py-2.5 bg-chambers-800 text-white rounded-lg text-sm font-semibold hover:bg-chambers-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Submitting...' : 'Submit Registration'}
+                {loading ? 'Submitting application...' : 'Submit Credentials'}
               </button>
             )}
           </div>
         </div>
 
         <div className="text-center mt-6">
-          <p className="text-gray-600">
-            Already have an account?{' '}
-            <a href="/login" className="text-chambers-700 font-semibold hover:underline">
-              Login here
+          <p className="text-sm text-ink-muted">
+            Already registered?{' '}
+            <a href="/login" className="text-chambers-800 font-semibold hover:text-brass-700 transition-colors">
+              Sign in here
             </a>
           </p>
         </div>

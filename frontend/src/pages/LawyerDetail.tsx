@@ -7,6 +7,7 @@ import { MapPin, Phone, Mail, ChevronLeft, Calendar, ShieldCheck, Clock, Star, A
 import api from '../services/api';
 import BookingModal from '../components/BookingModal';
 import { resolveStorageUrl } from '../config/api.config';
+import { getMapboxToken } from '../services/mapbox';
 
 interface Review {
   id: number;
@@ -40,6 +41,8 @@ interface Lawyer {
   profile_photo_url?: string | null;
   experience_years: number;
   hourly_rate: number;
+  reservation_fee?: number;
+  is_available?: boolean;
   office_address: string;
   office_phone: string;
   office_latitude?: string;
@@ -268,21 +271,47 @@ const LawyerDetail: React.FC = () => {
             {reviewStats && reviewStats.total_reviews > 0 && (
               <div className="bg-white border border-line rounded-xl p-6 sm:p-7">
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-                  <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
                     Client Reviews
                   </h2>
                   <div className="flex items-center gap-2 text-sm">
                     <Star className="w-4 h-4 text-brass-500 fill-brass-500" />
-                    <span className="font-semibold text-slate-900 tabular-nums">
+                    <span className="font-semibold text-ink tabular-nums">
                       {reviewStats.average_rating.toFixed(1)}
                     </span>
-                    <span className="text-slate-500">
+                    <span className="text-ink-subtle tabular-nums">
                       ({reviewStats.total_reviews} {reviewStats.total_reviews === 1 ? 'review' : 'reviews'})
                     </span>
                   </div>
                 </div>
 
-                <div className="divide-y divide-slate-100">
+                {reviewStats.rating_distribution && (
+                  <div className="mb-6 p-4 rounded-lg bg-canvas border border-line/80 space-y-1.5">
+                    {([5, 4, 3, 2, 1] as const).map((stars) => {
+                      const count = reviewStats.rating_distribution[stars] || 0;
+                      const pct =
+                        reviewStats.total_reviews > 0
+                          ? Math.round((count / reviewStats.total_reviews) * 100)
+                          : 0;
+                      return (
+                        <div key={stars} className="flex items-center gap-3 text-xs">
+                          <span className="w-10 font-medium text-ink-muted tabular-nums flex items-center gap-1">
+                            {stars} <Star className="w-3 h-3 text-brass-500 fill-brass-500" />
+                          </span>
+                          <div className="flex-1 h-1.5 bg-white rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-brass-500 rounded-full"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="w-9 text-right text-ink-subtle tabular-nums">{pct}%</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="divide-y divide-line">
                   {reviews.slice(0, 5).map((review) => (
                     <div key={review.id} className="py-4 first:pt-0 last:pb-0">
                       <div className="flex items-center justify-between mb-1.5">
@@ -312,15 +341,28 @@ const LawyerDetail: React.FC = () => {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-5">
-            <div className="bg-white border border-line rounded-xl p-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
-                Consultation Fee
-              </p>
-              <p className="text-3xl font-bold text-slate-900 tabular-nums">
+          <div className="space-y-5 lg:sticky lg:top-24 self-start">
+            <div className="bg-white border border-line rounded-xl p-6 shadow-soft">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+                  Consultation Rate
+                </p>
+                {lawyer.is_available !== false && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-chambers-800">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    Open
+                  </span>
+                )}
+              </div>
+              <p className="text-3xl font-bold text-ink tabular-nums tracking-tight">
                 ₱{parseFloat(lawyer.hourly_rate.toString()).toLocaleString()}
-                <span className="text-sm font-normal text-slate-500"> / hour</span>
+                <span className="text-sm font-normal text-ink-subtle"> / session</span>
               </p>
+              {lawyer.reservation_fee !== undefined && Number(lawyer.reservation_fee) > 0 && (
+                <p className="text-xs text-ink-muted mt-1.5 tabular-nums">
+                  Upfront slot reservation: <strong className="text-ink font-semibold">₱{Number(lawyer.reservation_fee).toLocaleString()}</strong>
+                </p>
+              )}
 
               <div className="mt-5 space-y-2.5">
                 <button
@@ -328,25 +370,35 @@ const LawyerDetail: React.FC = () => {
                   onClick={handleBookAppointment}
                   className="w-full px-4 py-2.5 text-sm bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 transition-colors font-semibold flex items-center justify-center gap-2"
                 >
-                  <Calendar className="w-4 h-4" />
+                  <Calendar className="w-4 h-4 text-brass-300" />
                   Book Consultation
                 </button>
                 <button
                   type="button"
                   onClick={handleGetDirections}
-                  className="w-full px-4 py-2.5 text-sm bg-white text-slate-800 rounded-lg hover:bg-slate-50 transition-colors font-semibold flex items-center justify-center gap-2 border border-slate-300"
+                  className="w-full px-4 py-2.5 text-sm bg-white text-ink rounded-lg hover:bg-canvas transition-colors font-semibold flex items-center justify-center gap-2 border border-line"
                 >
-                  <MapPin className="w-4 h-4" />
+                  <MapPin className="w-4 h-4 text-brass-600" />
                   Get Directions
                 </button>
               </div>
             </div>
 
             <div className="bg-white border border-line rounded-xl p-6">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-subtle mb-4">
                 Office &amp; Contact
               </h3>
-              <div className="space-y-3 text-sm text-slate-700">
+              {getMapboxToken() && lawyer.office_latitude && lawyer.office_longitude && (
+                <div className="mb-4 rounded-lg overflow-hidden border border-line bg-canvas">
+                  <img
+                    src={`https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-s+133a29(${lawyer.office_longitude},${lawyer.office_latitude})/${lawyer.office_longitude},${lawyer.office_latitude},15,0/600x260@2x?access_token=${encodeURIComponent(getMapboxToken())}`}
+                    alt={`Map of ${lawyer.office_address}`}
+                    className="w-full h-36 object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              )}
+              <div className="space-y-3 text-sm text-ink-muted">
                 <div className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
                   <span className="break-words">{lawyer.office_address}</span>
