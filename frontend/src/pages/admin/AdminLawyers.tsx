@@ -217,9 +217,15 @@ const confirmToggleStatus = async () => {
   return (
     <div className="space-y-3">
       {/* Header */}
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-0.5">Lawyers Management</h1>
-        <p className="text-xs sm:text-sm text-gray-600">Manage all lawyers on the platform</p>
+      <div className="pb-4 border-b border-line">
+        <div className="flex items-center gap-2 mb-1.5">
+          <span className="h-px w-6 bg-brass-500" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+            Counsel Roster
+          </span>
+        </div>
+        <h1 className="font-display text-2xl sm:text-3xl font-medium text-ink tracking-tight">Lawyers Directory</h1>
+        <p className="text-sm text-ink-muted mt-1">Manage verified, pending, and suspended legal counsel across the platform.</p>
       </div>
 
       {/* Stats Summary - Responsive Grid */}

@@ -114,12 +114,19 @@ const AdminPayments: React.FC = () => {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-line">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">Transactions</h1>
-          <p className="text-sm sm:text-base text-gray-600">Track all payment transactions and methods</p>
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="h-px w-6 bg-brass-500" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+              Financial Ledger
+            </span>
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-medium text-ink tracking-tight">Transactions</h1>
+          <p className="text-sm text-ink-muted mt-1">Monitor direct-to-counsel reservation and consultation payments.</p>
         </div>
         <button
+          type="button"
           onClick={() => {
             // Export to CSV with proper formatting
             const escapeCsvField = (field: any) => {
@@ -152,9 +159,9 @@ const AdminPayments: React.FC = () => {
             a.click();
             window.URL.revokeObjectURL(url);
           }}
-          className="hidden sm:flex items-center gap-2 px-4 py-2 bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 transition-colors text-sm font-medium"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white border border-line hover:border-chambers-700 text-ink rounded-lg transition-colors text-xs sm:text-sm font-semibold self-start sm:self-auto"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 text-brass-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
           Export CSV
@@ -162,27 +169,22 @@ const AdminPayments: React.FC = () => {
       </div>
 
       {/* Total Amount Summary */}
-      <div className="bg-chambers-800 rounded-xl p-6 text-white shadow-lg">
-        <div className="flex items-center justify-between mb-4">
+      <div className="bg-chambers-900 border-t-2 border-brass-500 rounded-xl p-6 text-white">
+        <div className="flex items-start justify-between gap-4 mb-5">
           <div>
-            <p className="text-chambers-100 text-sm font-medium">Total Transaction Amount</p>
-            <p className="text-3xl font-bold mt-1">₱{(summary?.total_amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-            <p className="text-chambers-100 text-xs mt-2">Payments go directly to lawyers</p>
-          </div>
-          <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center">
-            <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+            <p className="text-brass-300 text-xs font-semibold uppercase tracking-wider">Gross Recorded Volume</p>
+            <p className="text-3xl font-bold mt-1.5 tabular-nums">₱{(summary?.total_amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
+            <p className="text-chambers-100/80 text-xs mt-1.5">Direct client-to-counsel settlements</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 text-sm">
-          <div className="bg-white/10 rounded-lg p-3">
-            <div className="text-chambers-100 text-xs">Paid</div>
-            <div className="font-semibold text-lg">₱{(summary?.paid_amount || 0).toLocaleString()}</div>
+          <div className="bg-chambers-800/80 border border-chambers-700 rounded-lg p-3.5">
+            <div className="text-chambers-100 text-xs">Settled / Paid</div>
+            <div className="font-semibold text-lg mt-0.5 tabular-nums">₱{(summary?.paid_amount || 0).toLocaleString()}</div>
           </div>
-          <div className="bg-white/10 rounded-lg p-3">
-            <div className="text-chambers-100 text-xs">Pending</div>
-            <div className="font-semibold text-lg">₱{(summary?.pending_amount || 0).toLocaleString()}</div>
+          <div className="bg-chambers-800/80 border border-chambers-700 rounded-lg p-3.5">
+            <div className="text-chambers-100 text-xs">Pending Verification</div>
+            <div className="font-semibold text-lg mt-0.5 tabular-nums">₱{(summary?.pending_amount || 0).toLocaleString()}</div>
           </div>
         </div>
       </div>

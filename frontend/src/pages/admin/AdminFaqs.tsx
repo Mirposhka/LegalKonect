@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, Save, X, Search, Eye, MessageCircle, TrendingUp, AlertCircle } from 'lucide-react';
+import { Plus, Edit, Trash2, Save, X, Search, Eye, MessageCircle, TrendingUp, AlertCircle, FolderOpen } from 'lucide-react';
 import adminApi, { clearAdminCache } from '../../services/adminApi';
 import PageTransition from '../../components/PageTransition';
 import { API_BASE_URL } from '../../config/api.config';
@@ -247,90 +247,93 @@ const AdminFaqs = () => {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 pb-5 border-b border-line">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">FAQ Management</h1>
-          <p className="text-sm sm:text-base text-gray-600">Manage frequently asked questions and categories</p>
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="h-px w-6 bg-brass-500" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+              Super Admin · Knowledge Base
+            </span>
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-medium text-ink tracking-tight">
+            FAQ Management
+          </h1>
+          <p className="text-sm text-ink-muted mt-1">
+            Curate client help-center entries and inspect unanswered chatbot queries.
+          </p>
         </div>
         <button
+          type="button"
           onClick={() => setShowModal(true)}
-          className="flex items-center justify-center space-x-2 bg-chambers-800 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg hover:bg-chambers-900 transition shadow-lg w-full sm:w-auto"
+          className="inline-flex items-center justify-center gap-2 bg-chambers-800 text-white px-4 py-2.5 rounded-lg hover:bg-chambers-900 transition-colors text-sm font-semibold w-full sm:w-auto"
         >
-          <Plus className="w-5 h-5" />
-          <span className="font-medium">Add FAQ</span>
+          <Plus className="w-4 h-4 text-brass-300" />
+          <span>Add FAQ Entry</span>
         </button>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-        <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-600 text-xs sm:text-sm">Total FAQs</p>
-              <p className="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">{faqs.length}</p>
-            </div>
-            <MessageCircle className="w-8 h-8 sm:w-12 sm:h-12 text-chambers-700" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">Total FAQs</span>
+            <MessageCircle className="w-4 h-4 text-chambers-700" />
           </div>
+          <p className="text-2xl sm:text-3xl font-bold text-ink tabular-nums">{faqs.length}</p>
         </div>
 
-        <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-600 text-xs sm:text-sm">Categories</p>
-              <p className="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">{categories.length}</p>
-            </div>
-            <div className="w-8 h-8 sm:w-12 sm:h-12 bg-chambers-100 rounded-lg flex items-center justify-center">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Category</span>
-            </div>
+        <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">Categories</span>
+            <FolderOpen className="w-4 h-4 text-brass-600" />
           </div>
+          <p className="text-2xl sm:text-3xl font-bold text-ink tabular-nums">{categories.length}</p>
         </div>
 
-        <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-600 text-xs sm:text-sm">Total Views</p>
-              <p className="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">
-                {faqs.reduce((sum, faq) => sum + Number(faq.views || 0), 0)}
-              </p>
-            </div>
-            <Eye className="w-8 h-8 sm:w-12 sm:h-12 text-chambers-700" />
+        <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">Total Views</span>
+            <Eye className="w-4 h-4 text-chambers-700" />
           </div>
+          <p className="text-2xl sm:text-3xl font-bold text-ink tabular-nums">
+            {faqs.reduce((sum, faq) => sum + Number(faq.views || 0), 0).toLocaleString()}
+          </p>
         </div>
 
-        <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-600 text-xs sm:text-sm">Total Searches</p>
-              <p className="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">
-                {analytics?.total_searches || 0}
-              </p>
-            </div>
-            <TrendingUp className="w-8 h-8 sm:w-12 sm:h-12 text-green-600" />
+        <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">Searches</span>
+            <TrendingUp className="w-4 h-4 text-brass-600" />
           </div>
+          <p className="text-2xl sm:text-3xl font-bold text-ink tabular-nums">
+            {(analytics?.total_searches || 0).toLocaleString()}
+          </p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex space-x-2 overflow-x-auto pb-1">
+      <div className="inline-flex items-center bg-white border border-line rounded-lg p-1">
         <button
+          type="button"
           onClick={() => setShowAnalytics(false)}
-          className={`px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition whitespace-nowrap text-sm sm:text-base ${
+          className={`px-4 py-2 rounded-md font-semibold transition-colors whitespace-nowrap text-xs sm:text-sm ${
             !showAnalytics
-              ? 'bg-chambers-800 text-white'
-              : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
+              ? 'bg-chambers-800 text-white shadow-xs'
+              : 'text-ink-muted hover:text-ink hover:bg-canvas/70'
           }`}
         >
           Manage FAQs
         </button>
         <button
+          type="button"
           onClick={() => setShowAnalytics(true)}
-          className={`px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition whitespace-nowrap text-sm sm:text-base ${
+          className={`px-4 py-2 rounded-md font-semibold transition-colors whitespace-nowrap text-xs sm:text-sm ${
             showAnalytics
-              ? 'bg-chambers-800 text-white'
-              : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
+              ? 'bg-chambers-800 text-white shadow-xs'
+              : 'text-ink-muted hover:text-ink hover:bg-canvas/70'
           }`}
         >
-          Analytics & Insights
+          Search Insights
         </button>
       </div>
 
@@ -713,49 +716,55 @@ const AdminFaqs = () => {
                 </button>
               </div>
 
-              <div className="space-y-4">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSubmit();
+                }}
+                className="space-y-4"
+              >
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-ink mb-2">
                     Category
                   </label>
                   <select
                     value={formData.category_id}
                     onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
-                    className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
+                    className="w-full px-4 py-2.5 bg-white border border-line rounded-lg text-ink focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800"
                     required
                   >
                     <option value="">Select Category</option>
                     {categories.map(cat => (
                       <option key={cat.id} value={cat.id}>
-                        {cat.icon} {cat.name}
+                        {cat.name}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-ink mb-2">
                     Question
                   </label>
                   <input
                     type="text"
                     value={formData.question}
                     onChange={(e) => setFormData({ ...formData, question: e.target.value })}
-                    className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent"
+                    className="w-full px-4 py-2.5 bg-white border border-line rounded-lg text-ink placeholder-ink-subtle focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800"
                     placeholder="Enter the question..."
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-ink mb-2">
                     Answer
                   </label>
                   <textarea
                     value={formData.answer}
                     onChange={(e) => setFormData({ ...formData, answer: e.target.value })}
                     rows={6}
-                    className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent resize-none"
+                    className="w-full px-4 py-2.5 bg-white border border-line rounded-lg text-ink placeholder-ink-subtle focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 resize-none"
                     placeholder="Enter the answer..."
                     required
                   />
@@ -767,29 +776,30 @@ const AdminFaqs = () => {
                     id="is_active"
                     checked={formData.is_active}
                     onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                    className="w-4 h-4 text-chambers-700 bg-white border-gray-300 rounded focus:ring-chambers-800/20"
+                    className="w-4 h-4 text-chambers-700 bg-white border-line rounded focus:ring-chambers-800/20"
                   />
-                  <label htmlFor="is_active" className="ml-3 text-sm text-gray-700">
-                    Active
+                  <label htmlFor="is_active" className="ml-3 text-sm text-ink">
+                    Publish immediately
                   </label>
                 </div>
-              </div>
 
-              <div className="flex justify-end space-x-3 mt-6 pt-6 border-t border-gray-200">
-                <button
-                  onClick={handleCloseModal}
-                  className="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSubmit}
-                  className="flex items-center space-x-2 px-6 py-3 bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 transition font-medium"
-                >
-                  <Save className="w-5 h-5" />
-                  <span>{editingFaq ? 'Update FAQ' : 'Create FAQ'}</span>
-                </button>
-              </div>
+                <div className="flex justify-end space-x-3 mt-6 pt-5 border-t border-line">
+                  <button
+                    type="button"
+                    onClick={handleCloseModal}
+                    className="px-5 py-2.5 bg-canvas text-ink rounded-lg hover:bg-line/60 transition-colors text-sm font-semibold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 transition-colors text-sm font-semibold"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{editingFaq ? 'Update FAQ' : 'Create FAQ'}</span>
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>
