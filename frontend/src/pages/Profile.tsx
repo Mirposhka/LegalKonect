@@ -194,22 +194,21 @@ const Profile: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-canvas animate-fadeIn pt-16">
-      <div className="max-w-screen-2xl mx-auto px-6 lg:px-12 py-8">
-        {/* Header - upper left with gradient accent */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-chambers-800 flex items-center justify-center shadow-lg">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </div>
-            <h1 className="text-3xl font-bold text-gray-900">Profile Settings</h1>
+    <div className="min-h-screen bg-canvas animate-fade-in">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-6 pb-5 border-b border-line">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="h-px w-6 bg-brass-500" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+              Account &amp; Location
+            </span>
           </div>
-          <p className="text-base text-gray-500">Manage your account information and location</p>
+          <h1 className="font-display text-3xl font-medium text-ink tracking-tight">Profile Settings</h1>
+          <p className="text-sm text-ink-muted mt-1">Manage your personal details and saved proximity coordinates.</p>
         </div>
 
-        {/* Content wrapper - full width */}
+        {/* Content wrapper */}
         <div>
           {/* Success Message */}
           {success && (
@@ -247,7 +246,7 @@ const Profile: React.FC = () => {
           )}
 
         {/* Main Card */}
-        <div className="bg-white border border-gray-200/80 rounded-2xl shadow-soft overflow-hidden">
+        <div className="bg-white border border-line rounded-xl shadow-soft overflow-hidden">
           {/* Profile Header Section */}
           <div className="p-5 sm:p-7 border-b border-line bg-white">
             <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">

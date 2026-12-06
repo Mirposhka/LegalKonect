@@ -1,9 +1,23 @@
-// src/pages/Register.tsx - Professional, minimal design
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import GoogleSignInButton from '../components/GoogleSignInButton';
-import { Scale, Eye, EyeOff, Mail, Lock, User, Phone, AlertCircle, Briefcase, ArrowLeft, Check } from 'lucide-react';
+import {
+  Scale,
+  Eye,
+  EyeOff,
+  Mail,
+  Lock,
+  User,
+  Phone,
+  AlertCircle,
+  Briefcase,
+  ArrowLeft,
+  Check,
+  ShieldCheck,
+  Clock,
+  FileCheck2,
+} from 'lucide-react';
 import axios from 'axios';
 import { API_BASE_URL } from '../config/api.config';
 
@@ -21,8 +35,7 @@ const Register: React.FC = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [logoError, setLogoError] = useState(false);
-  
-  // Password requirement states
+
   const [passwordRequirements, setPasswordRequirements] = useState({
     minLength: false,
     hasUppercase: false,
@@ -45,13 +58,8 @@ const Register: React.FC = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
-    
-    // Update password requirements in real-time
+    setFormData((prev) => ({ ...prev, [name]: value }));
+
     if (name === 'password') {
       setPasswordRequirements({
         minLength: value.length >= 8,
@@ -64,21 +72,11 @@ const Register: React.FC = () => {
   };
 
   const validatePassword = (password: string): string | null => {
-    if (password.length < 8) {
-      return 'Password must be at least 8 characters';
-    }
-    if (!/[A-Z]/.test(password)) {
-      return 'Password must contain at least one uppercase letter';
-    }
-    if (!/[a-z]/.test(password)) {
-      return 'Password must contain at least one lowercase letter';
-    }
-    if (!/[0-9]/.test(password)) {
-      return 'Password must contain at least one number';
-    }
-    if (!/[^A-Za-z0-9]/.test(password)) {
-      return 'Password must contain at least one special character';
-    }
+    if (password.length < 8) return 'Password must be at least 8 characters';
+    if (!/[A-Z]/.test(password)) return 'Password must contain at least one uppercase letter';
+    if (!/[a-z]/.test(password)) return 'Password must contain at least one lowercase letter';
+    if (!/[0-9]/.test(password)) return 'Password must contain at least one number';
+    if (!/[^A-Za-z0-9]/.test(password)) return 'Password must contain at least one special character';
     return null;
   };
 
@@ -87,7 +85,7 @@ const Register: React.FC = () => {
     setError('');
 
     if (!agreedToTerms) {
-      setError('You must agree to the Terms and Conditions and Privacy Policy to continue');
+      setError('Please agree to the Terms and Conditions and Privacy Policy to continue.');
       return;
     }
 
@@ -98,12 +96,11 @@ const Register: React.FC = () => {
     }
 
     if (formData.password !== formData.password_confirmation) {
-      setError('Passwords do not match');
+      setError('Passwords do not match.');
       return;
     }
 
     setLoading(true);
-
     try {
       await register(formData);
       navigate('/lawyers');
@@ -134,346 +131,350 @@ const Register: React.FC = () => {
     }
   };
 
-  const handleGoogleError = (error: string) => {
-    setError(error);
-  };
-
-  const handleNavigate = (path: string) => {
-    navigate(path);
-  };
+  const reqItems = [
+    { ok: passwordRequirements.minLength, label: '8+ characters' },
+    { ok: passwordRequirements.hasUppercase, label: 'Uppercase letter' },
+    { ok: passwordRequirements.hasLowercase, label: 'Lowercase letter' },
+    { ok: passwordRequirements.hasNumber, label: 'At least 1 number' },
+    { ok: passwordRequirements.hasSpecialChar, label: 'Special symbol' },
+  ];
 
   return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-6 animate-fade-in">
-        {/* Smart Back Button */}
-        <button
-          onClick={handleBack}
-          className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors group"
-        >
-          <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-          <span className="font-medium">Back</span>
-        </button>
-
-        {/* Logo and Header */}
-        <div className="text-center">
-          <Link to="/" className="inline-flex justify-center mb-6">
+    <div className="min-h-screen bg-canvas text-ink grid grid-cols-1 lg:grid-cols-12">
+      {/* Left Editorial Brand Panel */}
+      <div className="hidden lg:flex lg:col-span-5 bg-chambers-900 text-white border-r-2 border-brass-500 p-12 flex-col justify-between">
+        <div>
+          <Link to="/" className="inline-flex items-center gap-3">
             {!logoError ? (
-              <img 
-                src="/legalkonect.png" 
-                alt="LegalKonect" 
-                className="w-16 h-16 object-contain"
+              <img
+                src="/legalkonect.png"
+                alt="LegalKonect"
+                className="w-11 h-11 object-contain"
                 onError={() => setLogoError(true)}
               />
             ) : (
-              <div className="w-12 h-12 bg-chambers-800 rounded-lg flex items-center justify-center">
-                <Scale className="w-6 h-6 text-white" />
-              </div>
+              <Scale className="w-7 h-7 text-brass-300" />
             )}
+            <div>
+              <span className="text-lg font-semibold tracking-tight text-white block leading-none">
+                LegalKonect
+              </span>
+              <span className="text-[11px] uppercase tracking-[0.16em] text-brass-300 font-medium mt-1 block">
+                Client Onboarding
+              </span>
+            </div>
           </Link>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">
-            Create your account
-          </h2>
-          <p className="text-gray-600">
-            Already have an account?{' '}
-            <button
-              onClick={() => handleNavigate('/login')}
-              className="font-semibold text-chambers-700 hover:text-chambers-900 transition-colors"
-            >
-              Sign in
-            </button>
-          </p>
-        </div>
 
-        {/* Lawyer Registration CTA */}
-        <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Briefcase className="w-5 h-5 text-chambers-700 flex-shrink-0" />
+          <div className="mt-16">
+            <div className="inline-flex items-center gap-2.5 mb-4">
+              <span className="h-px w-8 bg-brass-400" />
+              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brass-300">
+                Verified Legal Directory
+              </span>
+            </div>
+            <h2 className="font-display text-3xl xl:text-4xl font-medium text-white leading-tight">
+              Find the right attorney for your legal matter in minutes.
+            </h2>
+            <p className="text-sm text-chambers-100/85 leading-relaxed mt-4 max-w-md">
+              Compare verified practitioners across Corporate, Family, Real Estate, Labor, Civil, and Criminal law with upfront consultation fees.
+            </p>
+          </div>
+
+          <div className="mt-10 space-y-4 border-t border-chambers-700/80 pt-8">
+            <div className="flex items-start gap-3">
+              <ShieldCheck className="w-4 h-4 text-brass-300 shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-semibold text-gray-900">Are you a lawyer?</p>
-                <p className="text-xs text-gray-600">Join as a legal professional</p>
+                <p className="text-sm font-semibold text-white">Credential-Screened Roster</p>
+                <p className="text-xs text-chambers-100/75 mt-0.5">
+                  Every listed lawyer is vetted against IBP and Roll of Attorneys records.
+                </p>
               </div>
             </div>
-            <button
-              onClick={() => handleNavigate('/lawyer/register')}
-              className="flex-shrink-0 px-4 py-2 bg-chambers-800 text-white text-sm font-medium rounded-md hover:bg-chambers-900 transition-colors whitespace-nowrap"
-            >
-              Lawyer Sign Up
-            </button>
+            <div className="flex items-start gap-3">
+              <Clock className="w-4 h-4 text-brass-300 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-semibold text-white">Real-Time Weekly Windows</p>
+                <p className="text-xs text-chambers-100/75 mt-0.5">
+                  Reserve open in-person or video consultation slots without phone tag.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <FileCheck2 className="w-4 h-4 text-brass-300 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-semibold text-white">Structured Case Follow-Through</p>
+                <p className="text-xs text-chambers-100/75 mt-0.5">
+                  Track post-consultation action items and case updates in your portal.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Form Card */}
-        <div className="bg-white border border-gray-200 rounded-lg p-8">
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            {error && (
-              <div className="bg-red-50 border border-red-200 rounded-md p-4">
-                <div className="flex items-start">
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                  <p className="ml-3 text-sm text-red-800">{error}</p>
-                </div>
-              </div>
-            )}
+        <p className="text-xs text-chambers-200/70">
+          © {new Date().getFullYear()} LegalKonect · Free client account registration
+        </p>
+      </div>
 
-            {/* Full Name */}
-            <div>
-              <label htmlFor="name" className="block text-sm font-semibold text-gray-900 mb-2">
-                Full Name
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="w-4 h-4 text-gray-400" />
-                </div>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent transition-colors"
-                  placeholder="Juan Dela Cruz"
-                />
-              </div>
-            </div>
+      {/* Right Registration Form Panel */}
+      <div className="lg:col-span-7 flex items-center justify-center py-10 px-4 sm:px-8 lg:px-12">
+        <div className="max-w-lg w-full space-y-5 animate-fade-in">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={handleBack}
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-ink-muted hover:text-ink transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </button>
 
-            {/* Email */}
-            <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-900 mb-2">
-                Email Address
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="w-4 h-4 text-gray-400" />
-                </div>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent transition-colors"
-                  placeholder="juan@example.com"
+            <Link to="/" className="inline-flex lg:hidden items-center gap-2">
+              {!logoError && (
+                <img
+                  src="/legalkonect.png"
+                  alt="LegalKonect"
+                  className="w-8 h-8 object-contain"
+                  onError={() => setLogoError(true)}
                 />
-              </div>
-            </div>
+              )}
+              <span className="text-sm font-semibold text-ink">LegalKonect</span>
+            </Link>
+          </div>
 
-            {/* Phone */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <label htmlFor="phone" className="block text-sm font-semibold text-gray-900 mb-2">
-                Phone Number <span className="text-gray-500 font-normal">(Optional)</span>
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Phone className="w-4 h-4 text-gray-400" />
-                </div>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent transition-colors"
-                  placeholder="+63 912 345 6789"
-                />
-              </div>
-            </div>
-
-            {/* Password */}
-            <div>
-              <label htmlFor="password" className="block text-sm font-semibold text-gray-900 mb-2">
-                Password
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="w-4 h-4 text-gray-400" />
-                </div>
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent transition-colors"
-                  placeholder="Create a strong password"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+              <h1 className="font-display text-3xl font-medium text-ink tracking-tight">
+                Create client account
+              </h1>
+              <p className="mt-1 text-sm text-ink-muted">
+                Already registered?{' '}
+                <Link
+                  to="/login"
+                  className="font-semibold text-chambers-800 hover:text-brass-700 transition-colors"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              
-              {/* Real-time Password Requirements */}
-              {formData.password && (
-                <div className="mt-3 bg-gray-50 border border-gray-200 rounded-md p-4">
-                  <p className="text-sm font-semibold text-gray-900 mb-2">Password must have:</p>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <div className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                        passwordRequirements.minLength ? 'bg-green-500' : 'bg-gray-300'
-                      }`}>
-                        <Check className="w-3 h-3 text-white" strokeWidth={3} />
-                      </div>
-                      <span className={`text-sm transition-colors ${
-                        passwordRequirements.minLength ? 'text-green-700 font-medium' : 'text-gray-600'
-                      }`}>
-                        At least 8 characters
-                      </span>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      <div className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                        passwordRequirements.hasUppercase ? 'bg-green-500' : 'bg-gray-300'
-                      }`}>
-                        <Check className="w-3 h-3 text-white" strokeWidth={3} />
-                      </div>
-                      <span className={`text-sm transition-colors ${
-                        passwordRequirements.hasUppercase ? 'text-green-700 font-medium' : 'text-gray-600'
-                      }`}>
-                        One uppercase letter
-                      </span>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      <div className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                        passwordRequirements.hasLowercase ? 'bg-green-500' : 'bg-gray-300'
-                      }`}>
-                        <Check className="w-3 h-3 text-white" strokeWidth={3} />
-                      </div>
-                      <span className={`text-sm transition-colors ${
-                        passwordRequirements.hasLowercase ? 'text-green-700 font-medium' : 'text-gray-600'
-                      }`}>
-                        One lowercase letter
-                      </span>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      <div className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                        passwordRequirements.hasNumber ? 'bg-green-500' : 'bg-gray-300'
-                      }`}>
-                        <Check className="w-3 h-3 text-white" strokeWidth={3} />
-                      </div>
-                      <span className={`text-sm transition-colors ${
-                        passwordRequirements.hasNumber ? 'text-green-700 font-medium' : 'text-gray-600'
-                      }`}>
-                        One number
-                      </span>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      <div className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                        passwordRequirements.hasSpecialChar ? 'bg-green-500' : 'bg-gray-300'
-                      }`}>
-                        <Check className="w-3 h-3 text-white" strokeWidth={3} />
-                      </div>
-                      <span className={`text-sm transition-colors ${
-                        passwordRequirements.hasSpecialChar ? 'text-green-700 font-medium' : 'text-gray-600'
-                      }`}>
-                        One special character (@$!%*#?&)
-                      </span>
-                    </div>
-                  </div>
+                  Sign in
+                </Link>
+              </p>
+            </div>
+          </div>
+
+          {/* Counsel Callout */}
+          <div className="bg-white border border-line rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Briefcase className="w-4 h-4 text-brass-600 shrink-0" />
+              <p className="text-xs text-ink-muted truncate">
+                <strong className="text-ink font-semibold">Practicing lawyer?</strong> Use the dedicated credential onboarding.
+              </p>
+            </div>
+            <Link
+              to="/lawyer/register"
+              className="shrink-0 px-3 py-1.5 bg-chambers-800 text-white text-xs font-semibold rounded-md hover:bg-chambers-900 transition-colors"
+            >
+              Counsel Sign Up
+            </Link>
+          </div>
+
+          {/* Form Card */}
+          <div className="bg-white border border-line rounded-xl shadow-soft p-6 sm:p-7">
+            <form className="space-y-4" onSubmit={handleSubmit}>
+              {error && (
+                <div
+                  role="alert"
+                  className="bg-oxblood-50 border border-oxblood-100 rounded-lg p-3.5 flex items-start gap-2.5"
+                >
+                  <AlertCircle className="w-4 h-4 text-oxblood-600 shrink-0 mt-0.5" />
+                  <p className="text-sm text-oxblood-700">{error}</p>
                 </div>
               )}
-            </div>
 
-            {/* Confirm Password */}
-            <div>
-              <label htmlFor="password_confirmation" className="block text-sm font-semibold text-gray-900 mb-2">
-                Confirm Password
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="w-4 h-4 text-gray-400" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="name" className="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+                    Full Name
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="name"
+                      name="name"
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={handleChange}
+                      className="block w-full pl-10 pr-3.5 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 transition-colors"
+                      placeholder="Juan Dela Cruz"
+                    />
+                  </div>
                 </div>
-                <input
-                  id="password_confirmation"
-                  name="password_confirmation"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  required
-                  value={formData.password_confirmation}
-                  onChange={handleChange}
-                  className="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent transition-colors"
-                  placeholder="Re-enter your password"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
-                >
-                  {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
 
-            {/* Terms Agreement Checkbox */}
-            <div className="flex items-start">
-              <div className="flex items-center h-5">
+                <div>
+                  <label htmlFor="phone" className="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+                    Phone <span className="text-ink-subtle font-normal normal-case">(Optional)</span>
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className="block w-full pl-10 pr-3.5 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 transition-colors"
+                      placeholder="+63 912 345 6789"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+                  Email Address
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="block w-full pl-10 pr-3.5 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 transition-colors"
+                    placeholder="juan@example.com"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={formData.password}
+                      onChange={handleChange}
+                      className="block w-full pl-10 pr-9 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 transition-colors"
+                      placeholder="Create password"
+                    />
+                    <button
+                      type="button"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-ink-subtle hover:text-ink"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="password_confirmation" className="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+                    Confirm Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="password_confirmation"
+                      name="password_confirmation"
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      required
+                      value={formData.password_confirmation}
+                      onChange={handleChange}
+                      className="block w-full pl-10 pr-9 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 transition-colors"
+                      placeholder="Confirm password"
+                    />
+                    <button
+                      type="button"
+                      aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-ink-subtle hover:text-ink"
+                    >
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {formData.password && (
+                <div className="bg-canvas/70 border border-line rounded-lg p-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {reqItems.map((item) => (
+                    <div key={item.label} className="flex items-center gap-1.5 text-xs">
+                      <span
+                        className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                          item.ok ? 'bg-chambers-800 text-white' : 'bg-line text-ink-subtle'
+                        }`}
+                      >
+                        <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                      </span>
+                      <span className={item.ok ? 'text-chambers-900 font-medium' : 'text-ink-subtle'}>
+                        {item.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex items-start pt-1">
                 <input
                   id="terms"
                   name="terms"
                   type="checkbox"
                   checked={agreedToTerms}
                   onChange={(e) => setAgreedToTerms(e.target.checked)}
-                  className="h-4 w-4 text-chambers-700 focus:ring-chambers-800/20 border-gray-300 rounded cursor-pointer"
+                  className="h-4 w-4 mt-0.5 text-chambers-800 focus:ring-chambers-800/20 border-line rounded cursor-pointer"
                 />
-              </div>
-              <div className="ml-3">
-                <label htmlFor="terms" className="text-sm text-gray-700 cursor-pointer">
+                <label htmlFor="terms" className="ml-2.5 text-xs sm:text-sm text-ink-muted cursor-pointer">
                   I agree to the{' '}
-                  <a href="/terms" target="_blank" className="font-medium text-chambers-700 hover:text-chambers-900 transition-colors">
-                    Terms and Conditions
-                  </a>
-                  {' '}and{' '}
-                  <a href="/privacy" target="_blank" className="font-medium text-chambers-700 hover:text-chambers-900 transition-colors">
+                  <a
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-chambers-800 hover:text-brass-700"
+                  >
+                    Terms of Service
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-chambers-800 hover:text-brass-700"
+                  >
                     Privacy Policy
                   </a>
                 </label>
               </div>
-            </div>
 
-            {/* Submit Button */}
-            <div className="pt-2">
               <button
                 type="submit"
                 disabled={loading || !agreedToTerms}
-                className="w-full flex justify-center items-center gap-2 px-6 py-3 bg-chambers-800 text-white rounded-md font-medium hover:bg-chambers-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-chambers-800/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="w-full py-2.5 px-4 bg-chambers-800 text-white rounded-lg text-sm font-semibold hover:bg-chambers-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                {loading ? (
-                  <>
-                    <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
-                    Creating account...
-                  </>
-                ) : (
-                  'Create Account'
-                )}
+                {loading ? 'Creating account...' : 'Create Account'}
               </button>
-            </div>
 
-            {/* Divider */}
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200"></div>
+              <div className="relative py-1">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-line" />
+                </div>
+                <div className="relative flex justify-center text-xs">
+                  <span className="px-2.5 bg-white text-ink-subtle">Or continue with</span>
+                </div>
               </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-600">Or continue with</span>
-              </div>
-            </div>
 
-            {/* Google Sign-In Button */}
-            <GoogleSignInButton
-              onSuccess={handleGoogleSuccess}
-              onError={handleGoogleError}
-            />
-          </form>
+              <GoogleSignInButton
+                onSuccess={handleGoogleSuccess}
+                onError={(err) => setError(err)}
+              />
+            </form>
+          </div>
         </div>
       </div>
     </div>

@@ -1,8 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link, Outlet, useLocation } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Briefcase,
+  ShieldCheck,
+  Calendar,
+  Users,
+  CreditCard,
+  BarChart3,
+  HelpCircle,
+  UserCog,
+  LogOut,
+  Menu,
+  X,
+} from 'lucide-react';
 import { adminAuthService, clearAdminCache } from '../../services/adminApi';
 import PageTransition from '../../components/PageTransition';
-
 
 interface Admin {
   id: number;
@@ -20,15 +33,14 @@ const AdminDashboard: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    // Check if admin token exists before loading (check both sessionStorage and localStorage)
     const token = sessionStorage.getItem('admin_token') || localStorage.getItem('token');
     if (!token) {
       navigate('/login');
       return;
     }
-    // Clear cache to ensure fresh data
     clearAdminCache();
     loadAdmin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadAdmin = async () => {
@@ -41,7 +53,7 @@ const AdminDashboard: React.FC = () => {
       }
       sessionStorage.setItem('admin', JSON.stringify(adminData));
       setAdmin(adminData);
-    } catch (error: any) {
+    } catch {
       await adminAuthService.logout();
       navigate('/login', { replace: true });
     } finally {
@@ -55,286 +67,222 @@ const AdminDashboard: React.FC = () => {
   };
 
   const isActive = (path: string) => {
+    if (path === '/admin/dashboard') {
+      return location.pathname === '/admin' || location.pathname === '/admin/dashboard';
+    }
     return location.pathname === path || location.pathname.startsWith(path + '/');
   };
+
+  const operationsNav = [
+    { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard },
+    { to: '/admin/verifications', label: 'Verifications', icon: ShieldCheck },
+    { to: '/admin/lawyers', label: 'Lawyers', icon: Briefcase },
+    { to: '/admin/appointments', label: 'Appointments', icon: Calendar },
+    { to: '/admin/users', label: 'Clients & Users', icon: Users },
+    { to: '/admin/payments', label: 'Transactions', icon: CreditCard },
+  ];
+
+  const superAdminNav = [
+    { to: '/admin/analytics', label: 'Analytics & Reports', icon: BarChart3 },
+    { to: '/admin/faqs', label: 'FAQ Knowledge Base', icon: HelpCircle },
+    { to: '/admin/admins', label: 'Admin Access', icon: UserCog },
+  ];
 
   if (loading) {
     return (
       <div className="min-h-screen bg-canvas">
-        {/* Top Navigation Bar Skeleton */}
-        <nav className="bg-white shadow-sm border-b border-gray-200 fixed top-0 left-0 right-0 z-50">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-16">
-              <div className="flex items-center space-x-3">
-                <div className="w-9 h-9 bg-chambers-800 rounded-md animate-pulse"></div>
-                <div>
-                  <div className="h-5 bg-gray-200 rounded w-36 mb-1 animate-pulse"></div>
-                  <div className="h-3 bg-gray-200 rounded w-24 animate-pulse"></div>
-                </div>
-              </div>
-              <div className="flex items-center space-x-4">
-                <div className="text-right hidden sm:block">
-                  <div className="h-4 bg-gray-200 rounded w-20 mb-1 animate-pulse"></div>
-                  <div className="h-3 bg-gray-200 rounded w-32 animate-pulse"></div>
-                </div>
-                <div className="h-9 bg-gray-200 rounded-md w-20 animate-pulse"></div>
+        <nav className="bg-white border-t-2 border-t-brass-500 border-b border-line fixed top-0 left-0 right-0 z-50">
+          <div className="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-line rounded-md animate-pulse" />
+              <div className="space-y-1.5">
+                <div className="h-4 bg-line rounded w-36 animate-pulse" />
+                <div className="h-3 bg-line/70 rounded w-24 animate-pulse" />
               </div>
             </div>
+            <div className="h-8 bg-line rounded-lg w-24 animate-pulse" />
           </div>
         </nav>
-
         <div className="flex pt-16">
-          {/* Sidebar Skeleton */}
-          <aside className="hidden lg:block w-72 bg-white h-[calc(100vh-4rem)] border-r border-line fixed top-16 left-0 overflow-y-auto z-40">
-            <nav className="p-3 space-y-1">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <div key={i} className="flex items-center space-x-3 px-3 py-2.5 rounded-md animate-pulse">
-                  <div className="w-5 h-5 bg-slate-200 rounded"></div>
-                  <div className="h-4 bg-slate-200 rounded w-28"></div>
-                </div>
-              ))}
-            </nav>
+          <aside className="hidden lg:block w-64 bg-white h-[calc(100vh-4rem)] border-r border-line fixed top-16 left-0 p-4 space-y-2">
+            {[1, 2, 3, 4, 5, 6, 7].map((i) => (
+              <div key={i} className="h-9 bg-canvas rounded-lg animate-pulse" />
+            ))}
           </aside>
-
-          {/* Main Content Skeleton */}
-          <main className="lg:ml-72 flex-1 p-6 min-h-[calc(100vh-4rem)]">
-            <div className="max-w-7xl mx-auto">
-              <div className="h-8 bg-gray-200 rounded w-48 mb-4 animate-pulse"></div>
-              <div className="h-4 bg-gray-200 rounded w-64 animate-pulse"></div>
-            </div>
+          <main className="lg:ml-64 flex-1 p-6">
+            <div className="h-7 bg-line rounded w-52 mb-3 animate-pulse" />
+            <div className="h-4 bg-line/70 rounded w-72 animate-pulse" />
           </main>
         </div>
       </div>
     );
   }
 
+  const isSuperAdmin = admin?.role === 'super_admin';
+
   return (
-     <PageTransition>
-    <div className="min-h-screen bg-canvas">
-      {/* Top Navigation Bar */}
-      <nav id="admin-header" className="bg-white border-t-2 border-t-brass-500 border-b border-line fixed top-0 left-0 right-0 z-50">
-        <div className="px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            {/* Hamburger Menu - Mobile */}
-            <button
-              type="button"
-              aria-label="Toggle sidebar"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {sidebarOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
-            </button>
+    <PageTransition>
+      <div className="min-h-screen bg-canvas text-ink">
+        {/* Top Navigation Bar */}
+        <nav
+          id="admin-header"
+          className="bg-white border-t-2 border-t-brass-500 border-b border-line fixed top-0 left-0 right-0 z-50"
+        >
+          <div className="px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center h-16">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Toggle sidebar"
+                  onClick={() => setSidebarOpen(!sidebarOpen)}
+                  className="lg:hidden p-2 rounded-lg text-ink-muted hover:bg-canvas transition-colors"
+                >
+                  {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                </button>
 
-            {/* Logo */}
-            <div className="flex items-center space-x-2.5">
-              <img 
-                src="/legalkonect.png" 
-                alt="LegalKonect" 
-                className="w-9 h-9 object-contain"
-              />
-              <div>
-                <h1 className="text-base font-semibold text-chambers-900 tracking-tight leading-tight">LegalKonect Admin</h1>
-                <p className="text-[11px] text-brass-600 font-medium hidden md:block">Management Console</p>
+                <Link to="/admin/dashboard" className="flex items-center gap-2.5">
+                  <img
+                    src="/legalkonect.png"
+                    alt="LegalKonect"
+                    className="w-9 h-9 object-contain shrink-0"
+                  />
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-base font-semibold text-ink tracking-tight leading-none">
+                        LegalKonect
+                      </span>
+                      <span
+                        className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
+                          isSuperAdmin
+                            ? 'bg-brass-100 text-brass-700 border border-brass-200'
+                            : 'bg-chambers-50 text-chambers-800 border border-chambers-200'
+                        }`}
+                      >
+                        {isSuperAdmin ? 'Super Admin' : 'Admin'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-ink-subtle font-medium hidden md:block mt-0.5">
+                      Executive Chambers Console
+                    </p>
+                  </div>
+                </Link>
               </div>
-            </div>
 
-            {/* Admin Info & Logout */}
-            <div className="flex items-center space-x-3">
-              <div className="text-right hidden md:block">
-                <p className="text-sm font-medium text-slate-900">{admin?.role === 'super_admin' ? 'Super Admin' : 'Admin'}</p>
-                <p className="text-xs text-slate-500">{admin?.email}</p>
+              <div className="flex items-center gap-3">
+                <div className="text-right hidden md:block">
+                  <p className="text-xs font-semibold text-ink leading-tight">
+                    {admin?.name || (isSuperAdmin ? 'Super Admin' : 'Administrator')}
+                  </p>
+                  <p className="text-[11px] text-ink-subtle leading-tight mt-0.5">
+                    {admin?.email}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-line bg-white hover:bg-oxblood-50 hover:text-oxblood-700 hover:border-oxblood-100 text-ink-muted rounded-lg text-xs font-semibold transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Sign out</span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 rounded-lg text-xs sm:text-sm font-medium transition-colors"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                <span className="hidden sm:inline">Sign out</span>
-              </button>
             </div>
           </div>
+        </nav>
+
+        {/* Mobile Sidebar Overlay */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 bg-ink/40 z-40 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
+        <div className="flex pt-16">
+          {/* Sidebar Navigation */}
+          <aside
+            className={`fixed top-16 left-0 h-[calc(100vh-4rem)] w-64 bg-white border-r border-line overflow-y-auto z-40 transition-transform duration-200 ease-out flex flex-col justify-between ${
+              sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+            }`}
+          >
+            <nav className="p-3.5 space-y-5">
+              <div>
+                <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                  Operations
+                </p>
+                <div className="space-y-0.5">
+                  {operationsNav.map(({ to, label, icon: Icon }) => {
+                    const active = isActive(to);
+                    return (
+                      <Link
+                        key={to}
+                        to={to}
+                        onClick={() => setSidebarOpen(false)}
+                        className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                          active
+                            ? 'bg-chambers-800 text-white shadow-xs'
+                            : 'text-ink-muted hover:bg-canvas hover:text-ink'
+                        }`}
+                      >
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            active ? 'text-brass-300' : 'text-ink-subtle'
+                          }`}
+                        />
+                        <span>{label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {isSuperAdmin && (
+                <div className="pt-3 border-t border-line">
+                  <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-brass-600">
+                    Super Admin
+                  </p>
+                  <div className="space-y-0.5">
+                    {superAdminNav.map(({ to, label, icon: Icon }) => {
+                      const active = isActive(to);
+                      return (
+                        <Link
+                          key={to}
+                          to={to}
+                          onClick={() => setSidebarOpen(false)}
+                          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                            active
+                              ? 'bg-chambers-800 text-white shadow-xs'
+                              : 'text-ink-muted hover:bg-canvas hover:text-ink'
+                          }`}
+                        >
+                          <Icon
+                            className={`w-4 h-4 shrink-0 ${
+                              active ? 'text-brass-300' : 'text-brass-600'
+                            }`}
+                          />
+                          <span>{label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </nav>
+
+            <div className="p-3.5 border-t border-line bg-canvas/50 md:hidden">
+              <p className="text-xs font-semibold text-ink truncate">{admin?.name}</p>
+              <p className="text-[11px] text-ink-subtle truncate">{admin?.email}</p>
+            </div>
+          </aside>
+
+          {/* Main Content Area */}
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 lg:ml-64 min-h-[calc(100vh-4rem)] max-w-full overflow-x-hidden">
+            <div className="max-w-7xl mx-auto">
+              <Outlet />
+            </div>
+          </main>
         </div>
-      </nav>
-
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-slate-950/40 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      <div className="flex pt-16">
-        {/* Sidebar Navigation */}
-        <aside className={`
-          fixed top-16 left-0 h-[calc(100vh-4rem)] bg-white border-r border-line overflow-y-auto z-40 transition-transform duration-200 ease-out
-          w-64 lg:w-72
-          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-        `}>
-          <nav className="p-3 sm:p-4 space-y-1">
-            <Link
-              to="/admin/dashboard"
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-lg transition-colors ${
-                location.pathname === '/admin' || location.pathname === '/admin/dashboard'
-                  ? 'bg-chambers-800 text-white'
-                  : 'text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-              </svg>
-              <span className="font-semibold text-sm sm:text-[15px]">Dashboard</span>
-            </Link>
-
-            <Link
-              to="/admin/lawyers"
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
-                isActive('/admin/lawyers')
-                  ? 'bg-chambers-800 text-white'
-                  : 'text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              <span className="font-semibold text-sm sm:text-[15px]">Lawyers</span>
-            </Link>
-
-            <Link
-              to="/admin/verifications"
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
-                isActive('/admin/verifications')
-                  ? 'bg-chambers-800 text-white'
-                  : 'text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              <span className="font-semibold text-sm sm:text-[15px]">Verifications</span>
-            </Link>
-
-            <Link
-              to="/admin/appointments"
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
-                isActive('/admin/appointments')
-                  ? 'bg-chambers-800 text-white'
-                  : 'text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span className="font-semibold text-sm sm:text-[15px]">Appointments</span>
-            </Link>
-
-            <Link
-              to="/admin/users"
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
-                isActive('/admin/users')
-                  ? 'bg-chambers-800 text-white'
-                  : 'text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-              <span className="font-semibold text-sm sm:text-[15px]">Users</span>
-            </Link>
-
-            <Link
-              to="/admin/payments"
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
-                isActive('/admin/payments')
-                  ? 'bg-chambers-800 text-white'
-                  : 'text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-              </svg>
-              <span className="font-semibold text-sm sm:text-[15px]">Transactions</span>
-            </Link>
-
-            {/* Super Admin Only - FAQs and Analytics */}
-            {admin?.role === 'super_admin' && (
-              <>
-                <Link
-                  to="/admin/faqs"
-                  onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
-                    isActive('/admin/faqs')
-                      ? 'bg-chambers-800 text-white'
-                      : 'text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span className="font-semibold text-sm sm:text-[15px]">FAQs</span>
-                </Link>
-
-                <Link
-                  to="/admin/analytics"
-                  onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
-                    isActive('/admin/analytics')
-                      ? 'bg-chambers-800 text-white'
-                      : 'text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                  </svg>
-                  <span className="font-semibold text-sm sm:text-[15px]">Analytics</span>
-                </Link>
-              </>
-            )}
-
-            {/* Super Admin Only */}
-            {admin?.role === 'super_admin' && (
-              <Link
-                to="/admin/admins"
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center space-x-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-colors ${
-                  isActive('/admin/admins')
-                    ? 'bg-chambers-800 text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-                <span className="font-semibold text-sm sm:text-[15px]">Admin Management</span>
-                <span className="ml-auto bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-0.5 sm:py-1 rounded-lg">
-                  SUPER
-                </span>
-              </Link>
-            )}
-          </nav>
-        </aside>
-
-        {/* Main Content Area - Responsive */}
-        <main className="flex-1 p-3 sm:p-6 lg:ml-72 min-h-[calc(100vh-3.5rem)] sm:min-h-[calc(100vh-4rem)]">
-          <Outlet />
-        </main>
       </div>
-    </div>
     </PageTransition>
   );
 };
