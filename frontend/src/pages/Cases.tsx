@@ -490,7 +490,7 @@ const Cases: React.FC = () => {
                         </svg>
                         Your Lawyer
                       </h4>
-                      <p className="text-sm font-medium text-blue-900">
+                      <p className="text-sm font-medium text-chambers-900">
                         {selectedCase.lawyer.first_name} {selectedCase.lawyer.last_name}
                       </p>
                     </div>

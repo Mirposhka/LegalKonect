@@ -1,5 +1,14 @@
-import React, { useState, useCallback, memo, useRef, useEffect } from 'react';
-import { GoogleMap, Marker, useLoadScript, Autocomplete } from '@react-google-maps/api';
+import React, { useState, useEffect, useRef, memo } from 'react';
+import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
+import { Search, Lock, Unlock, Crosshair, RotateCcw, MapPin } from 'lucide-react';
+import {
+  DEFAULT_CENTER,
+  MapboxPlace,
+  getMapboxToken,
+  reverseGeocodeMapbox,
+  searchMapboxPlaces,
+} from '../services/mapbox';
 
 interface LocationPickerWithMapProps {
   initialLat?: number;
@@ -8,262 +17,276 @@ interface LocationPickerWithMapProps {
   onLocationChange: (lat: number, lng: number, address: string) => void;
 }
 
-const mapContainerStyle = {
-  width: '100%',
-  height: '280px',
-};
-
-const defaultCenter = {
-  lat: 7.0731, // Davao City, Davao Region
-  lng: 125.6128,
-};
-
-const libraries: ("places")[] = ["places"];
-
 const LocationPickerWithMap: React.FC<LocationPickerWithMapProps> = ({
   initialLat,
   initialLng,
   initialAddress,
   onLocationChange,
 }) => {
-  // Parse and validate initial coordinates
-  const parseLat = initialLat ? Number(initialLat) : null;
-  const parseLng = initialLng ? Number(initialLng) : null;
-  const hasValidCoords = parseLat !== null && parseLng !== null &&
-                         !isNaN(parseLat) && !isNaN(parseLng) &&
-                         parseLat >= -90 && parseLat <= 90 &&
-                         parseLng >= -180 && parseLng <= 180;
+  const token = getMapboxToken();
 
-  const [center, setCenter] = useState<{ lat: number; lng: number }>(
-    hasValidCoords && parseLat !== null && parseLng !== null
-      ? { lat: parseLat, lng: parseLng }
-      : defaultCenter
-  );
+  const parseLat = initialLat !== undefined && initialLat !== null ? Number(initialLat) : null;
+  const parseLng = initialLng !== undefined && initialLng !== null ? Number(initialLng) : null;
+  const hasValidCoords =
+    parseLat !== null &&
+    parseLng !== null &&
+    !Number.isNaN(parseLat) &&
+    !Number.isNaN(parseLng) &&
+    parseLat >= -90 &&
+    parseLat <= 90 &&
+    parseLng >= -180 &&
+    parseLng <= 180;
+
   const [markerPosition, setMarkerPosition] = useState<{ lat: number; lng: number } | null>(
     hasValidCoords && parseLat !== null && parseLng !== null
       ? { lat: parseLat, lng: parseLng }
       : null
   );
   const [address, setAddress] = useState(initialAddress || '');
-  const [map, setMap] = useState<google.maps.Map | null>(null);
-  const [isMapLocked, setIsMapLocked] = useState(true); // Lock map by default to prevent accidental clicks
-  const [autocomplete, setAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
+  const [isMapLocked, setIsMapLocked] = useState(true);
   const [searchInput, setSearchInput] = useState('');
+  const [suggestions, setSuggestions] = useState<MapboxPlace[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [mapError, setMapError] = useState<string | null>(null);
 
-  // Store original saved location for reset functionality
   const [savedLocation] = useState({
     lat: hasValidCoords && parseLat !== null ? parseLat : null,
     lng: hasValidCoords && parseLng !== null ? parseLng : null,
-    address: initialAddress || ''
+    address: initialAddress || '',
   });
 
-  const { isLoaded, loadError } = useLoadScript({
-    googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY || '',
-    libraries,
-    preventGoogleFontsLoading: true,
-    version: 'weekly',
-  });
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const markerRef = useRef<mapboxgl.Marker | null>(null);
+  const lockedRef = useRef(isMapLocked);
+  const onLocationChangeRef = useRef(onLocationChange);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
 
-  const onLoad = useCallback((map: google.maps.Map) => {
-    setMap(map);
-  }, []);
+  useEffect(() => {
+    lockedRef.current = isMapLocked;
+  }, [isMapLocked]);
 
-  const onUnmount = useCallback(() => {
-    setMap(null);
-  }, []);
+  useEffect(() => {
+    onLocationChangeRef.current = onLocationChange;
+  }, [onLocationChange]);
 
-  const onMapClick = useCallback(
-    (e: google.maps.MapMouseEvent) => {
-      // Only allow clicks if map is unlocked
-      if (isMapLocked) {
-        return;
-      }
+  const placeMarker = (lat: number, lng: number) => {
+    if (!mapRef.current) return;
+    if (!markerRef.current) {
+      markerRef.current = new mapboxgl.Marker({
+        color: '#133A29',
+        draggable: !lockedRef.current,
+      })
+        .setLngLat([lng, lat])
+        .addTo(mapRef.current);
 
-      if (e.latLng) {
-        const lat = Number(e.latLng.lat());
-        const lng = Number(e.latLng.lng());
-        const position = { lat, lng };
-
-        setMarkerPosition(position);
-
-        // Reverse geocode to get address
-        const geocoder = new google.maps.Geocoder();
-        geocoder.geocode({ location: position }, (results, status) => {
-          if (status === 'OK' && results && results[0]) {
-            const formattedAddress = results[0].formatted_address;
-            setAddress(formattedAddress);
-            onLocationChange(lat, lng, formattedAddress);
-          }
-        });
-      }
-    },
-    [onLocationChange, isMapLocked]
-  );
-
-  const onAutocompleteLoad = useCallback((autocompleteInstance: google.maps.places.Autocomplete) => {
-    setAutocomplete(autocompleteInstance);
-  }, []);
-
-  const onPlaceChanged = useCallback(() => {
-    // Only allow place selection if map is unlocked (in edit mode)
-    if (!isMapLocked && autocomplete) {
-      const place = autocomplete.getPlace();
-
-      if (place.geometry && place.geometry.location) {
-        const lat = Number(place.geometry.location.lat());
-        const lng = Number(place.geometry.location.lng());
-        const position = { lat, lng };
-
-        setCenter(position);
-        setMarkerPosition(position);
-        setAddress(place.formatted_address || '');
-        setSearchInput('');
-
-        onLocationChange(lat, lng, place.formatted_address || '');
-
-        // Pan and zoom to the selected location
-        if (map) {
-          map.panTo(position);
-          map.setZoom(17);
-        }
-      }
-    } else if (isMapLocked) {
-      // Clear search input if map is locked
-      setSearchInput('');
+      markerRef.current.on('dragend', async () => {
+        if (lockedRef.current || !markerRef.current) return;
+        const pos = markerRef.current.getLngLat();
+        setMarkerPosition({ lat: pos.lat, lng: pos.lng });
+        const resolved = await reverseGeocodeMapbox(pos.lat, pos.lng);
+        setAddress(resolved);
+        onLocationChangeRef.current(pos.lat, pos.lng, resolved);
+      });
+    } else {
+      markerRef.current.setLngLat([lng, lat]);
     }
-  }, [autocomplete, map, onLocationChange, isMapLocked]);
+  };
+
+  // Initialize Mapbox GL map
+  useEffect(() => {
+    if (!token || !mapContainerRef.current) return;
+
+    mapboxgl.accessToken = token;
+    const startCenter =
+      hasValidCoords && parseLat !== null && parseLng !== null
+        ? ([parseLng, parseLat] as [number, number])
+        : ([DEFAULT_CENTER.lng, DEFAULT_CENTER.lat] as [number, number]);
+
+    const map = new mapboxgl.Map({
+      container: mapContainerRef.current,
+      style: 'mapbox://styles/mapbox/streets-v12',
+      center: startCenter,
+      zoom: hasValidCoords ? 15 : 13,
+      interactive: false,
+    });
+
+    map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
+
+    map.on('error', (e) => {
+      if (e?.error?.message?.toLowerCase().includes('access token') || (e?.error as any)?.status === 401) {
+        setMapError('Invalid Mapbox access token. Please verify REACT_APP_MAPBOX_ACCESS_TOKEN in frontend/.env.');
+      }
+    });
+
+    map.on('click', async (e) => {
+      if (lockedRef.current) return;
+      const lat = e.lngLat.lat;
+      const lng = e.lngLat.lng;
+      setMarkerPosition({ lat, lng });
+      placeMarker(lat, lng);
+      const resolved = await reverseGeocodeMapbox(lat, lng);
+      setAddress(resolved);
+      onLocationChangeRef.current(lat, lng, resolved);
+    });
+
+    mapRef.current = map;
+
+    if (hasValidCoords && parseLat !== null && parseLng !== null) {
+      placeMarker(parseLat, parseLng);
+    }
+
+    return () => {
+      markerRef.current?.remove();
+      markerRef.current = null;
+      map.remove();
+      mapRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+
+  // Toggle map pan/zoom & marker dragging when lock state changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const handlers = [
+      map.dragPan,
+      map.scrollZoom,
+      map.boxZoom,
+      map.doubleClickZoom,
+      map.touchZoomRotate,
+      map.keyboard,
+    ];
+
+    handlers.forEach((h) => (isMapLocked ? h.disable() : h.enable()));
+    markerRef.current?.setDraggable(!isMapLocked);
+
+    if (isMapLocked) {
+      setSuggestions([]);
+    }
+  }, [isMapLocked]);
+
+  // Debounced Mapbox Geocoding autocomplete
+  useEffect(() => {
+    if (isMapLocked || !token || searchInput.trim().length < 2) {
+      setSuggestions([]);
+      setSearching(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setSearching(true);
+      try {
+        const results = await searchMapboxPlaces(searchInput, controller.signal);
+        setSuggestions(results);
+      } catch {
+        // Ignore abort errors
+      } finally {
+        setSearching(false);
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchInput, isMapLocked, token]);
+
+  // Close autocomplete dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSuggestions([]);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleSelectSuggestion = (place: MapboxPlace) => {
+    setMarkerPosition({ lat: place.lat, lng: place.lng });
+    setAddress(place.place_name);
+    setSearchInput('');
+    setSuggestions([]);
+    placeMarker(place.lat, place.lng);
+    mapRef.current?.flyTo({ center: [place.lng, place.lat], zoom: 16, essential: true });
+    onLocationChange(place.lat, place.lng, place.place_name);
+  };
 
   const getCurrentLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const lat = Number(position.coords.latitude);
-          const lng = Number(position.coords.longitude);
-          const newPosition = { lat, lng };
-
-          setCenter(newPosition);
-          setMarkerPosition(newPosition);
-
-          // Reverse geocode with preferences for more accurate results
-          const geocoder = new google.maps.Geocoder();
-          geocoder.geocode(
-            {
-              location: newPosition,
-              // Prefer rooftop accuracy and specific addresses
-            },
-            (results, status) => {
-              if (status === 'OK' && results && results.length > 0) {
-                // Try to find the most specific address (prefer ROOFTOP or RANGE_INTERPOLATED)
-                let bestResult = results[0];
-
-                // Look for a more specific result if available
-                for (const result of results) {
-                  if (result.geometry.location_type === 'ROOFTOP' ||
-                      result.geometry.location_type === 'RANGE_INTERPOLATED') {
-                    bestResult = result;
-                    break;
-                  }
-                }
-
-                const formattedAddress = bestResult.formatted_address;
-                setAddress(formattedAddress);
-                onLocationChange(lat, lng, formattedAddress);
-              } else {
-                // If geocoding fails, still set the coordinates with a generic message
-                const genericAddress = `Location: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-                setAddress(genericAddress);
-                onLocationChange(lat, lng, genericAddress);
-              }
-            }
-          );
-
-          // Pan to location
-          if (map) {
-            map.panTo(newPosition);
-            map.setZoom(18); // Zoom in closer for current location
-          }
-        },
-        (error) => {
-          console.error('Error getting location:', error);
-          if (error.code === error.PERMISSION_DENIED) {
-            alert('Location access denied. Please enable location permissions in your browser settings.');
-          } else if (error.code === error.POSITION_UNAVAILABLE) {
-            alert('Location information is unavailable. Please try again or search manually.');
-          } else if (error.code === error.TIMEOUT) {
-            alert('Location request timed out. Please try again.');
-          } else {
-            alert('Could not get your current location. Please search or click on the map.');
-          }
-        },
-        {
-          enableHighAccuracy: true, // Request high accuracy GPS
-          timeout: 10000, // 10 second timeout
-          maximumAge: 0 // Don't use cached position
-        }
-      );
-    } else {
+    if (!navigator.geolocation) {
       alert('Geolocation is not supported by your browser.');
+      return;
     }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const lat = Number(position.coords.latitude);
+        const lng = Number(position.coords.longitude);
+        setMarkerPosition({ lat, lng });
+        placeMarker(lat, lng);
+        mapRef.current?.flyTo({ center: [lng, lat], zoom: 17, essential: true });
+        const resolved = await reverseGeocodeMapbox(lat, lng);
+        setAddress(resolved);
+        onLocationChange(lat, lng, resolved);
+      },
+      (error) => {
+        if (error.code === error.PERMISSION_DENIED) {
+          alert('Location access denied. Please enable location permissions in your browser settings.');
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          alert('Location information is unavailable. Please try again or search manually.');
+        } else if (error.code === error.TIMEOUT) {
+          alert('Location request timed out. Please try again.');
+        } else {
+          alert('Could not get your current location. Please search or click on the map.');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
   };
 
   const resetToSavedLocation = () => {
-    if (savedLocation.lat !== null && savedLocation.lng !== null) {
-      const position = { lat: savedLocation.lat, lng: savedLocation.lng };
-
-      setCenter(position);
-      setMarkerPosition(position);
-      setAddress(savedLocation.address);
-      setSearchInput('');
-
-      // Pan to saved location
-      if (map) {
-        map.panTo(position);
-        map.setZoom(15);
-      }
-
-      // Notify parent of reset (back to original saved location)
-      onLocationChange(savedLocation.lat, savedLocation.lng, savedLocation.address);
-    }
+    if (savedLocation.lat === null || savedLocation.lng === null) return;
+    setMarkerPosition({ lat: savedLocation.lat, lng: savedLocation.lng });
+    setAddress(savedLocation.address);
+    setSearchInput('');
+    setSuggestions([]);
+    placeMarker(savedLocation.lat, savedLocation.lng);
+    mapRef.current?.flyTo({
+      center: [savedLocation.lng, savedLocation.lat],
+      zoom: 15,
+      essential: true,
+    });
+    onLocationChange(savedLocation.lat, savedLocation.lng, savedLocation.address);
   };
 
-  // Check if current location is different from saved location
   const hasUnsavedChanges =
     markerPosition &&
     savedLocation.lat !== null &&
     savedLocation.lng !== null &&
     (Math.abs(markerPosition.lat - savedLocation.lat) > 0.000001 ||
-     Math.abs(markerPosition.lng - savedLocation.lng) > 0.000001);
+      Math.abs(markerPosition.lng - savedLocation.lng) > 0.000001);
 
-  if (loadError) {
+  if (!token) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-        <p className="text-sm text-red-800">
-          Error loading Google Maps. Please check your API key configuration.
+      <div className="bg-brass-50 border border-brass-200 rounded-xl p-4">
+        <p className="text-sm text-ink">
+          Mapbox token is not configured. Paste your public token into{' '}
+          <code className="bg-white border border-line px-1.5 py-0.5 rounded text-xs font-mono">
+            REACT_APP_MAPBOX_ACCESS_TOKEN
+          </code>{' '}
+          in <code className="bg-white border border-line px-1.5 py-0.5 rounded text-xs font-mono">frontend/.env</code> and restart the frontend dev server.
         </p>
       </div>
     );
   }
 
-  if (!isLoaded) {
+  if (mapError) {
     return (
-      <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-        <div className="flex items-center gap-3">
-          <svg className="animate-spin h-5 w-5 text-chambers-700" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-          </svg>
-          <p className="text-sm text-gray-600">Loading Google Maps...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!process.env.REACT_APP_GOOGLE_MAPS_API_KEY) {
-    return (
-      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-        <p className="text-sm text-yellow-800">
-          Google Maps API key is not configured. Please add <code className="bg-yellow-100 px-1 py-0.5 rounded">REACT_APP_GOOGLE_MAPS_API_KEY</code> to your .env file.
-        </p>
+      <div className="bg-oxblood-50 border border-oxblood-100 rounded-xl p-4">
+        <p className="text-sm text-oxblood-700">{mapError}</p>
       </div>
     );
   }
@@ -271,119 +294,108 @@ const LocationPickerWithMap: React.FC<LocationPickerWithMapProps> = ({
   return (
     <div className="space-y-3">
       {/* Search and Controls Row */}
-      <div className="flex gap-2">
-        <div className="flex-1 relative">
-          <Autocomplete
-            onLoad={onAutocompleteLoad}
-            onPlaceChanged={onPlaceChanged}
-            options={{
-              componentRestrictions: { country: 'ph' },
-              fields: ['formatted_address', 'geometry', 'name'],
-            }}
-          >
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </div>
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder={isMapLocked ? 'Click "Edit" to search' : 'Search location...'}
-                disabled={isMapLocked}
-                className={`w-full pl-9 pr-3 py-2 border border-gray-200 rounded-md focus:ring-2 focus:ring-chambers-800/20 focus:border-chambers-700 text-sm ${
-                  isMapLocked ? 'bg-gray-50 cursor-not-allowed text-gray-400' : ''
-                }`}
-              />
+      <div className="flex flex-wrap sm:flex-nowrap gap-2">
+        <div ref={searchBoxRef} className="flex-1 min-w-[200px] relative">
+          <div className="relative">
+            <Search className="w-4 h-4 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder={isMapLocked ? 'Click "Edit" to search or move pin' : 'Search Philippine address or landmark...'}
+              disabled={isMapLocked}
+              className={`w-full pl-9 pr-3 py-2 border border-line rounded-lg text-sm text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 transition-colors ${
+                isMapLocked ? 'bg-canvas cursor-not-allowed text-ink-subtle' : 'bg-white'
+              }`}
+            />
+          </div>
+
+          {!isMapLocked && (suggestions.length > 0 || searching) && (
+            <div className="absolute left-0 right-0 mt-1 bg-white border border-line rounded-lg shadow-card z-30 overflow-hidden">
+              {searching && suggestions.length === 0 ? (
+                <div className="px-3.5 py-2.5 text-xs text-ink-subtle">Searching locations...</div>
+              ) : (
+                <ul className="divide-y divide-line max-h-56 overflow-y-auto">
+                  {suggestions.map((place) => (
+                    <li key={place.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectSuggestion(place)}
+                        className="w-full text-left px-3.5 py-2.5 text-xs sm:text-sm text-ink hover:bg-canvas transition-colors flex items-start gap-2"
+                      >
+                        <MapPin className="w-4 h-4 text-chambers-800 shrink-0 mt-0.5" />
+                        <span className="line-clamp-2">{place.place_name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-          </Autocomplete>
+          )}
         </div>
+
         <button
           type="button"
-          onClick={() => setIsMapLocked(!isMapLocked)}
-          className={`px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
+          onClick={() => setIsMapLocked((prev) => !prev)}
+          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
             isMapLocked
               ? 'bg-chambers-800 text-white hover:bg-chambers-900'
-              : 'bg-amber-500 text-white hover:bg-amber-600'
+              : 'bg-brass-500 text-white hover:bg-brass-600'
           }`}
         >
+          {isMapLocked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
           {isMapLocked ? 'Edit' : 'Lock'}
         </button>
+
         <button
           type="button"
           onClick={getCurrentLocation}
-          className="px-3 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors flex items-center gap-1.5 text-sm"
-          title="Use current location"
+          className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-line text-ink rounded-lg hover:border-chambers-700 transition-colors text-xs sm:text-sm font-semibold"
+          title="Use current GPS location"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
+          <Crosshair className="w-3.5 h-3.5 text-brass-600" />
           <span className="hidden sm:inline">Current</span>
         </button>
-        {/* Reset Button - Show when there are unsaved changes */}
+
         {hasUnsavedChanges && !isMapLocked && (
           <button
             type="button"
             onClick={resetToSavedLocation}
-            className="px-3 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors flex items-center gap-1.5 text-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-canvas border border-line text-ink rounded-lg hover:bg-line/70 transition-colors text-xs sm:text-sm font-semibold"
             title="Reset to saved location"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
+            <RotateCcw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Reset</span>
           </button>
         )}
       </div>
 
-      {/* Map */}
-      <div className={`border border-gray-200 rounded-md overflow-hidden relative ${isMapLocked ? 'cursor-not-allowed' : 'cursor-crosshair'}`}>
+      {/* Mapbox Canvas */}
+      <div
+        className={`border border-line rounded-xl overflow-hidden relative ${
+          isMapLocked ? 'cursor-not-allowed' : 'cursor-crosshair'
+        }`}
+      >
         {isMapLocked && (
-          <div className="absolute inset-0 bg-black/5 z-10 flex items-center justify-center pointer-events-none">
-            <div className="bg-white px-3 py-1.5 rounded-md shadow-sm border border-gray-200">
-              <p className="text-xs font-medium text-gray-600 flex items-center gap-1.5">
-                <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                </svg>
-                Click "Edit" to change
+          <div className="absolute inset-0 bg-ink/5 z-10 flex items-center justify-center pointer-events-none">
+            <div className="bg-white/95 px-3 py-1.5 rounded-lg shadow-soft border border-line">
+              <p className="text-xs font-medium text-ink-muted flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-brass-600" />
+                Click &ldquo;Edit&rdquo; to search or pin location
               </p>
             </div>
           </div>
         )}
-        <GoogleMap
-          mapContainerStyle={mapContainerStyle}
-          center={center}
-          zoom={15}
-          onClick={onMapClick}
-          onLoad={onLoad}
-          onUnmount={onUnmount}
-          options={{
-            streetViewControl: false,
-            mapTypeControl: false,
-            fullscreenControl: true,
-            gestureHandling: isMapLocked ? 'none' : 'greedy',
-          }}
-        >
-          {markerPosition && (
-            <Marker
-              position={markerPosition}
-            />
-          )}
-        </GoogleMap>
+        <div ref={mapContainerRef} className="w-full h-[280px]" />
       </div>
 
-      {/* Selected Address Display - Compact */}
+      {/* Selected Address Display */}
       {markerPosition && address && (
-        <div className="flex items-start gap-2 p-3 bg-gray-50 border border-gray-200 rounded-md">
-          <svg className="w-4 h-4 text-chambers-700 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-          </svg>
+        <div className="flex items-start gap-2.5 p-3 bg-canvas border border-line rounded-lg">
+          <MapPin className="w-4 h-4 text-chambers-800 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-gray-900 truncate">{address}</p>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-sm font-medium text-ink truncate">{address}</p>
+            <p className="text-xs text-ink-subtle mt-0.5 tabular-nums">
               {Number(markerPosition.lat).toFixed(6)}, {Number(markerPosition.lng).toFixed(6)}
             </p>
           </div>

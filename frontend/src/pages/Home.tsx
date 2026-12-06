@@ -293,7 +293,7 @@ export default function Home() {
             {specializations.map(({ name, summary, icon: Icon }) => (
               <Link
                 key={name}
-                to="/login"
+                to={`/lawyers?specialization=${encodeURIComponent(name)}`}
                 className="group bg-white p-6 rounded-xl border border-line hover:border-chambers-700 hover:shadow-soft transition-all flex flex-col justify-between"
               >
                 <div>
@@ -304,11 +304,58 @@ export default function Home() {
                   <p className="text-sm text-ink-muted leading-relaxed">{summary}</p>
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-chambers-800 group-hover:text-brass-600 transition-colors">
-                  Find counsel
+                  Explore {name} counsel
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </Link>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Standards & Fee Transparency */}
+      <section className="py-16 lg:py-20 bg-white border-b border-line">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brass-600 mb-2">
+                Directory Standards
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-medium text-ink leading-tight">
+                Built around verified credentials and clear fee expectations.
+              </h2>
+              <p className="text-sm sm:text-base text-ink-muted leading-relaxed mt-3">
+                LegalKonect eliminates unverified listings and opaque booking steps so clients and attorneys engage with complete clarity.
+              </p>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-6 rounded-xl bg-canvas border border-line">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-chambers-800 mb-2.5">
+                  <ShieldCheck className="w-4 h-4 text-brass-600" />
+                  Credential Screening
+                </div>
+                <h3 className="text-base font-semibold text-ink mb-1.5">
+                  Multi-point attorney verification
+                </h3>
+                <p className="text-sm text-ink-muted leading-relaxed">
+                  Practitioners submit their Roll of Attorneys number, IBP membership card, and government ID for manual review before appearing in search results.
+                </p>
+              </div>
+
+              <div className="p-6 rounded-xl bg-canvas border border-line">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-chambers-800 mb-2.5">
+                  <Scale className="w-4 h-4 text-brass-600" />
+                  Direct Settlement
+                </div>
+                <h3 className="text-base font-semibold text-ink mb-1.5">
+                  Published rates &amp; verified receipts
+                </h3>
+                <p className="text-sm text-ink-muted leading-relaxed">
+                  Review hourly consultation and slot-reservation fees upfront, settle directly via counsel’s designated GCash or bank account, and track confirmation online.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -349,9 +396,11 @@ export default function Home() {
       <footer className="bg-white border-t border-line py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-md bg-chambers-800 flex items-center justify-center">
-              <Scale className="w-3.5 h-3.5 text-brass-300" />
-            </div>
+            <img
+              src="/legalkonect.png"
+              alt="LegalKonect"
+              className="w-8 h-8 object-contain"
+            />
             <span className="text-sm font-semibold text-ink">LegalKonect</span>
             <span className="text-xs text-ink-subtle">·</span>
             <span className="text-xs text-ink-subtle">© {year} LegalKonect. All rights reserved.</span>
