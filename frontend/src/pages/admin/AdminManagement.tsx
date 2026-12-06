@@ -318,175 +318,156 @@ const AdminManagement: React.FC = () => {
   return (
     <div className="space-y-4 sm:space-y-6">
         {/* Header */}
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Admin Management</h1>
-          <p className="text-gray-600 mt-2">Manage system administrators</p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-line">
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="h-px w-6 bg-brass-500" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+                Super Admin · Access Control
+              </span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-medium text-ink tracking-tight">
+              Administrator Access
+            </h1>
+            <p className="text-sm text-ink-muted mt-1">
+              Provision, audit, and manage administrative roles across LegalKonect.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className="px-4 py-2.5 bg-chambers-800 text-white rounded-lg hover:bg-chambers-900 transition-colors inline-flex items-center justify-center gap-2 text-sm font-semibold"
+          >
+            <svg className="w-4 h-4 text-brass-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            Add Administrator
+          </button>
         </div>
 
         {/* Stats Cards */}
         {stats && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-            <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-gray-500 text-sm font-medium">Total Admins</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-1">{stats.total_admins}</p>
-                </div>
-                <div className="w-12 h-12 bg-chambers-50 rounded-xl flex items-center justify-center">
-                  <svg className="w-6 h-6 text-chambers-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                  </svg>
-                </div>
-              </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+              <p className="text-ink-subtle text-xs font-semibold uppercase tracking-wider">Total Admins</p>
+              <p className="text-2xl sm:text-3xl font-bold text-ink mt-1.5 tabular-nums">{stats.total_admins}</p>
             </div>
 
-            <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-gray-500 text-sm font-medium">Super Admins</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-1">{stats.total_super_admins}</p>
-                </div>
-                <div className="w-12 h-12 bg-brass-50 rounded-xl flex items-center justify-center">
-                  <svg className="w-6 h-6 text-brass-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                </div>
-              </div>
+            <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+              <p className="text-ink-subtle text-xs font-semibold uppercase tracking-wider">Super Admins</p>
+              <p className="text-2xl sm:text-3xl font-bold text-brass-700 mt-1.5 tabular-nums">{stats.total_super_admins}</p>
             </div>
 
-            <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-gray-500 text-sm font-medium">Active</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-1">{stats.active_admins}</p>
-                </div>
-                <div className="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center">
-                  <svg className="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-              </div>
+            <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+              <p className="text-ink-subtle text-xs font-semibold uppercase tracking-wider">Active</p>
+              <p className="text-2xl sm:text-3xl font-bold text-chambers-800 mt-1.5 tabular-nums">{stats.active_admins}</p>
             </div>
 
-            <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-gray-500 text-sm font-medium">Suspended</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-1">{stats.suspended_admins}</p>
-                </div>
-                <div className="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center">
-                  <svg className="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                  </svg>
-                </div>
-              </div>
+            <div className="bg-white rounded-xl p-4 sm:p-5 border border-line">
+              <p className="text-ink-subtle text-xs font-semibold uppercase tracking-wider">Suspended</p>
+              <p className="text-2xl sm:text-3xl font-bold text-oxblood-700 mt-1.5 tabular-nums">{stats.suspended_admins}</p>
             </div>
           </div>
         )}
 
-        {/* Search and Create */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="flex-1 relative">
-              <svg className="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                placeholder="Search by name or email..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent focus:bg-white transition-all"
-              />
-            </div>
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="px-6 py-3 bg-chambers-800 text-white rounded-xl hover:bg-chambers-900 transition-all flex items-center gap-2 shadow-lg shadow-blue-500/25 font-medium"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              Create Admin
-            </button>
+        {/* Search */}
+        <div className="bg-white rounded-xl border border-line p-4">
+          <div className="relative">
+            <svg className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="text"
+              placeholder="Filter administrators by name or email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 transition-colors"
+            />
           </div>
         </div>
 
         {/* Admins Table - Desktop */}
-        <div className="hidden md:block bg-white rounded-lg shadow overflow-hidden">
+        <div className="hidden md:block bg-white rounded-xl border border-line overflow-hidden">
           <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-line">
+            <thead className="bg-canvas/60">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-[11px] font-semibold text-ink-subtle uppercase tracking-wider">
                   Admin
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-[11px] font-semibold text-ink-subtle uppercase tracking-wider">
                   Role
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-[11px] font-semibold text-ink-subtle uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-[11px] font-semibold text-ink-subtle uppercase tracking-wider">
                   Last Login
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-[11px] font-semibold text-ink-subtle uppercase tracking-wider">
                   Created
                 </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-right text-[11px] font-semibold text-ink-subtle uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {filteredAdmins.map((admin) => (
-                <tr key={admin.id} className="hover:bg-gray-50">
+            <tbody className="bg-white divide-y divide-line">
+              {filteredAdmins.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-12 text-center text-sm text-ink-subtle">
+                    No administrators match your search criteria.
+                  </td>
+                </tr>
+              ) : filteredAdmins.map((admin) => (
+                <tr key={admin.id} className="hover:bg-canvas/40 transition-colors">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{admin.name}</div>
-                      <div className="text-sm text-gray-500">{admin.email}</div>
+                      <div className="text-sm font-semibold text-ink">{admin.name}</div>
+                      <div className="text-xs text-ink-subtle">{admin.email}</div>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getRoleBadgeColor(admin.role)}`}>
+                    <span className={`px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-md ${getRoleBadgeColor(admin.role)}`}>
                       {admin.role === 'super_admin' ? 'Super Admin' : 'Admin'}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusBadgeColor(admin.status)}`}>
+                    <span className={`px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-md capitalize ${getStatusBadgeColor(admin.status)}`}>
                       {admin.status}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-muted tabular-nums">
                     {admin.last_login_at ? new Date(admin.last_login_at).toLocaleDateString() : 'Never'}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-muted tabular-nums">
                     {new Date(admin.created_at).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     {admin.id !== currentAdmin.id && (
-                      <div className="flex justify-end gap-2">
+                      <div className="flex justify-end gap-3">
                         <button
                           onClick={() => openEditModal(admin)}
-                          className="text-chambers-700 hover:text-blue-900"
+                          className="text-chambers-800 hover:text-brass-700 font-semibold text-xs"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleSuspendAdmin(admin.id, admin.status)}
-                          className={admin.status === 'active' ? 'text-yellow-600 hover:text-yellow-900' : 'text-green-600 hover:text-green-900'}
+                          className={`font-semibold text-xs ${admin.status === 'active' ? 'text-brass-700 hover:text-brass-600' : 'text-chambers-800 hover:text-chambers-900'}`}
                         >
                           {admin.status === 'active' ? 'Suspend' : 'Activate'}
                         </button>
                         <button
                           onClick={() => openDeleteModal(admin)}
-                          className="text-red-600 hover:text-red-900"
+                          className="text-oxblood-700 hover:text-oxblood-600 font-semibold text-xs"
                         >
                           Delete
                         </button>
                       </div>
                     )}
                     {admin.id === currentAdmin.id && (
-                      <span className="text-gray-400 italic">You</span>
+                      <span className="text-xs font-medium text-ink-subtle">Current session</span>
                     )}
                   </td>
                 </tr>
@@ -571,19 +552,6 @@ const AdminManagement: React.FC = () => {
                 )}
               </div>
             ))
-          )}
-        </div>
-
-        {/* Desktop Empty State */}
-        <div className="hidden md:block bg-white rounded-lg shadow overflow-hidden">
-          {filteredAdmins.length === 0 && (
-            <div className="text-center py-12">
-              <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No admins found</h3>
-              <p className="mt-1 text-sm text-gray-500">Try adjusting your search or create a new admin.</p>
-            </div>
           )}
         </div>
 
