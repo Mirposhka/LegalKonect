@@ -231,39 +231,39 @@ const AdminVerifications: React.FC = () => {
     <>
       <div className="space-y-4 sm:space-y-6">
         {/* Header */}
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Pending Verifications</h1>
-          <p className="text-gray-600">Review and verify lawyer credentials and documents</p>
-        </div>
-
-        {/* Pending Count Card */}
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-500 text-sm font-medium">Awaiting Review</p>
-              <p className="text-4xl font-bold text-gray-900 mt-1">{lawyers.length}</p>
-              <p className="text-sm text-gray-500 mt-1">lawyers need verification</p>
+        <div className="pb-5 border-b border-line flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="h-px w-6 bg-brass-500" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+                Credential Review
+              </span>
             </div>
-            <div className="w-16 h-16 bg-amber-50 rounded-2xl flex items-center justify-center">
-              <svg className="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-medium text-ink tracking-tight">
+              Pending Verifications
+            </h1>
+            <p className="text-sm text-ink-muted mt-1">
+              Inspect IBP cards, license numbers, and supporting IDs before listing counsel.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-lg bg-white border border-line self-start sm:self-auto">
+            <span className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">Awaiting Review</span>
+            <span className="text-lg font-bold text-brass-700 tabular-nums">{lawyers.length}</span>
           </div>
         </div>
 
         {/* Search Bar */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+        <div className="bg-white rounded-xl border border-line p-4">
           <div className="relative">
-            <svg className="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
               type="text"
-              placeholder="Search by name, email, IBP number, or license..."
+              placeholder="Search by attorney name, email, IBP number, or license..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-chambers-800/20 focus:border-transparent focus:bg-white transition-all"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-chambers-800/15 focus:border-chambers-800 transition-colors"
             />
           </div>
         </div>

@@ -952,41 +952,41 @@ const LawyerAppointments: React.FC = () => {
           </div>
         </div>
 
-        {/* Tabs - Enhanced matching actual design */}
-        <div className="bg-white rounded-2xl border-2 border-gray-100 p-2 mb-6">
-          <nav className="flex gap-2 overflow-x-auto">
+        {/* Tabs - Skeleton */}
+        <div className="bg-white rounded-xl border border-line p-1.5 mb-6">
+          <nav className="flex gap-1.5 overflow-x-auto">
             <button
               onClick={() => handleTabChange('all')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
-                activeTab === 'all' ? 'bg-chambers-800 text-white shadow-lg shadow-blue-200/50' : 'text-gray-600 hover:bg-gray-100'
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm whitespace-nowrap transition-colors ${
+                activeTab === 'all' ? 'bg-chambers-800 text-white' : 'text-ink-muted hover:bg-canvas'
               }`}
             >
               <FileText className="w-4 h-4" />
               All
               <span className={`py-0.5 px-2 rounded-full text-xs ${
-                activeTab === 'all' ? 'bg-white/20' : 'bg-gray-100'
+                activeTab === 'all' ? 'bg-white/20' : 'bg-canvas'
               }`}>
                 {allAppointments.length}
               </span>
             </button>
             <button
               onClick={() => handleTabChange('new')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
-                activeTab === 'new' ? 'bg-chambers-800 text-white shadow-lg shadow-blue-200/50' : 'text-gray-600 hover:bg-gray-100'
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm whitespace-nowrap transition-colors ${
+                activeTab === 'new' ? 'bg-chambers-800 text-white' : 'text-ink-muted hover:bg-canvas'
               }`}
             >
               <Sparkles className="w-4 h-4" />
               New Booking
               <span className={`py-0.5 px-2 rounded-full text-xs ${
-                activeTab === 'new' ? 'bg-white/20' : newBookingCount > 0 ? 'bg-chambers-100 text-chambers-800' : 'bg-gray-100'
+                activeTab === 'new' ? 'bg-white/20' : newBookingCount > 0 ? 'bg-chambers-100 text-chambers-800' : 'bg-canvas'
               }`}>
                 {newBookingCount}
               </span>
             </button>
             <button
               onClick={() => handleTabChange('upcoming')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
-                activeTab === 'upcoming' ? 'bg-chambers-800 text-white shadow-lg shadow-purple-200/50' : 'text-gray-600 hover:bg-gray-100'
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm whitespace-nowrap transition-colors ${
+                activeTab === 'upcoming' ? 'bg-chambers-800 text-white' : 'text-ink-muted hover:bg-canvas'
               }`}
             >
               <Zap className="w-4 h-4" />
@@ -1065,78 +1065,82 @@ const LawyerAppointments: React.FC = () => {
 
   return (
     <div className={`max-w-full overflow-x-hidden ${!isTabSwitching ? 'animate-fadeIn' : ''}`}>
-      {/* Header - Clean transparent style */}
-      <div className="mb-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      {/* Header */}
+      <div className="mb-6 pb-5 border-b border-line">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <div className="flex items-center gap-3 mb-1">
-              <div className="p-2.5 bg-chambers-100 rounded-xl">
-                <Calendar className="w-6 h-6 text-chambers-700" />
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Appointments</h1>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="h-px w-6 bg-brass-500" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+                Consultation Queue
+              </span>
             </div>
-            <p className="text-gray-500 ml-14">Manage your consultation schedule</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-medium text-ink tracking-tight">Appointments</h1>
+            <p className="text-sm text-ink-muted mt-1">Review incoming bookings, confirm payment receipts, and manage reschedules.</p>
           </div>
 
-          {/* Manual refresh button - Enhanced */}
           <button
+            type="button"
             onClick={() => fetchAppointments(true, true)}
             disabled={loading || isRefreshing}
-            className="flex items-center gap-2 px-5 py-2.5 bg-chambers-50 text-chambers-800 border-2 border-chambers-200 rounded-xl hover:bg-chambers-100 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-white text-ink border border-line rounded-lg hover:border-chambers-700 transition-colors text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed self-start sm:self-auto"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-brass-600 ${isRefreshing ? 'animate-spin' : ''}`} />
             Refresh
           </button>
         </div>
       </div>
 
-      {/* Tabs - Enhanced */}
-      <div className="bg-white rounded-2xl border-2 border-gray-100 p-2 mb-6">
-        <nav className="flex gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
+      {/* Tabs */}
+      <div className="bg-white rounded-xl border border-line p-1.5 mb-6">
+        <nav className="flex gap-1.5 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
           <button
+            type="button"
             onClick={() => handleTabChange('all')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm whitespace-nowrap transition-colors ${
               activeTab === 'all'
-                ? 'bg-chambers-800 text-white shadow-lg shadow-blue-200/50'
-                : 'text-gray-600 hover:bg-gray-100'
+                ? 'bg-chambers-800 text-white'
+                : 'text-ink-muted hover:bg-canvas hover:text-ink'
             }`}
           >
             <FileText className="w-4 h-4" />
             All
-            <span className={`py-0.5 px-2 rounded-full text-xs ${
-              activeTab === 'all' ? 'bg-white/20' : 'bg-gray-100'
+            <span className={`py-0.5 px-2 rounded-full text-xs tabular-nums ${
+              activeTab === 'all' ? 'bg-white/20' : 'bg-canvas'
             }`}>
               {allAppointments.length}
             </span>
           </button>
           <button
+            type="button"
             onClick={() => handleTabChange('new')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm whitespace-nowrap transition-colors ${
               activeTab === 'new'
-                ? 'bg-chambers-800 text-white shadow-lg shadow-blue-200/50'
-                : 'text-gray-600 hover:bg-gray-100'
+                ? 'bg-chambers-800 text-white'
+                : 'text-ink-muted hover:bg-canvas hover:text-ink'
             }`}
           >
             <Sparkles className="w-4 h-4" />
             New Booking
-            <span className={`py-0.5 px-2 rounded-full text-xs ${
-              activeTab === 'new' ? 'bg-white/20' : newBookingCount > 0 ? 'bg-chambers-100 text-chambers-800' : 'bg-gray-100'
+            <span className={`py-0.5 px-2 rounded-full text-xs tabular-nums ${
+              activeTab === 'new' ? 'bg-white/20' : newBookingCount > 0 ? 'bg-chambers-100 text-chambers-800' : 'bg-canvas'
             }`}>
               {newBookingCount}
             </span>
           </button>
           <button
+            type="button"
             onClick={() => handleTabChange('upcoming')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-semibold text-xs sm:text-sm whitespace-nowrap transition-colors ${
               activeTab === 'upcoming'
-                ? 'bg-chambers-800 text-white shadow-lg shadow-purple-200/50'
-                : 'text-gray-600 hover:bg-gray-100'
+                ? 'bg-chambers-800 text-white'
+                : 'text-ink-muted hover:bg-canvas hover:text-ink'
             }`}
           >
             <Zap className="w-4 h-4" />
             Upcoming
-            <span className={`py-0.5 px-2 rounded-full text-xs ${
-              activeTab === 'upcoming' ? 'bg-white/20' : upcomingCount > 0 ? 'bg-brass-100 text-brass-700' : 'bg-gray-100'
+            <span className={`py-0.5 px-2 rounded-full text-xs tabular-nums ${
+              activeTab === 'upcoming' ? 'bg-white/20' : upcomingCount > 0 ? 'bg-brass-100 text-brass-700' : 'bg-canvas'
             }`}>
               {upcomingCount}
             </span>
@@ -1428,7 +1432,7 @@ const LawyerAppointments: React.FC = () => {
                   {/* Client Notes */}
                   {appointment.client_notes && (
                     <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-3 mb-3">
-                      <p className="text-xs font-semibold text-blue-900 mb-1">Client Notes:</p>
+                      <p className="text-xs font-semibold text-chambers-900 mb-1">Client Notes:</p>
                       <p className="text-sm text-chambers-900">{appointment.client_notes}</p>
                     </div>
                   )}
@@ -1436,7 +1440,7 @@ const LawyerAppointments: React.FC = () => {
                   {/* Lawyer Notes */}
                   {appointment.lawyer_notes && (
                     <div className="bg-brass-50 border border-brass-200 rounded-lg p-3 mb-3">
-                      <p className="text-xs font-semibold text-purple-900 mb-1">Your Notes:</p>
+                      <p className="text-xs font-semibold text-brass-700 mb-1">Your Notes:</p>
                       <p className="text-sm text-brass-700">{appointment.lawyer_notes}</p>
                     </div>
                   )}
@@ -1454,7 +1458,7 @@ const LawyerAppointments: React.FC = () => {
                     appointment.reschedule_requested_by === 'client' ? (
                       // Client requested reschedule - lawyer needs to respond
                       <div className="bg-chambers-50 border-l-4 border-chambers-700 rounded-lg p-3 mb-3">
-                        <p className="text-xs font-semibold text-blue-900 mb-2">Client Reschedule Request</p>
+                        <p className="text-xs font-semibold text-chambers-900 mb-2">Client Reschedule Request</p>
                         <p className="text-sm text-chambers-900">
                           <strong>Requested Date:</strong> {formatDate(appointment.proposed_date)} at {formatTime(getTimeFromDateTime(appointment.proposed_date) || appointment.appointment_time)}
                         </p>
@@ -1886,7 +1890,7 @@ const LawyerAppointments: React.FC = () => {
               </div>
 
               <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-4">
-                <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                <h4 className="font-semibold text-chambers-900 mb-2 flex items-center gap-2">
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                   </svg>
@@ -2144,7 +2148,7 @@ const LawyerAppointments: React.FC = () => {
             {/* Proposed New Date */}
             <div className="bg-chambers-50 border border-chambers-200 rounded-lg p-3 mb-4">
               <p className="text-xs font-semibold text-chambers-800 mb-1">Proposed New Date:</p>
-              <p className="text-sm text-blue-900 font-semibold">
+              <p className="text-sm text-chambers-900 font-semibold">
                 {formatDate(selectedAppointment.proposed_date || '')} at {formatTime(getTimeFromDateTime(selectedAppointment.proposed_date || '') || selectedAppointment.appointment_time)}
               </p>
             </div>
