@@ -1,7 +1,7 @@
 // src/pages/LawyerSearch.tsx - REDESIGNED
 // Professional, minimal design - clean layout, no gradients, consistent spacing
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLawyers } from '../context/LawyersContext';
 import LawyerCard from '../components/LawyerCard';
@@ -9,37 +9,38 @@ import api from '../services/api';
 import { Lawyer, Specialization } from '../types/lawyer';
 import { Search, AlertCircle } from 'lucide-react';
 
-// Skeleton Loading Component - Redesigned
+// Skeleton Loading Component
 const LawyerCardSkeleton: React.FC = () => (
-  <div className="bg-white border border-gray-100 rounded-2xl p-6 animate-pulse shadow-soft">
-    <div className="flex items-start gap-4 mb-4">
-      <div className="w-14 h-14 bg-slate-200 rounded-lg"></div>
+  <div className="bg-white border border-line rounded-xl p-5 animate-pulse">
+    <div className="flex items-start gap-3.5 mb-4">
+      <div className="w-14 h-14 bg-line rounded-lg"></div>
       <div className="flex-1">
-        <div className="h-5 bg-slate-200 rounded-md w-3/4 mb-2"></div>
-        <div className="flex gap-2">
-          <div className="h-5 bg-gray-100 rounded-full w-20"></div>
-          <div className="h-5 bg-gray-100 rounded-full w-24"></div>
+        <div className="h-5 bg-line rounded-md w-3/4 mb-2"></div>
+        <div className="flex gap-1.5">
+          <div className="h-5 bg-canvas rounded w-20"></div>
+          <div className="h-5 bg-canvas rounded w-24"></div>
         </div>
       </div>
     </div>
-    <div className="grid grid-cols-2 gap-4 mb-4 pb-4 border-b border-gray-100">
-      <div className="bg-gray-50 rounded-xl p-3">
-        <div className="h-3 bg-gray-100 rounded w-16 mb-2"></div>
-        <div className="h-4 bg-gray-200 rounded w-12"></div>
+    <div className="grid grid-cols-2 gap-2.5 mb-4 pb-4 border-b border-line">
+      <div className="bg-canvas rounded-lg p-2.5">
+        <div className="h-3 bg-line/70 rounded w-16 mb-1.5"></div>
+        <div className="h-4 bg-line rounded w-12"></div>
       </div>
-      <div className="bg-gray-50 rounded-xl p-3">
-        <div className="h-3 bg-gray-100 rounded w-16 mb-2"></div>
-        <div className="h-4 bg-gray-200 rounded w-20"></div>
+      <div className="bg-canvas rounded-lg p-2.5">
+        <div className="h-3 bg-line/70 rounded w-16 mb-1.5"></div>
+        <div className="h-4 bg-line rounded w-20"></div>
       </div>
     </div>
-    <div className="h-4 bg-gray-100 rounded-lg w-full mb-4"></div>
-    <div className="h-10 bg-slate-200 rounded-lg"></div>
+    <div className="h-4 bg-canvas rounded w-full mb-4"></div>
+    <div className="h-10 bg-line rounded-lg"></div>
   </div>
 );
 
 const LawyerSearch: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   
   // Redirect admin users to admin dashboard
   useEffect(() => {
@@ -70,7 +71,23 @@ const LawyerSearch: React.FC = () => {
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpecialization, setSelectedSpecialization] = useState('');
+  const [availableOnly, setAvailableOnly] = useState(false);
   const [sortBy, setSortBy] = useState('recommended');
+
+  // Pre-select specialization from URL query param (?specialization=...)
+  useEffect(() => {
+    const specParam = searchParams.get('specialization');
+    if (!specParam || specializations.length === 0) return;
+    const match = specializations.find(
+      (s) =>
+        String(s.id) === specParam ||
+        s.name.toLowerCase() === specParam.toLowerCase() ||
+        s.name.toLowerCase().includes(specParam.toLowerCase())
+    );
+    if (match) {
+      setSelectedSpecialization(String(match.id));
+    }
+  }, [searchParams, specializations]);
 
   // Calculate distance between two coordinates using Haversine formula
   const calculateDistance = (
@@ -367,7 +384,9 @@ const LawyerSearch: React.FC = () => {
           (spec) => spec.id === parseInt(selectedSpecialization)
         );
 
-      return matchesSearch && matchesSpecialization;
+      const matchesAvailability = !availableOnly || Boolean(lawyer.is_available);
+
+      return matchesSearch && matchesSpecialization && matchesAvailability;
     })
     .sort((a, b) => {
       if (sortBy === 'recommended') {
@@ -404,11 +423,31 @@ const LawyerSearch: React.FC = () => {
     <div className="min-h-screen bg-canvas animate-fade-in">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="mb-6">
-          <h1 className="font-display text-3xl font-medium text-slate-900">Find Legal Counsel</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Browse verified attorneys across the Davao Region by practice area, consultation rate, and location.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-5 border-b border-line">
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="h-px w-6 bg-brass-500" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass-600">
+                Verified Counsel Directory
+              </span>
+            </div>
+            <h1 className="font-display text-3xl font-medium text-ink tracking-tight">Find Legal Counsel</h1>
+            <p className="text-sm text-ink-muted mt-1">
+              Browse IBP-verified attorneys across the Davao Region by practice area, consultation rate, and proximity.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAvailableOnly((prev) => !prev)}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors self-start sm:self-auto ${
+              availableOnly
+                ? 'bg-chambers-800 text-white border-chambers-800'
+                : 'bg-white text-ink border-line hover:border-chambers-700'
+            }`}
+          >
+            <span className={`w-2 h-2 rounded-full ${availableOnly ? 'bg-brass-300' : 'bg-emerald-600'}`} />
+            Available Now Only
+          </button>
         </div>
 
         {/* Location Notice */}
@@ -483,21 +522,29 @@ const LawyerSearch: React.FC = () => {
             </div>
           </div>
 
-          {(searchQuery || selectedSpecialization) && (
-            <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">Active:</span>
+          {(searchQuery || selectedSpecialization || availableOnly) && (
+            <div className="mt-4 pt-4 border-t border-line flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-ink-subtle">Active:</span>
               {searchQuery && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 text-slate-800 text-xs font-medium rounded-md">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-canvas border border-line text-ink text-xs font-medium rounded-md">
                   &ldquo;{searchQuery}&rdquo;
-                  <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="hover:text-slate-950">
+                  <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="hover:text-oxblood-700">
                     ×
                   </button>
                 </span>
               )}
               {selectedSpecialization && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 text-slate-800 text-xs font-medium rounded-md">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-canvas border border-line text-ink text-xs font-medium rounded-md">
                   {specializations.find((s) => s.id === parseInt(selectedSpecialization))?.name}
-                  <button type="button" onClick={() => setSelectedSpecialization('')} aria-label="Clear specialization" className="hover:text-slate-950">
+                  <button type="button" onClick={() => setSelectedSpecialization('')} aria-label="Clear specialization" className="hover:text-oxblood-700">
+                    ×
+                  </button>
+                </span>
+              )}
+              {availableOnly && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-chambers-50 border border-chambers-200 text-chambers-900 text-xs font-medium rounded-md">
+                  Available Now
+                  <button type="button" onClick={() => setAvailableOnly(false)} aria-label="Clear availability filter" className="hover:text-oxblood-700">
                     ×
                   </button>
                 </span>
@@ -507,8 +554,9 @@ const LawyerSearch: React.FC = () => {
                 onClick={() => {
                   setSearchQuery('');
                   setSelectedSpecialization('');
+                  setAvailableOnly(false);
                 }}
-                className="text-xs text-slate-500 hover:text-rose-700 font-medium ml-1"
+                className="text-xs text-ink-subtle hover:text-oxblood-700 font-semibold ml-1"
               >
                 Clear all
               </button>
